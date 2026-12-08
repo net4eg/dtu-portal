@@ -1,0 +1,59 @@
+package com.ziad.dtuportal;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+
+public class AboutActivity extends Activity {
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleManager.wrap(newBase));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_about);
+
+        TextView versionView = (TextView) findViewById(R.id.version);
+        versionView.setText(getString(R.string.version_label) + " " + versionName());
+
+        findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+
+        View.OnClickListener mail = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(Intent.ACTION_SENDTO,
+                        android.net.Uri.parse("mailto:" + getString(R.string.dev_email)));
+                intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name));
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException ignored) {
+                    // No mail app installed; the address is still on screen.
+                }
+            }
+        };
+        findViewById(R.id.dev_email).setOnClickListener(mail);
+        findViewById(R.id.btn_contact).setOnClickListener(mail);
+    }
+
+    private String versionName() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return info.versionName == null ? "" : info.versionName;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+}

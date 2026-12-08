@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/bg" android:orientation="vertical"
+    android:gravity="center" android:paddingStart="36dp" android:paddingEnd="36dp">
+    <ImageView android:layout_width="84dp" android:layout_height="84dp"
+        android:src="@mipmap/ic_launcher" android:contentDescription="@string/app_name" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="22dp" android:text="@string/lock_title"
+        android:textColor="@color/text_primary" android:textSize="22sp"
+        android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/lock_message"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:gravity="center"
+        android:text="@string/lock_subtitle" android:textColor="@color/text_secondary"
+        android:textSize="14sp" android:lineSpacingExtra="3dp" />
+    <Button android:id="@+id/btn_unlock"
+        android:layout_width="wrap_content" android:layout_height="46dp"
+        android:layout_marginTop="26dp" android:paddingStart="26dp" android:paddingEnd="26dp"
+        android:background="@drawable/bg_pill_active"
+        android:textColor="@color/on_brand" android:textSize="14sp"
+        android:textAllCaps="false" android:text="@string/unlock" />
+</LinearLayout>
