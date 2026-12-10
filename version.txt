@@ -1,5 +1,5 @@
-versionCode=21
-tag=1.3.5
-apk=dtu-portal-1.3.5-21.apk
-SUMMARY_AR: التحديث بقى من غير زر «لاحقًا»، والفحص شغال بعد ريستارت الموبايل، والضغط على الإشعار بيفتح التحديث، والأذونات بتتطلب أول مرة.
-SUMMARY_EN: One-button update prompt, the hourly check survives a reboot, the notice opens the update, and permissions are asked once on first open.
+versionCode=22
+tag=1.3.6
+apk=dtu-portal-1.3.6-22.apk
+SUMMARY_AR: الأزرار بقت بشكل التطبيق، واللغة الافتراضية عربي مع إمكانية التبديل لإنجليزي، والإشعارات والتحديث بيتكلموا بنفس لغة التطبيق.
+SUMMARY_EN: Dialogs now use the app's own design, Arabic is the default language with English one tap away, and notifications follow the app language.
