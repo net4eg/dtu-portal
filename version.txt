@@ -1,0 +1,5 @@
+versionCode=20
+tag=1.3.4
+apk=dtu-portal-1.3.4-20.apk
+SUMMARY_AR: الشريط السفلي بقى ثابت في مكانه، والتبويبات بقت بتتبدل في نفس الشاشة، فالصفحة اللي ورا الشريط بس هي اللي بتتغير بحركة بسيطة.
+SUMMARY_EN: The bottom bar now stays put. Tabs switch inside the same screen, so only the page behind the bar changes, with a simple fade and slide.
