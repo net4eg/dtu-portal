@@ -1,5 +1,5 @@
-versionCode=25
-tag=1.4.2
-apk=dtu-portal-1.4.2-25.apk
-SUMMARY_AR: أول مرة تفتح التطبيق بيظهر تنبيه يوضح إنه مشروع طلابي مستقل، وتقدر تفتحه تاني من «عن التطبيق».
-SUMMARY_EN: A one-time notice on first launch explains this is an independent student project. You can reopen it from About.
+versionCode=29
+tag=1.4.6
+apk=dtu-portal-1.4.6-29.apk
+SUMMARY_AR: وضع الكمبيوتر افتراضي، تذكيرات أدق للمواعيد المحفوظة، تأكيد قبل مسح الجلسات، وإصلاح رقم الإصدار.
+SUMMARY_EN: Desktop by default, better-timed reminders, confirmation before clearing saved sessions, and a fixed About version label.
