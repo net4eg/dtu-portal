@@ -1,5 +1,5 @@
-versionCode=29
-tag=1.4.6
-apk=dtu-portal-1.4.6-29.apk
-SUMMARY_AR: وضع الكمبيوتر افتراضي، تذكيرات أدق للمواعيد المحفوظة، تأكيد قبل مسح الجلسات، وإصلاح رقم الإصدار.
-SUMMARY_EN: Desktop by default, better-timed reminders, confirmation before clearing saved sessions, and a fixed About version label.
+versionCode=32
+tag=1.4.9
+apk=dtu-portal-1.4.9-32.apk
+SUMMARY_AR: شاشة التحديث الإجباري بتعرض الجديد في الإصدار، وكارت التذكيرات بيوضح حالة الإذن بعلامة ✓ أو زرار «فعّل».
+SUMMARY_EN: The mandatory update screen shows what's new, and the reminders card clearly shows whether precise alarms are enabled.
