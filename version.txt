@@ -1,5 +1,5 @@
-versionCode=24
-tag=1.4.1
-apk=dtu-portal-1.4.1-24.apk
-SUMMARY_AR: النسخة دي بتجهّز حماية مفتاح Drive API: التطبيق بقى يعرّف نفسه لجوجل في طلبات الملفات. مفيش تغيير ظاهر في الشكل أو الوظايف.
-SUMMARY_EN: This build prepares the Drive API key protection: the app now identifies itself to Google on file requests. Nothing visible changes.
+versionCode=25
+tag=1.4.2
+apk=dtu-portal-1.4.2-25.apk
+SUMMARY_AR: أول مرة تفتح التطبيق بيظهر تنبيه يوضح إنه مشروع طلابي مستقل، وتقدر تفتحه تاني من «عن التطبيق».
+SUMMARY_EN: A one-time notice on first launch explains this is an independent student project. You can reopen it from About.
