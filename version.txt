@@ -1,5 +1,5 @@
-versionCode=23
-tag=1.4.0
-apk=dtu-portal-1.4.0-23.apk
-SUMMARY_AR: التطبيق بيحفظ جلسة الدخول بتاعتك، فالمنصة تفتح على طول من غير كتابة. الباسورد مش محفوظ في التطبيق، وفي الإعدادات زرار لمسح الجلسة.
-SUMMARY_EN: The app now keeps your sign-in session, so the portal opens without typing. Your password is never stored, and Settings has a button to clear it.
+versionCode=24
+tag=1.4.1
+apk=dtu-portal-1.4.1-24.apk
+SUMMARY_AR: النسخة دي بتجهّز حماية مفتاح Drive API: التطبيق بقى يعرّف نفسه لجوجل في طلبات الملفات. مفيش تغيير ظاهر في الشكل أو الوظايف.
+SUMMARY_EN: This build prepares the Drive API key protection: the app now identifies itself to Google on file requests. Nothing visible changes.
