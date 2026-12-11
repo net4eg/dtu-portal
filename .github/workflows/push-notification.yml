@@ -1,0 +1,79 @@
+name: Push notification
+
+# Sends one Firebase Cloud Messaging notification to every installed app.
+# Run it from the Actions tab: "Run workflow" -> fill in title and body.
+# The service account key lives in the repository secret FCM_SERVICE_ACCOUNT;
+# it is never printed by this workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Notification title"
+        required: true
+        type: string
+      body:
+        description: "Notification body"
+        required: true
+        type: string
+      topic:
+        description: "FCM topic to send to"
+        required: false
+        default: "all-users"
+        type: string
+      dry_run:
+        description: "Validate only, do not deliver"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          token_format: access_token
+
+      - name: Send message
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          TOPIC: ${{ inputs.topic }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          payload=$(jq -n \
+            --arg topic "$TOPIC" \
+            --arg title "$TITLE" \
+            --arg body "$BODY" \
+            --argjson dry "$DRY_RUN" \
+            '{
+              validate_only: $dry,
+              message: {
+                topic: $topic,
+                notification: { title: $title, body: $body },
+                android: {
+                  priority: "HIGH",
+                  notification: { notification_priority: "PRIORITY_HIGH" }
+                }
+              }
+            }')
+          code=$(curl -sS -o "$RUNNER_TEMP/fcm-response.json" -w '%{http_code}' \
+            -X POST "https://fcm.googleapis.com/v1/projects/dtu-portal/messages:send" \
+            -H "Authorization: Bearer $ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$payload")
+          cat "$RUNNER_TEMP/fcm-response.json"
+          if [ "$code" != "200" ]; then
+            echo "FCM returned HTTP $code"
+            exit 1
+          fi
+          echo "FCM accepted the message."
