@@ -1,0 +1,280 @@
+package com.ziad.dtuportal;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.format.DateFormat;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * The files section: everything in the shared Drive folder, newest first, folders first.
+ *
+ * The folder is his, so he drops a file into it from the phone and every copy of the app shows
+ * it on the next open without a new version. The list is read with a key that can only call the
+ * Drive API, and the last good list stays on the phone so the screen still says something when
+ * the phone has no internet.
+ */
+public class FilesActivity extends Activity {
+
+    private final ArrayList<String> folderIds = new ArrayList<String>();
+    private final ArrayList<String> folderNames = new ArrayList<String>();
+
+    private LinearLayout list;
+    private View loading;
+    private View error;
+    private TextView empty;
+    private TextView note;
+    private TextView path;
+    private TextView errorBody;
+    private int request;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleManager.wrap(newBase));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_files);
+        Glass.apply(this);
+
+        list = (LinearLayout) findViewById(R.id.files_list);
+        loading = findViewById(R.id.files_loading);
+        error = findViewById(R.id.files_error);
+        empty = (TextView) findViewById(R.id.files_empty);
+        note = (TextView) findViewById(R.id.files_note);
+        path = (TextView) findViewById(R.id.files_path);
+        errorBody = (TextView) findViewById(R.id.files_error_body);
+
+        findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                back();
+            }
+        });
+        findViewById(R.id.btn_refresh).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                load();
+            }
+        });
+        findViewById(R.id.files_retry).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                load();
+            }
+        });
+
+        folderIds.add(FilesConfig.FOLDER_ID);
+        folderNames.add(getString(R.string.files_root));
+        load();
+    }
+
+    @Override
+    public void onBackPressed() {
+        back();
+    }
+
+    /** One level up while the screen is inside a subfolder, out of the screen at the top. */
+    private void back() {
+        if (folderIds.size() > 1) {
+            folderIds.remove(folderIds.size() - 1);
+            folderNames.remove(folderNames.size() - 1);
+            load();
+            return;
+        }
+        finish();
+    }
+
+    private String currentFolder() {
+        return folderIds.get(folderIds.size() - 1);
+    }
+
+    /**
+     * Shows the phone's copy straight away when there is one, then asks Drive and replaces it.
+     * A failed call with a copy on the phone leaves the copy on screen with a plain note.
+     */
+    private void load() {
+        final int mine = ++request;
+        final String folderId = currentFolder();
+        final Context app = getApplicationContext();
+        FilesStore.Listing cached = FilesStore.cached(app, folderId);
+        if (cached != null) {
+            render(cached, false);
+        } else {
+            showLoading();
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                FilesStore.Listing live = null;
+                try {
+                    live = FilesStore.fetch(app, folderId);
+                } catch (Throwable t) {
+                    live = null;
+                }
+                final FilesStore.Listing result = live;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (mine != request) {
+                            return;
+                        }
+                        if (result != null) {
+                            render(result, true);
+                        } else if (cached != null) {
+                            render(cached, false);
+                        } else {
+                            showError();
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void showLoading() {
+        loading.setVisibility(View.VISIBLE);
+        list.setVisibility(View.GONE);
+        error.setVisibility(View.GONE);
+        empty.setVisibility(View.GONE);
+        note.setVisibility(View.GONE);
+    }
+
+    private void showError() {
+        loading.setVisibility(View.GONE);
+        list.setVisibility(View.GONE);
+        empty.setVisibility(View.GONE);
+        error.setVisibility(View.VISIBLE);
+        note.setVisibility(View.GONE);
+        errorBody.setText(R.string.files_error_body);
+    }
+
+    private void render(FilesStore.Listing listing, boolean fresh) {
+        loading.setVisibility(View.GONE);
+        error.setVisibility(View.GONE);
+        list.setVisibility(View.VISIBLE);
+        path.setText(pathText());
+
+        list.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (int i = 0; i < listing.items.size(); i++) {
+            final FilesStore.Item item = listing.items.get(i);
+            View row = inflater.inflate(R.layout.item_file, list, false);
+            TextView name = (TextView) row.findViewById(R.id.item_name);
+            TextView meta = (TextView) row.findViewById(R.id.item_meta);
+            ImageView icon = (ImageView) row.findViewById(R.id.item_icon);
+            ImageView tail = (ImageView) row.findViewById(R.id.item_tail);
+            name.setText(item.name);
+            meta.setText(metaText(item));
+            icon.setImageResource(item.isFolder() ? R.drawable.ic_folder : R.drawable.ic_file);
+            tail.setImageResource(item.isFolder() ? R.drawable.ic_chevron : R.drawable.ic_download);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    open(item);
+                }
+            });
+            list.addView(row);
+        }
+
+        empty.setVisibility(listing.items.isEmpty() ? View.VISIBLE : View.GONE);
+        if (fresh) {
+            note.setVisibility(View.GONE);
+        } else {
+            note.setVisibility(View.VISIBLE);
+            note.setText(getString(R.string.files_offline_note) + "\n"
+                    + getString(R.string.files_offline_since, when(listing.fetchedAt)));
+        }
+    }
+
+    /** "الملفات / محاضرات" once he is inside a folder, just "الملفات" at the top. */
+    private String pathText() {
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < folderNames.size(); i++) {
+            if (i > 0) {
+                builder.append(" / ");
+            }
+            builder.append(folderNames.get(i));
+        }
+        return builder.toString();
+    }
+
+    private String metaText(FilesStore.Item item) {
+        if (item.isFolder()) {
+            String date = when(item.modified);
+            return date.length() == 0 ? getString(R.string.files_folder_label)
+                    : getString(R.string.files_folder_label) + " \u00b7 " + date;
+        }
+        String size = sizeText(item.size);
+        String date = when(item.modified);
+        if (size.length() == 0) {
+            return date;
+        }
+        return date.length() == 0 ? size : size + " \u00b7 " + date;
+    }
+
+    private String sizeText(long bytes) {
+        if (bytes < 0) {
+            return "";
+        }
+        if (bytes < 1024) {
+            return getString(R.string.files_size_bytes, bytes);
+        }
+        double kilobytes = bytes / 1024.0;
+        if (kilobytes < 1024) {
+            return String.format(Locale.US, "%.0f", kilobytes) + " " + getString(R.string.files_size_kb);
+        }
+        return String.format(Locale.US, "%.1f", kilobytes / 1024.0) + " "
+                + getString(R.string.files_size_mb);
+    }
+
+    private String when(long at) {
+        if (at <= 0) {
+            return "";
+        }
+        return DateFormat.getMediumDateFormat(this).format(new Date(at));
+    }
+
+    /**
+     * A folder goes a level deeper. A PDF or an image opens in whatever the phone shows those
+     * with; anything else is saved the way the app already saves downloads, keeping the name.
+     */
+    private void open(FilesStore.Item item) {
+        if (item.isFolder()) {
+            folderIds.add(item.id);
+            folderNames.add(item.name);
+            load();
+            return;
+        }
+        if ((item.isPdf() || item.isImage()) && item.webLink.length() > 0) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(item.webLink)));
+                return;
+            } catch (ActivityNotFoundException e) {
+                // No browser on this phone: keep the file instead of failing.
+            }
+        }
+        // Drive sends the bytes with no filename, so the name on the row is the name to keep.
+        DownloadSaver.start(this, FilesStore.downloadUrl(item.id), null, null, item.mimeType, null,
+                new DownloadSaver.NameHint(item.name, item.name, item.name));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UpdateGate.enforce(this);
+    }
+}
