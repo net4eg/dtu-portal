@@ -1,0 +1,393 @@
+package com.ziad.dtuportal;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.CompoundButton;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.widget.Toast;
+
+/** Language, appearance, glass, app lock, reminders and updates. */
+final class SettingsScreen {
+
+    /** The update offer on screen right now; it belongs to this section, not to the activity. */
+    private static final class State {
+        String version = "";
+        String url = "";
+        boolean bindingLockSwitch;
+    }
+
+    private SettingsScreen() {
+    }
+
+    /** Builds the section once; the tab host keeps this view. */
+    static View create(final Activity host) {
+        final View root = LayoutInflater.from(host).inflate(R.layout.content_settings, null, false);
+        final State state = new State();
+        root.setTag(state);
+
+        TextView honesty = (TextView) root.findViewById(R.id.glass_desc);
+        if (honesty != null) {
+            honesty.setText(Glass.isBlurAvailable()
+                    ? R.string.glass_desc_blur : R.string.glass_desc_frost);
+        }
+
+        final TextView langEn = (TextView) root.findViewById(R.id.lang_en);
+        final TextView langAr = (TextView) root.findViewById(R.id.lang_ar);
+        final TextView appSystem = (TextView) root.findViewById(R.id.app_system);
+        final TextView appLight = (TextView) root.findViewById(R.id.app_light);
+        final TextView appDark = (TextView) root.findViewById(R.id.app_dark);
+        final TextView glassSolid = (TextView) root.findViewById(R.id.glass_solid);
+        final TextView glassLight = (TextView) root.findViewById(R.id.glass_light);
+        final TextView glassFull = (TextView) root.findViewById(R.id.glass_full);
+
+        glassSolid.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setGlass(host, root, Glass.SOLID);
+            }
+        });
+        glassLight.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setGlass(host, root, Glass.LIGHT);
+            }
+        });
+        glassFull.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setGlass(host, root, Glass.FULL);
+            }
+        });
+        appSystem.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchAppearance(host, LocaleManager.SYSTEM);
+            }
+        });
+        appLight.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchAppearance(host, LocaleManager.LIGHT);
+            }
+        });
+        appDark.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchAppearance(host, LocaleManager.DARK);
+            }
+        });
+
+        final TextView appLockDesc = (TextView) root.findViewById(R.id.app_lock_desc);
+        final Switch appLockSwitch = (Switch) root.findViewById(R.id.app_lock_switch);
+        final TextView updateStatus = (TextView) root.findViewById(R.id.update_status);
+        final View updateNow = root.findViewById(R.id.btn_update_now);
+        updateNow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                UpdateChecker.downloadAndInstall(host, state.version, state.url);
+            }
+        });
+
+        TextView versionView = (TextView) root.findViewById(R.id.current_version);
+        versionView.setText(host.getString(R.string.current_version,
+                UpdateChecker.displayVersion(host)));
+
+        root.findViewById(R.id.btn_check_updates).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                updateStatus.setText(R.string.update_status_checking);
+                updateNow.setVisibility(View.GONE);
+                UpdateChecker.checkNow(host, new UpdateChecker.Listener() {
+                    @Override
+                    public void onResult(int status, String latestVersion, String downloadUrl) {
+                        showUpdateStatus(host, updateStatus, updateNow, state, status,
+                                latestVersion, downloadUrl);
+                    }
+                });
+            }
+        });
+
+        langEn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchLanguage(host, LocaleManager.EN);
+            }
+        });
+        langAr.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchLanguage(host, LocaleManager.AR);
+            }
+        });
+
+        appLockDesc.setText(AppLock.describeMethods(host));
+        state.bindingLockSwitch = true;
+        appLockSwitch.setChecked(AppLock.isEnabled(host));
+        state.bindingLockSwitch = false;
+        appLockSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (state.bindingLockSwitch) {
+                    return;
+                }
+                if (isChecked) {
+                    if (!AppLock.isDeviceSecure(host)) {
+                        state.bindingLockSwitch = true;
+                        appLockSwitch.setChecked(false);
+                        state.bindingLockSwitch = false;
+                        Toast.makeText(host, R.string.app_lock_needs_pin, Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    AppLock.setEnabled(host, true);
+                } else {
+                    AppLock.setEnabled(host, false);
+                }
+                appLockDesc.setText(AppLock.describeMethods(host));
+            }
+        });
+
+        final TextView sessionStatus = (TextView) root.findViewById(R.id.session_status);
+        if (sessionStatus != null) {
+            sessionStatus.setText(SessionVault.anySaved(host)
+                    ? R.string.session_status_saved : R.string.session_status_none);
+        }
+        final Switch rememberSwitch = (Switch) root.findViewById(R.id.remember_switch);
+        if (rememberSwitch != null) {
+            rememberSwitch.setChecked(SessionVault.rememberEnabled(host));
+            rememberSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    SessionVault.setRememberEnabled(host, isChecked);
+                }
+            });
+        }
+        View clearSession = root.findViewById(R.id.btn_clear_session);
+        if (clearSession != null) {
+            clearSession.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    AppDialog.show(host, host.getString(R.string.session_clear_title),
+                            host.getString(R.string.session_clear_body),
+                            host.getString(R.string.session_clear_confirm), new AppDialog.Action() {
+                                @Override
+                                public void run() {
+                                    SessionVault.clearAll(host);
+                                    if (sessionStatus != null) {
+                                        sessionStatus.setText(R.string.session_status_none);
+                                    }
+                                    Toast.makeText(host, R.string.session_cleared,
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            }, host.getString(R.string.notices_cancel), null);
+                }
+            });
+        }
+
+        final Switch datesSwitch = (Switch) root.findViewById(R.id.dates_switch);
+        datesSwitch.setChecked(Dates.enabled(host));
+        datesSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                Dates.setEnabled(host, isChecked);
+            }
+        });
+
+        root.findViewById(R.id.btn_enable_exact).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = Dates.exactSettingsIntent(host);
+                if (intent == null) {
+                    Toast.makeText(host, R.string.exact_unavailable, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    host.startActivity(intent);
+                } catch (Throwable t) {
+                    Toast.makeText(host, R.string.exact_unavailable, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+
+        paintLanguageSwitch(host, root);
+        paintAppearanceSwitch(host, root);
+        paintGlassSwitch(host, root);
+        paintExactAlarm(host, root);
+        paintPermissions(host, root);
+        return root;
+    }
+
+    /** Says plainly whether reminders can fire at the exact minute on this phone. */
+    static void refresh(Activity host, View root) {
+        if (root == null) {
+            return;
+        }
+        paintExactAlarm(host, root);
+        paintPermissions(host, root);
+        TextView sessionStatus = (TextView) root.findViewById(R.id.session_status);
+        if (sessionStatus != null) {
+            sessionStatus.setText(SessionVault.anySaved(host)
+                    ? R.string.session_status_saved : R.string.session_status_none);
+        }
+    }
+
+    private static void paintExactAlarm(Activity host, View root) {
+        boolean allowed = Dates.exactAllowed(host);
+        TextView title = (TextView) root.findViewById(R.id.exact_title);
+        TextView desc = (TextView) root.findViewById(R.id.exact_desc);
+        View button = root.findViewById(R.id.btn_enable_exact);
+        title.setText(allowed ? R.string.exact_title : R.string.exact_action_required);
+        title.setTextColor(host.getResources().getColor(
+                allowed ? R.color.text_primary : R.color.warn_text, host.getTheme()));
+        desc.setText(allowed ? R.string.exact_on : R.string.exact_off);
+        root.findViewById(R.id.exact_enabled_chip).setVisibility(allowed ? View.VISIBLE : View.GONE);
+        button.setVisibility(allowed ? View.GONE : View.VISIBLE);
+    }
+
+    /**
+     * The two answers Android holds about this app, shown as they are, each one a tap away
+     * from being changed: notifications allowed, and whether battery saving may hold the
+     * hourly check back.
+     */
+    private static void paintPermissions(final Activity host, View root) {
+        TextView notifState = (TextView) root.findViewById(R.id.perm_notif_state);
+        if (notifState != null) {
+            notifState.setText(Permissions.notificationsAllowed(host)
+                    ? R.string.perm_notif_on : R.string.perm_notif_off);
+        }
+        View notifRow = root.findViewById(R.id.perm_notif_row);
+        if (notifRow != null) {
+            notifRow.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    try {
+                        host.startActivity(Permissions.notificationSettings(host));
+                    } catch (Throwable t) {
+                        Toast.makeText(host, R.string.perm_notif_off, Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+        TextView batteryState = (TextView) root.findViewById(R.id.perm_battery_state);
+        if (batteryState != null) {
+            batteryState.setText(Permissions.batteryExempt(host)
+                    ? R.string.perm_battery_on : R.string.perm_battery_off);
+        }
+        View batteryRow = root.findViewById(R.id.perm_battery_row);
+        if (batteryRow != null) {
+            batteryRow.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Permissions.openBatterySettings(host);
+                }
+            });
+        }
+    }
+
+    private static void showUpdateStatus(Activity host, TextView updateStatus, View updateNow,
+                                         State state, int status, String latestVersion,
+                                         String downloadUrl) {
+        if (updateStatus == null) {
+            return;
+        }
+        switch (status) {
+            case UpdateChecker.STATUS_AVAILABLE:
+                updateStatus.setText(host.getString(R.string.update_status_available,
+                        UpdateChecker.prettyVersion(latestVersion)));
+                state.version = latestVersion;
+                state.url = downloadUrl;
+                updateNow.setVisibility(downloadUrl.length() > 0 ? View.VISIBLE : View.GONE);
+                break;
+            case UpdateChecker.STATUS_UP_TO_DATE:
+                updateStatus.setText(R.string.update_status_uptodate);
+                break;
+            case UpdateChecker.STATUS_DISABLED:
+                updateStatus.setText(R.string.update_status_disabled);
+                break;
+            default:
+                updateStatus.setText(R.string.update_status_failed);
+                break;
+        }
+    }
+
+    private static void switchLanguage(Activity host, String language) {
+        LocaleManager.setLanguage(host, language);
+        host.recreate();
+    }
+
+    private static void switchAppearance(Activity host, String appearance) {
+        if (appearance.equals(LocaleManager.getAppearance(host))) {
+            return;
+        }
+        LocaleManager.setAppearance(host, appearance);
+        host.recreate();
+    }
+
+    private static void paintLanguageSwitch(Activity host, View root) {
+        String stored = host.getSharedPreferences("dtu_portal_prefs", Activity.MODE_PRIVATE)
+                .getString("app_language", LocaleManager.AR);
+        TextView langEn = (TextView) root.findViewById(R.id.lang_en);
+        TextView langAr = (TextView) root.findViewById(R.id.lang_ar);
+        TextView selected = LocaleManager.EN.equals(stored) ? langEn : langAr;
+        for (TextView view : new TextView[]{langEn, langAr}) {
+            if (view == null) {
+                continue;
+            }
+            boolean on = view == selected;
+            view.setBackgroundResource(on ? R.drawable.bg_pill_active : android.R.color.transparent);
+            view.setTextColor(host.getResources().getColor(
+                    on ? R.color.on_brand : R.color.text_secondary, host.getTheme()));
+        }
+    }
+
+    private static void paintAppearanceSwitch(Activity host, View root) {
+        String current = LocaleManager.getAppearance(host);
+        paintSegment(host, (TextView) root.findViewById(R.id.app_system),
+                LocaleManager.SYSTEM.equals(current));
+        paintSegment(host, (TextView) root.findViewById(R.id.app_light),
+                LocaleManager.LIGHT.equals(current));
+        paintSegment(host, (TextView) root.findViewById(R.id.app_dark),
+                LocaleManager.DARK.equals(current));
+    }
+
+    private static void paintSegment(Activity host, TextView view, boolean selected) {
+        if (view == null) {
+            return;
+        }
+        if (selected) {
+            view.setBackgroundResource(R.drawable.bg_pill_active);
+            view.setTextColor(host.getResources().getColor(R.color.on_brand, host.getTheme()));
+        } else {
+            view.setBackgroundResource(android.R.color.transparent);
+            view.setTextColor(host.getResources().getColor(R.color.text_secondary,
+                    host.getTheme()));
+        }
+    }
+
+    /** Saves the level and repaints the screen on the spot, no relaunch. */
+    private static void setGlass(Activity host, View root, int level) {
+        Glass.set(host, level);
+        Glass.apply(host, root);
+        paintGlassSwitch(host, root);
+    }
+
+    private static void paintGlassSwitch(Activity host, View root) {
+        int level = Glass.level(host);
+        TextView[] views = {(TextView) root.findViewById(R.id.glass_solid),
+                (TextView) root.findViewById(R.id.glass_light),
+                (TextView) root.findViewById(R.id.glass_full)};
+        int[] levels = {Glass.SOLID, Glass.LIGHT, Glass.FULL};
+        for (int i = 0; i < views.length; i++) {
+            if (views[i] == null) {
+                continue;
+            }
+            boolean on = levels[i] == level;
+            views[i].setBackgroundResource(on ? R.drawable.bg_pill_active
+                    : android.R.color.transparent);
+            views[i].setTextColor(host.getResources().getColor(
+                    on ? R.color.on_brand : R.color.text_secondary, host.getTheme()));
+        }
+    }
+}
