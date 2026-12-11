@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+
+def keystorePass = System.getenv("DTU_KEYSTORE_PASS")
+
+android {
+    namespace 'com.ziad.dtuportal'
+    compileSdk 34
+    buildToolsVersion "34.0.0"
+
+    defaultConfig {
+        applicationId "com.ziad.dtuportal"
+        minSdk 23
+        targetSdk 34
+        versionCode 34
+        versionName "1.5.0"
+    }
+
+    // The app's own tree stays the source of truth: this project only builds it.
+    sourceSets {
+        main {
+            manifest.srcFile '../../AndroidManifest.xml'
+            java.srcDirs = ['../../src']
+            res.srcDirs = ['../../res']
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("DTU_KEYSTORE") ?: "/downloads/dtu-release-keystore.jks")
+            storePassword keystorePass
+            keyAlias "dtuportal"
+            keyPassword keystorePass
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
+}
