@@ -1,0 +1,187 @@
+package com.ziad.dtuportal;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
+import android.view.View;
+import android.view.ViewGroup;
+
+/**
+ * The one glass setting behind every surface in the app.
+ *
+ * Three levels. SOLID is a flat fill. LIGHT and FULL are real glass: a translucent surface with a
+ * border and a top gloss, drawn over a live blurred backdrop wherever something can pass behind it
+ * (the bar, the drawer). The backdrop is re-drawn from the content every frame by BlurBackdrop, so
+ * it cannot drift and it follows a scroll.
+ *
+ * A phone below Android 12 cannot blur a view, so those surfaces fall back to the frosted fill with
+ * the same shape, gloss and border, and Settings says which one the phone is getting.
+ */
+final class Glass {
+
+    static final int SOLID = 0;
+    static final int LIGHT = 1;
+    static final int FULL = 2;
+
+    private static final String PREFS = "dtu_portal_prefs";
+    private static final String KEY_LEVEL = "glass_level";
+
+    private static final int[] CARD_FILL = {
+            R.color.glass_card_solid, R.color.glass_card_light, R.color.glass_card_full};
+    private static final int[] NAV_FILL = {
+            R.color.glass_nav_solid, R.color.glass_nav_light, R.color.glass_nav_full};
+    private static final int[] STROKE = {
+            R.color.glass_stroke_solid, R.color.glass_stroke_light, R.color.glass_stroke_full};
+    private static final int[] GLOSS_TOP = {
+            0, R.color.glass_gloss_light_top, R.color.glass_gloss_full_top};
+    private static final int[] GLOSS_MID = {
+            0, R.color.glass_gloss_light_mid, R.color.glass_gloss_full_mid};
+    private static final float[] BLUR_DP = {0f, 18f, 26f};
+
+    private Glass() {
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    static int level(Context context) {
+        int value = prefs(context).getInt(KEY_LEVEL, FULL);
+        if (value < SOLID || value > FULL) {
+            value = FULL;
+        }
+        return value;
+    }
+
+    static void set(Context context, int level) {
+        prefs(context).edit().putInt(KEY_LEVEL, level).apply();
+    }
+
+    /** True when this phone can blur live content, so the surfaces are real glass. */
+    static boolean isBlurAvailable() {
+        return BlurBackdrop.supported();
+    }
+
+    /** Repaints every glass surface in this screen. Safe to call more than once. */
+    static void apply(Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        apply(activity, contentOf(activity.getWindow().getDecorView()));
+    }
+
+    /**
+     * Repaints every glass surface and points the bar's backdrop at this content. A screen that
+     * holds more than one section passes the one it is showing, so the bar blurs what is behind
+     * it right now.
+     */
+    static void apply(Activity activity, View contentRoot) {
+        if (activity == null) {
+            return;
+        }
+        int level = level(activity);
+        Resources res = activity.getResources();
+        paint(activity.getWindow().getDecorView(), level,
+                res.getDisplayMetrics().density, res, activity.getTheme());
+        View content = contentOf(contentRoot);
+        if (content == null) {
+            content = contentRoot;
+        }
+        bind(activity, R.id.nav_backdrop, content, 26, level);
+        bind(activity, R.id.drawer_backdrop, content, 0, level);
+    }
+
+
+    /** Blurs whatever sits behind a dialog window, so a dialog reads as glass too. */
+    static void glassDialog(android.app.Dialog dialog) {
+        if (dialog == null || !isBlurAvailable()) {
+            return;
+        }
+        android.view.Window window = dialog.getWindow();
+        if (window == null) {
+            return;
+        }
+        float density = dialog.getContext().getResources().getDisplayMetrics().density;
+        window.setBackgroundBlurRadius(Math.round(24 * density));
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+    }
+
+    private static View contentOf(View root) {
+        if (root == null) {
+            return null;
+        }
+        int[] ids = {R.id.home_scroll, R.id.dates_scroll, R.id.settings_scroll};
+        for (int id : ids) {
+            View view = root.findViewById(id);
+            if (view != null) {
+                return view;
+            }
+        }
+        return null;
+    }
+
+    private static void bind(Activity activity, int id, View source, int cornerDp, int level) {
+        View view = activity.findViewById(id);
+        if (!(view instanceof BlurBackdrop)) {
+            return;
+        }
+        BlurBackdrop backdrop = (BlurBackdrop) view;
+        if (!BlurBackdrop.supported() || level == SOLID || source == null) {
+            backdrop.setVisibility(View.GONE);
+            return;
+        }
+        backdrop.setVisibility(View.VISIBLE);
+        backdrop.setShape(cornerDp, BLUR_DP[level]);
+        backdrop.setSource(source);
+        backdrop.invalidate();
+    }
+
+    private static void paint(View view, int level, float density, Resources res,
+                              Resources.Theme theme) {
+        Object tag = view.getTag();
+        if (tag instanceof String) {
+            String name = (String) tag;
+            if ("glass_card".equals(name)) {
+                view.setBackground(surface(res, theme, CARD_FILL[level], STROKE[level],
+                        20, level, density));
+            } else if ("glass_top".equals(name)) {
+                view.setBackground(surface(res, theme, NAV_FILL[level], STROKE[level],
+                        24, level, density));
+            } else if ("glass_nav".equals(name)) {
+                view.setBackground(surface(res, theme, NAV_FILL[level], STROKE[level],
+                        26, level, density));
+            }
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                paint(group.getChildAt(i), level, density, res, theme);
+            }
+        }
+    }
+
+    private static Drawable surface(Resources res, Resources.Theme theme, int fillId, int strokeId,
+                                    int radiusDp, int level, float density) {
+        float radius = radiusDp * density;
+        GradientDrawable base = new GradientDrawable();
+        base.setShape(GradientDrawable.RECTANGLE);
+        base.setColor(res.getColor(fillId, theme));
+        base.setCornerRadius(radius);
+        base.setStroke(Math.max(1, Math.round(density)), res.getColor(strokeId, theme));
+        if (level == SOLID) {
+            return base;
+        }
+        int[] gloss = {
+                res.getColor(GLOSS_TOP[level], theme),
+                res.getColor(GLOSS_MID[level], theme),
+                0x00FFFFFF};
+        GradientDrawable shine = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, gloss);
+        shine.setShape(GradientDrawable.RECTANGLE);
+        shine.setCornerRadius(radius);
+        return new LayerDrawable(new Drawable[]{base, shine});
+    }
+}
