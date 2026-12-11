@@ -1,0 +1,559 @@
+package com.ziad.dtuportal;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Outline;
+import android.graphics.RenderEffect;
+import android.graphics.Shader;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.ViewOutlineProvider;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.animation.AccelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+public class MainActivity extends Activity {
+
+    public static final String EXTRA_SITE = "com.ziad.dtuportal.SITE";
+    /** Set by the update notification: open straight into the update prompt. */
+    public static final String EXTRA_UPDATE = "com.ziad.dtuportal.UPDATE_PROMPT";
+    /** Which section of the bar to open, when another screen asks for one. */
+    public static final String EXTRA_TAB = "com.ziad.dtuportal.TAB";
+    /** A saved date to highlight on Dates, set from a reminder or the notices list. */
+    public static final String EXTRA_FOCUS_DATE = "com.ziad.dtuportal.FOCUS_DATE";
+
+    private static final String KEY_SITE1 = "site1";
+    private static final String KEY_SITE2 = "site2";
+
+    private static final String PREFS = "dtu_portal_prefs";
+    private static final String STATE_TAB = "open_tab";
+
+    private TextView langEn;
+    private TextView langAr;
+    private View drawerPanel;
+    private View drawerScrim;
+    private View navHolder;
+    private boolean drawerOpen;
+    private FrameLayout tabContent;
+    private View homeTab;
+    private View datesTab;
+    private View settingsTab;
+    private int currentTab = Nav.TAB_HOME;
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(LocaleManager.wrap(newBase));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        Glass.apply(this);
+        FirstRunNotice.showIfNeeded(this);
+
+        langEn = (TextView) findViewById(R.id.lang_en);
+        langAr = (TextView) findViewById(R.id.lang_ar);
+        drawerPanel = findViewById(R.id.drawer_panel);
+        // The panel takes most of the width but never the whole screen, so a large system font
+        // still has room for the longest label without wrapping under the icon.
+        if (drawerPanel != null) {
+            float density = getResources().getDisplayMetrics().density;
+            int screen = getResources().getDisplayMetrics().widthPixels;
+            int wanted = Math.min(screen - Math.round(44 * density), Math.round(360 * density));
+            ViewGroup.LayoutParams lp = drawerPanel.getLayoutParams();
+            lp.width = wanted;
+            drawerPanel.setLayoutParams(lp);
+        }
+        drawerScrim = findViewById(R.id.drawer_scrim);
+        navHolder = findViewById(R.id.nav_holder);
+        tabContent = (FrameLayout) findViewById(R.id.tab_content);
+        homeTab = findViewById(R.id.home_scroll);
+        if (savedInstanceState != null) {
+            currentTab = savedInstanceState.getInt(STATE_TAB, Nav.TAB_HOME);
+        }
+
+        // The bar carries the app's own sections; the portal lives in quick access. It sits
+        // outside the content area, so changing section never moves it.
+        Nav.bind(this, currentTab);
+
+        findViewById(R.id.btn_menu).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setDrawer(!drawerOpen);
+            }
+        });
+        drawerScrim.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setDrawer(false);
+            }
+        });
+        findViewById(R.id.btn_bell).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openNotices();
+            }
+        });
+
+        // 1. Services: the two portals. The files row is planned, not built, so it has no
+        // listener on purpose: it cannot look broken because nothing is wired to it.
+        card(R.id.row_platform, new Runnable() {
+            @Override
+            public void run() {
+                openSite(getString(R.string.site1_title), getString(R.string.site1_url), KEY_SITE1);
+            }
+        });
+        card(R.id.row_haytham, new Runnable() {
+            @Override
+            public void run() {
+                openSite(getString(R.string.site2_title), getString(R.string.site2_url), KEY_SITE2);
+            }
+        });
+
+        // 2. Quick access: the portal pages that are not the two portals above.
+        portalTile(R.id.qa_files, R.string.qa_files, R.string.url_files);
+        portalTile(R.id.qa_exams, R.string.qa_exams, R.string.url_exams);
+        portalTile(R.id.qa_homework, R.string.qa_homework, R.string.url_homework);
+
+        findViewById(R.id.row_files_soon).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, FilesActivity.class));
+            }
+        });
+
+        // 3. The app's own shortcuts.
+        card(R.id.row_dates, new Runnable() {
+            @Override
+            public void run() {
+                showTab(Nav.TAB_DATES);
+            }
+        });
+        card(R.id.row_suggestions, new Runnable() {
+            @Override
+            public void run() {
+                startActivity(new Intent(MainActivity.this, SuggestionsActivity.class));
+            }
+        });
+
+        drawerRow(R.id.drawer_site1, new Runnable() {
+            @Override
+            public void run() {
+                openSite(getString(R.string.site1_title), getString(R.string.site1_url), KEY_SITE1);
+            }
+        });
+        drawerRow(R.id.drawer_site2, new Runnable() {
+            @Override
+            public void run() {
+                openSite(getString(R.string.site2_title), getString(R.string.site2_url), KEY_SITE2);
+            }
+        });
+        drawerRow(R.id.drawer_notices, new Runnable() {
+            @Override
+            public void run() {
+                openNotices();
+            }
+        });
+        drawerRow(R.id.drawer_dates, new Runnable() {
+            @Override
+            public void run() {
+                showTab(Nav.TAB_DATES);
+            }
+        });
+        drawerRow(R.id.drawer_suggestions, new Runnable() {
+            @Override
+            public void run() {
+                startActivity(new Intent(MainActivity.this, SuggestionsActivity.class));
+            }
+        });
+        drawerRow(R.id.drawer_settings, new Runnable() {
+            @Override
+            public void run() {
+                showTab(Nav.TAB_SETTINGS);
+            }
+        });
+        drawerRow(R.id.drawer_about, new Runnable() {
+            @Override
+            public void run() {
+                startActivity(new Intent(MainActivity.this, AboutActivity.class));
+            }
+        });
+
+        langEn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchLanguage(LocaleManager.EN);
+            }
+        });
+        langAr.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                switchLanguage(LocaleManager.AR);
+            }
+        });
+
+        String version = getString(R.string.footer_note, UpdateChecker.displayVersion(this));
+        ((TextView) findViewById(R.id.footer)).setText(version);
+        ((TextView) findViewById(R.id.drawer_version)).setText(
+                getString(R.string.drawer_version, UpdateChecker.displayVersion(this)));
+        ((TextView) findViewById(R.id.drawer_footer)).setText(version);
+
+        paintLanguageSwitch();
+        parkDrawer();
+
+        if (savedInstanceState == null) {
+            String site = getIntent().getStringExtra(EXTRA_SITE);
+            if ("1".equals(site)) {
+                openSite(getString(R.string.site1_title), getString(R.string.site1_url), KEY_SITE1);
+            } else if ("2".equals(site)) {
+                openSite(getString(R.string.site2_title), getString(R.string.site2_url), KEY_SITE2);
+            }
+            long focus = getIntent().getLongExtra(EXTRA_FOCUS_DATE, 0L);
+            if (focus != 0L) {
+                DatesScreen.setFocus(focus);
+            }
+            int wanted = getIntent().getIntExtra(EXTRA_TAB, Nav.TAB_HOME);
+            if (wanted != currentTab) {
+                showTab(wanted, false);
+            }
+        } else if (currentTab != Nav.TAB_HOME) {
+            // Coming back from a relaunch (language or appearance change): reopen the same
+            // section instead of dropping him on Home.
+            showTab(currentTab, false);
+        }
+
+
+        // Best effort only: a failed check changes nothing about how the app works.
+        UpdateChecker.checkOnLaunch(this);
+        // Android decides when this runs; the app never holds a wake lock for it.
+        UpdateJobService.schedule(this);
+        // Alarms are cheap to re-arm and this also repairs anything lost to a reboot.
+        Dates.scheduleAll(this);
+        askForPermissions();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (AppLock.needsUnlock(this)) {
+            startActivity(new Intent(this, LockActivity.class));
+            finish();
+            return;
+        }
+        if (UpdateGate.enforce(this)) {
+            // The forced-update screen is in front; nothing else belongs on this one.
+            return;
+        }
+        if (getIntent().getBooleanExtra(EXTRA_UPDATE, false)) {
+            // He tapped the update notification: open the update flow, not the Home page.
+            getIntent().removeExtra(EXTRA_UPDATE);
+            UpdateChecker.showUpdateFlow(this);
+            return;
+        }
+        if (UpdateChecker.hasPending(this)) {
+            UpdateChecker.promptPending(this);
+        } else if (UpdateChecker.backgroundCheckDue(this)) {
+            // Same 20-minute rule as the background job, so opening the app is enough.
+            UpdateChecker.checkOnLaunch(this);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        UpdateGate.enforce(this);
+        // Picks up a translucency change made in Settings without a relaunch.
+        Glass.apply(this, viewFor(currentTab));
+        refreshTab(currentTab);
+        paintBell();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (drawerOpen) {
+            setDrawer(false);
+            return;
+        }
+        if (currentTab != Nav.TAB_HOME) {
+            showTab(Nav.TAB_HOME);
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        long focus = intent.getLongExtra(EXTRA_FOCUS_DATE, 0L);
+        if (focus != 0L) {
+            DatesScreen.setFocus(focus);
+        }
+        int wanted = intent.getIntExtra(EXTRA_TAB, -1);
+        if (wanted >= 0) {
+            showTab(wanted);
+        } else if (focus != 0L) {
+            showTab(Nav.TAB_DATES);
+        }
+        if (intent.getBooleanExtra(EXTRA_UPDATE, false)) {
+            // The app was already running when the notification was tapped.
+            intent.removeExtra(EXTRA_UPDATE);
+            if (!UpdateGate.enforce(this)) {
+                UpdateChecker.showUpdateFlow(this);
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TAB, currentTab);
+    }
+
+    /**
+     * Opens a section in place. The bar lives outside the content area, so it stays exactly
+     * where it is; only the page behind it fades out and the new one fades in, with a short
+     * slide in the reading direction.
+     */
+    void showTab(int tab) {
+        showTab(tab, true);
+    }
+
+    private void showTab(int tab, boolean animate) {
+        final View incoming = viewFor(tab);
+        if (incoming == null || tabContent == null) {
+            return;
+        }
+        if (tab == currentTab && incoming.getParent() == tabContent) {
+            refreshTab(tab);
+            return;
+        }
+        int direction = tab > currentTab ? 1 : -1;
+        currentTab = tab;
+        Nav.paint(this, tab);
+
+        float density = getResources().getDisplayMetrics().density;
+        boolean rtl = getResources().getConfiguration().getLayoutDirection()
+                == View.LAYOUT_DIRECTION_RTL;
+        // The new page follows the reading direction, a few dp only: the change should read as
+        // the content behind the bar moving, not as the screen sliding.
+        float distance = (rtl ? -direction : direction) * 14f * density;
+
+        final View[] leaving = new View[tabContent.getChildCount()];
+        int count = 0;
+        for (int i = 0; i < tabContent.getChildCount(); i++) {
+            View child = tabContent.getChildAt(i);
+            if (child != incoming) {
+                leaving[count++] = child;
+            }
+        }
+        if (incoming.getParent() == null) {
+            tabContent.addView(incoming, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        incoming.animate().cancel();
+        if (animate) {
+            incoming.setAlpha(0f);
+            incoming.setTranslationX(distance);
+            incoming.animate().alpha(1f).translationX(0f).setDuration(190)
+                    .setInterpolator(new DecelerateInterpolator(1.4f)).start();
+        } else {
+            incoming.setAlpha(1f);
+            incoming.setTranslationX(0f);
+        }
+        for (int i = 0; i < count; i++) {
+            final View child = leaving[i];
+            child.animate().cancel();
+            child.setAlpha(1f);
+            child.setTranslationX(0f);
+            if (!animate) {
+                tabContent.removeView(child);
+                continue;
+            }
+            child.animate().alpha(0f).translationX(-distance * 0.6f).setDuration(130)
+                    .setInterpolator(new AccelerateInterpolator())
+                    .withEndAction(new Runnable() {
+                        @Override
+                        public void run() {
+                            tabContent.removeView(child);
+                            child.setAlpha(1f);
+                            child.setTranslationX(0f);
+                        }
+                    }).start();
+        }
+        refreshTab(tab);
+        // Repaint the glass of the page that just arrived and aim the bar's blur at it.
+        Glass.apply(this, incoming);
+    }
+
+    /** The page for a section, built the first time it is opened and kept afterwards. */
+    private View viewFor(int tab) {
+        if (tab == Nav.TAB_DATES) {
+            if (datesTab == null) {
+                datesTab = DatesScreen.create(this);
+            }
+            return datesTab;
+        }
+        if (tab == Nav.TAB_SETTINGS) {
+            if (settingsTab == null) {
+                settingsTab = SettingsScreen.create(this);
+            }
+            return settingsTab;
+        }
+        return homeTab;
+    }
+
+    /** Redraws the section that is on screen from what is saved now. */
+    private void refreshTab(int tab) {
+        if (tab == Nav.TAB_DATES) {
+            DatesScreen.refresh(this, datesTab);
+        } else if (tab == Nav.TAB_SETTINGS) {
+            SettingsScreen.refresh(this, settingsTab);
+        }
+    }
+
+    private void portalTile(int id, final int titleRes, final int urlRes) {
+        View tile = findViewById(id);
+        if (tile == null) {
+            return;
+        }
+        tile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openSite(getString(titleRes), getString(urlRes), KEY_SITE1);
+            }
+        });
+    }
+
+    private void card(int id, final Runnable action) {
+        View view = findViewById(id);
+        if (view == null) {
+            return;
+        }
+        view.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                action.run();
+            }
+        });
+    }
+
+
+    private void drawerRow(int id, final Runnable action) {
+        View row = findViewById(id);
+        if (row == null) {
+            return;
+        }
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setDrawer(false);
+                v.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        action.run();
+                    }
+                }, 140);
+            }
+        });
+    }
+
+    private void openNotices() {
+        startActivity(new Intent(this, NotificationsActivity.class));
+    }
+
+    /** Slides the panel in from whichever edge the language reads from. */
+    private void setDrawer(boolean open) {
+        drawerOpen = open;
+        float width = drawerPanel.getWidth() > 0
+                ? drawerPanel.getWidth() : 296f * getResources().getDisplayMetrics().density;
+        boolean rtl = LocaleManager.AR.equals(LocaleManager.getLanguage(this));
+        float hidden = rtl ? width : -width;
+        drawerPanel.animate().translationX(open ? 0f : hidden).setDuration(180).start();
+        drawerScrim.setVisibility(open ? View.VISIBLE : View.GONE);
+        // The drawer owns the screen: the bar must not peek out beside it or wash out under the scrim.
+        if (navHolder != null) {
+            navHolder.setVisibility(open ? View.GONE : View.VISIBLE);
+        }
+    }
+
+    private void parkDrawer() {
+        drawerPanel.post(new Runnable() {
+            @Override
+            public void run() {
+                boolean rtl = LocaleManager.AR.equals(LocaleManager.getLanguage(MainActivity.this));
+                drawerPanel.setTranslationX(rtl ? drawerPanel.getWidth() : -drawerPanel.getWidth());
+            }
+        });
+    }
+
+    /** How many notices he has not opened, on the bell. */
+    private void paintBell() {
+        TextView count = (TextView) findViewById(R.id.bell_count);
+        if (count == null) {
+            return;
+        }
+        int unread = NoticeLog.unreadCount(this);
+        if (unread <= 0) {
+            count.setVisibility(View.GONE);
+        } else {
+            count.setVisibility(View.VISIBLE);
+            count.setText(getString(R.string.notices_unread, unread > 99 ? 99 : unread));
+        }
+    }
+
+    /**
+     * The first open of this version asks for the two permissions the app leans on, each
+     * behind a sentence that says what it is for. Asked once, never repeated.
+     */
+    private void askForPermissions() {
+        Permissions.firstRun(this);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                          int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == Permissions.REQUEST_NOTIFICATIONS) {
+            Permissions.afterNotificationRequest(this);
+        }
+    }
+
+    private void openSite(String title, String url, String key) {
+        Intent intent = new Intent(this, WebActivity.class);
+        intent.putExtra(WebActivity.EXTRA_TITLE, title);
+        intent.putExtra(WebActivity.EXTRA_URL, url);
+        intent.putExtra(WebActivity.EXTRA_KEY, key);
+        startActivity(intent);
+    }
+
+    private void switchLanguage(String language) {
+        if (language.equals(LocaleManager.getLanguage(this))) {
+            return;
+        }
+        LocaleManager.setLanguage(this, language);
+        recreate();
+    }
+
+    private void paintLanguageSwitch() {
+        boolean arabic = LocaleManager.AR.equals(LocaleManager.getLanguage(this));
+        TextView selected = arabic ? langAr : langEn;
+        TextView other = arabic ? langEn : langAr;
+        selected.setBackgroundResource(R.drawable.bg_pill_active);
+        selected.setTextColor(getResources().getColor(R.color.on_brand, getTheme()));
+        other.setBackgroundResource(android.R.color.transparent);
+        other.setTextColor(getResources().getColor(R.color.text_secondary, getTheme()));
+    }
+
+}
