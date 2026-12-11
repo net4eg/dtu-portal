@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/bg_app">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="6dp" android:paddingEnd="6dp"
+        android:paddingTop="6dp" android:paddingBottom="6dp">
+        <ImageButton android:id="@+id/btn_back"
+            android:layout_width="44dp" android:layout_height="44dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_back" android:contentDescription="@string/back"
+            android:scaleType="centerInside" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="8dp"
+            android:text="@string/dates_new" android:textColor="@color/text_primary"
+            android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="28dp">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:orientation="vertical"
+                android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/dates_what" android:textColor="@color/text_primary"
+                    android:textSize="13sp" android:fontFamily="sans-serif-medium" />
+                <EditText android:id="@+id/input_title"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp" android:background="@drawable/bg_input"
+                    android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:paddingTop="11dp" android:paddingBottom="11dp"
+                    android:hint="@string/dates_what_hint" android:textColorHint="@color/text_secondary"
+                    android:textColor="@color/text_primary" android:textSize="14sp"
+                    android:inputType="textCapSentences" android:maxLines="1"
+                    android:maxLength="120" android:importantForAutofill="no" />
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="@string/dates_when"
+                    android:textColor="@color/text_primary" android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <LinearLayout android:id="@+id/row_date"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp" android:orientation="horizontal"
+                    android:gravity="center_vertical" android:background="@drawable/bg_input"
+                    android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:paddingTop="13dp" android:paddingBottom="13dp"
+                    android:clickable="true" android:focusable="true">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="@string/dates_date"
+                        android:textColor="@color/text_secondary" android:textSize="13sp" />
+                    <TextView android:id="@+id/value_date"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary" android:textSize="14sp" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/row_time"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:orientation="horizontal"
+                    android:gravity="center_vertical" android:background="@drawable/bg_input"
+                    android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:paddingTop="13dp" android:paddingBottom="13dp"
+                    android:clickable="true" android:focusable="true">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="@string/dates_time"
+                        android:textColor="@color/text_secondary" android:textSize="13sp" />
+                    <TextView android:id="@+id/value_time"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary" android:textSize="14sp" />
+                </LinearLayout>
+
+                <TextView android:id="@+id/btn_clear_time"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+                    android:text="@string/dates_clear_time" android:textColor="@color/accent"
+                    android:textSize="12sp" android:fontFamily="sans-serif-medium" />
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="@string/dates_remind"
+                    android:textColor="@color/text_primary" android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium" />
+                <Spinner android:id="@+id/spinner_lead"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
+                <Button android:id="@+id/btn_save"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:layout_marginTop="18dp" android:background="@drawable/bg_pill_active"
+                    android:textColor="@color/on_brand" android:textSize="14sp"
+                    android:textAllCaps="false" android:text="@string/dates_save" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
