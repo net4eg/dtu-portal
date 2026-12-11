@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_bar"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/bg_nav_glass" android:tag="glass_nav"
+    android:elevation="12dp"
+    android:paddingStart="4dp" android:paddingEnd="4dp"
+    android:paddingTop="8dp" android:paddingBottom="8dp">
+
+    <LinearLayout android:id="@+id/nav_home"
+        android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:orientation="vertical" android:gravity="center"
+        android:paddingTop="8dp" android:paddingBottom="8dp"
+        android:clickable="true" android:focusable="true"
+        android:background="?android:attr/selectableItemBackground">
+        <ImageView android:id="@+id/nav_home_icon"
+            android:layout_width="22dp" android:layout_height="22dp"
+            android:src="@drawable/ic_home" android:contentDescription="@null" />
+        <TextView android:id="@+id/nav_home_label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1"
+            android:includeFontPadding="false" android:text="@string/nav_home" android:textSize="11sp"
+            android:textColor="@color/text_secondary" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/nav_dates"
+        android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:orientation="vertical" android:gravity="center"
+        android:paddingTop="8dp" android:paddingBottom="8dp"
+        android:clickable="true" android:focusable="true"
+        android:background="?android:attr/selectableItemBackground">
+        <ImageView android:id="@+id/nav_dates_icon"
+            android:layout_width="22dp" android:layout_height="22dp"
+            android:src="@drawable/ic_calendar" android:contentDescription="@null" />
+        <TextView android:id="@+id/nav_dates_label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1"
+            android:includeFontPadding="false" android:text="@string/nav_dates" android:textSize="11sp"
+            android:textColor="@color/text_secondary" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/nav_settings"
+        android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:orientation="vertical" android:gravity="center"
+        android:paddingTop="8dp" android:paddingBottom="8dp"
+        android:clickable="true" android:focusable="true"
+        android:background="?android:attr/selectableItemBackground">
+        <ImageView android:id="@+id/nav_settings_icon"
+            android:layout_width="22dp" android:layout_height="22dp"
+            android:src="@drawable/ic_settings" android:contentDescription="@null" />
+        <TextView android:id="@+id/nav_settings_label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="3dp" android:gravity="center" android:maxLines="1"
+            android:includeFontPadding="false" android:text="@string/nav_settings" android:textSize="11sp"
+            android:textColor="@color/text_secondary" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+</LinearLayout>
