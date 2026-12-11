@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "286615793296",
+    "project_id": "dtu-portal",
+    "storage_bucket": "dtu-portal.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:286615793296:android:2d8494490135a083977215",
+        "android_client_info": {
+          "package_name": "com.ziad.dtuportal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFpe4ZLk1FJOn_Op99Fr6EtcvY0wWLcBI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
