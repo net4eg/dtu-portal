@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/bg_app">
+
+    <!-- The section on screen. The bar sits outside this, so it never moves. -->
+    <FrameLayout android:id="@+id/tab_content"
+        android:layout_width="match_parent" android:layout_height="match_parent">
+        <ScrollView android:id="@+id/home_scroll"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:fillViewport="true" android:scrollbars="none" android:clipToPadding="false">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:paddingTop="26dp" android:paddingBottom="128dp">
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:tag="glass_top" android:padding="10dp">
+                    <ImageButton android:id="@+id/btn_menu"
+                        android:layout_width="42dp" android:layout_height="42dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_menu" android:contentDescription="@string/menu"
+                        android:scaleType="centerInside" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:orientation="vertical"
+                        android:layout_marginStart="6dp" android:layout_marginEnd="8dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/app_name" android:textColor="@color/text_primary"
+                            android:textSize="21sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp" android:text="@string/app_subtitle"
+                            android:textColor="@color/text_secondary" android:textSize="13sp" />
+                    </LinearLayout>
+                    <FrameLayout android:id="@+id/btn_bell"
+                        android:layout_width="44dp" android:layout_height="44dp"
+                        android:clickable="true" android:focusable="true"
+                        android:background="?android:attr/selectableItemBackgroundBorderless">
+                        <ImageView android:layout_width="24dp" android:layout_height="24dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_bell"
+                            android:contentDescription="@string/notices_row" />
+                        <TextView android:id="@+id/bell_count"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:layout_gravity="top|end" android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_pill_active"
+                            android:paddingStart="5dp" android:paddingEnd="5dp"
+                            android:paddingTop="1dp" android:paddingBottom="1dp"
+                            android:textColor="@color/on_brand" android:textSize="9sp"
+                            android:fontFamily="sans-serif-medium" android:visibility="gone" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <!-- 1. Services: the two portals, then the files card that is not built yet -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp" android:layout_marginBottom="12dp"
+                    android:text="@string/section_services" android:textColor="@color/text_secondary"
+                    android:textSize="11sp" android:letterSpacing="0.12"
+                    android:fontFamily="sans-serif-medium" />
+
+                <LinearLayout android:id="@+id/row_platform"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_portal"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/site1_title" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/row_haytham"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:layout_marginTop="10dp">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_desktop"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/site2_title" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/row_files_soon"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:layout_marginTop="10dp">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_star"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/row_files" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <!-- 2. Quick access: portal pages that are not the two portals -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp" android:layout_marginBottom="12dp"
+                    android:text="@string/quick_access" android:textColor="@color/text_secondary"
+                    android:textSize="11sp" android:letterSpacing="0.12"
+                    android:fontFamily="sans-serif-medium" />
+
+                <LinearLayout android:id="@+id/qa_files"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_folder"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/qa_files" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/qa_exams"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:layout_marginTop="10dp">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_exam"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/qa_exams" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/qa_homework"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_upload"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/qa_homework" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <!-- 3. The app's own shortcuts -->
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp" android:layout_marginBottom="12dp"
+                    android:text="@string/section_appointments" android:textColor="@color/text_secondary"
+                    android:textSize="11sp" android:letterSpacing="0.12"
+                    android:fontFamily="sans-serif-medium" />
+
+                <LinearLayout android:id="@+id/row_dates"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_calendar"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/nav_dates" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/row_suggestions"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
+                    android:clickable="true" android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    android:layout_marginTop="10dp">
+                    <FrameLayout android:layout_width="36dp" android:layout_height="36dp"
+                        android:background="@drawable/bg_icon">
+                        <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                            android:layout_gravity="center" android:src="@drawable/ic_suggest"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="12dp"
+                        android:text="@string/suggest_row" android:textColor="@color/text_primary"
+                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                    <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/ic_chevron" android:contentDescription="@null" />
+                </LinearLayout>
+
+                <TextView android:id="@+id/footer"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp" android:gravity="center"
+                    android:text="@string/footer_note" android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+
+    <!-- The bar sits in a holder so a blurred snapshot of the page can be drawn behind it. -->
+    <FrameLayout android:id="@+id/nav_holder"
+        android:layout_width="match_parent" android:layout_height="78dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+        android:layout_marginBottom="14dp">
+
+        <com.ziad.dtuportal.BlurBackdrop android:id="@+id/nav_backdrop"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+
+        <include layout="@layout/view_nav_bar"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <View android:id="@+id/drawer_scrim"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@color/scrim" android:visibility="gone"
+        android:clickable="true" android:focusable="true" />
+
+    <include layout="@layout/view_drawer"
+        android:layout_width="wrap_content" android:layout_height="match_parent" />
+</FrameLayout>
