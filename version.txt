@@ -1,5 +1,5 @@
-versionCode=33
-tag=1.4.10
-apk=dtu-portal-1.4.10-33.apk
-SUMMARY_AR: التحديث بيكمّل لوحده بعد إذن التثبيت، وبينزّل آخر نسخة بس، وشاشة التحديث بقت بستايل التطبيق، ومفيش ملف APK بيتخزن على الموبايل.
-SUMMARY_EN: Update carries on after the install permission, fetches only the newest release, matches the app style, and keeps no APK on the phone.
+versionCode=35
+tag=1.5.1
+apk=dtu-portal-1.5.1-35.apk
+SUMMARY_AR: الإعلانات بقت توصل كإشعارات بصوت واهتزاز، وقناة جديدة «تحديثات وإعلانات»، وبتظهر كمان في قائمة الإشعارات جوه التطبيق.
+SUMMARY_EN: Announcements arrive as notifications with sound, a new «تحديثات وإعلانات» channel, and they show in the app's notifications list.
