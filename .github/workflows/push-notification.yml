@@ -50,6 +50,10 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
+          # Data-only on purpose: with no notification block Android hands the
+          # message to the app, which draws it in its own channel and also keeps
+          # it in the in-app list. A notification block would be drawn by Android
+          # itself while the app is closed, and the app would never see it.
           payload=$(jq -n \
             --arg topic "$TOPIC" \
             --arg title "$TITLE" \
@@ -59,11 +63,8 @@ jobs:
               validate_only: $dry,
               message: {
                 topic: $topic,
-                notification: { title: $title, body: $body },
-                android: {
-                  priority: "HIGH",
-                  notification: { notification_priority: "PRIORITY_HIGH" }
-                }
+                data: { title: $title, body: $body },
+                android: { priority: "HIGH" }
               }
             }')
           code=$(curl -sS -o "$RUNNER_TEMP/fcm-response.json" -w '%{http_code}' \
