@@ -1,5 +1,5 @@
-versionCode=36
-tag=1.5.2
-apk=dtu-portal-1.5.2-36.apk
-SUMMARY_AR: التنزيل بقى بيوريك إشعار فيه اسم الملف وحجمه ونسبة التحميل، والملف بيتحفظ باسمه ونوعه الصح، وزر المواعيد اتشال من صفحة ابن الهيثم.
-SUMMARY_EN: Downloads now show a notification with the file name, size and live progress, files keep their real name and type, and the calendar button is gone from the Ibn al-Haytham page.
+versionCode=37
+tag=1.5.3
+apk=dtu-portal-1.5.3-37.apk
+SUMMARY_AR: إشعار التنزيل بقى يطلع فوق الشاشة بصوت ويفضل ظاهر طول التحميل وبيرجع يطلع لما يخلص، واسم الملف بقى من صف الملف نفسه، والتحديث مش هيتكرر بعد ما تحدّث، وخانات الدخول بقت تتعبى من كلمات السر المحفوظة.
+SUMMARY_EN: Downloads float to the top with sound and stay visible while they run, files take the name of the row they came from, an installed update no longer prompts again, and the sign-in boxes work with the phone's saved passwords.
