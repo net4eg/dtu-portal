@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#F6F8FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_alt">#EEF3F7</color>
+    <color name="stroke">#E2E8EF</color>
+    <color name="text_primary">#0E1A24</color>
+    <color name="text_secondary">#5C6C7B</color>
+    <color name="brand">#0F2A44</color>
+    <color name="brand_soft">#E8F0F6</color>
+    <color name="accent">#0E7C86</color>
+    <color name="on_brand">#FFFFFF</color>
+    <color name="icon_tint">#0F2A44</color>
+    <color name="warn_bg">#FFF3D6</color>
+    <color name="warn_text">#7A4B00</color>
+    <color name="warn_stroke">#F0D9A8</color>
+    <color name="nav_glass">#F2FFFFFF</color>
+    <color name="nav_stroke">#E2E8EF</color>
+
+    <!-- Background gradient: the page is a single vertical wash, defined once here. -->
+    <color name="bg_top">#F8FAFC</color>
+    <color name="bg_bottom">#E4ECF3</color>
+    <color name="scrim">#66000000</color>
+    <color name="switch_off">#CBD5E1</color>
+    <color name="switch_thumb">#FFFFFF</color>
+
+    <!-- Glass surfaces, one entry per transparency level, light and dark alike. -->
+    <color name="glass_card_solid">#FFFFFF</color>
+    <color name="glass_card_light">#EBFFFFFF</color>
+    <color name="glass_card_full">#C7FFFFFF</color>
+    <color name="glass_nav_solid">#FFFFFF</color>
+    <color name="glass_nav_light">#B8FFFFFF</color>
+    <color name="glass_nav_full">#7AFFFFFF</color>
+    <color name="glass_stroke_solid">#E2E8EF</color>
+    <color name="glass_stroke_light">#E2E8EF</color>
+    <color name="glass_stroke_full">#D5E0EA</color>
+    <color name="glass_gloss_light_top">#1AFFFFFF</color>
+    <color name="glass_gloss_light_mid">#08FFFFFF</color>
+    <color name="glass_gloss_full_top">#40FFFFFF</color>
+    <color name="glass_gloss_full_mid">#14FFFFFF</color>
+
+    <!-- The forced-update screen is always dark, in both appearances. -->
+    <color name="force_bg">#0D1117</color>
+    <color name="force_surface">#161C24</color>
+    <color name="force_stroke">#242D38</color>
+    <color name="force_text">#F3F6F9</color>
+    <color name="force_text2">#9AA8B6</color>
+    <color name="force_accent">#5FC2CC</color>
+</resources>
