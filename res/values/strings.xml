@@ -69,6 +69,17 @@
     <string name="link_blocked">This link cannot be opened from the app</string>
     <string name="link_opened_external">Opened in your browser</string>
     <string name="download_started">Downloading %1$s. It will appear in your Downloads.</string>
+    <string name="download_channel">Downloads</string>
+    <string name="download_channel_desc">Shows a download\'s progress and where the file was saved</string>
+    <string name="download_progress">%1$s of %2$s · %3$d%%</string>
+    <string name="download_progress_unknown">%1$s downloaded</string>
+    <string name="download_saving_to">Saving to Downloads</string>
+    <string name="download_where_downloads">Saved to Downloads</string>
+    <string name="download_where_folder">Saved to %1$s</string>
+    <string name="download_open">Open file</string>
+    <string name="download_failed">Download failed</string>
+    <string name="download_failed_body">%1$s could not be downloaded. Open the site in Chrome and try again.</string>
+    <string name="download_failed_body_generic">The file could not be downloaded. Open the site in Chrome and try again.</string>
     <string name="download_saved">Saved %1$s to Downloads.</string>
     <string name="shortcut_short_1">The Platform</string>
     <string name="shortcut_long_1">Open The Platform</string>

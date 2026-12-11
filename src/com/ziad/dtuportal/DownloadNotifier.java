@@ -1,0 +1,174 @@
+package com.ziad.dtuportal;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+
+/**
+ * The notification one download shows: the file's own name, how much of it has arrived, where it
+ * is being kept, and, once it is there, a way to open it.
+ *
+ * <p>Its own channel, quiet on purpose: a download must not buzz or take over the screen every
+ * time a byte arrives, but it must be visible in the shade and on the lock screen.
+ */
+final class DownloadNotifier {
+
+    static final String CHANNEL_ID = "dtu_downloads";
+
+    private DownloadNotifier() {
+    }
+
+    static void ensureChannel(Context context) {
+        if (Build.VERSION.SDK_INT < 26) {
+            return;
+        }
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) {
+            return;
+        }
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
+                context.getString(R.string.download_channel), NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription(context.getString(R.string.download_channel_desc));
+        channel.setShowBadge(false);
+        channel.enableVibration(false);
+        channel.setSound(null, null);
+        manager.createNotificationChannel(channel);
+    }
+
+    /** Building the progress notification: name on top, size and percentage underneath. */
+    static Notification progress(Context context, String name, long done, long total, String where) {
+        ensureChannel(context);
+        Notification.Builder builder = builder(context);
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(name)
+                .setContentText(progressText(context, done, total))
+                .setSubText(where)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setShowWhen(false);
+        if (total > 0L) {
+            int percent = (int) Math.min(100L, Math.max(0L, done * 100L / total));
+            builder.setProgress(100, percent, false);
+        } else {
+            builder.setProgress(0, 0, true);
+        }
+        return builder.build();
+    }
+
+    /** The finished download: the file name, where it went, and an action that opens it. */
+    static Notification done(Context context, String name, Uri uri, String mime, String where) {
+        ensureChannel(context);
+        Notification.Builder builder = builder(context);
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(name)
+                .setContentText(where)
+                .setStyle(new Notification.BigTextStyle().bigText(where))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(true);
+        PendingIntent open = openIntent(context, uri, mime);
+        if (open != null) {
+            builder.setContentIntent(open);
+            builder.addAction(new Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_download),
+                    context.getString(R.string.download_open), open).build());
+        }
+        return builder.build();
+    }
+
+    /** A download that never arrived: say so, with the name it was going to have. */
+    static Notification failed(Context context, String name) {
+        ensureChannel(context);
+        Notification.Builder builder = builder(context);
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(context.getString(R.string.download_failed))
+                .setContentText(name == null || name.length() == 0
+                        ? context.getString(R.string.download_failed_body_generic)
+                        : context.getString(R.string.download_failed_body, name))
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true);
+        return builder.build();
+    }
+
+    static void show(Context context, int id, Notification notification) {
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) {
+            return;
+        }
+        try {
+            manager.notify(id, notification);
+        } catch (Throwable ignored) {
+            // A notification that cannot be posted must never stop the download.
+        }
+    }
+
+    static void cancel(Context context, int id) {
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+            try {
+                manager.cancel(id);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** "1.4 MB من 3.2 MB · 43%" in Arabic, "1.4 MB of 3.2 MB · 43%" in English. */
+    static String progressText(Context context, long done, long total) {
+        if (total > 0L) {
+            int percent = (int) Math.min(100L, Math.max(0L, done * 100L / total));
+            return context.getString(R.string.download_progress, size(done), size(total), percent);
+        }
+        return context.getString(R.string.download_progress_unknown, size(done));
+    }
+
+    /**
+     * Bytes as the phone shows them: 980 B, 12.4 KB, 3.2 MB, 1.1 GB. The left-to-right mark keeps
+     * "3.2 MB" together inside an Arabic sentence, where the unit would otherwise jump the number.
+     */
+    static String size(long bytes) {
+        if (bytes < 1024L) {
+            return "\u200E" + bytes + " B";
+        }
+        double value = bytes / 1024.0;
+        if (value < 1024.0) {
+            return "\u200E" + String.format(java.util.Locale.US, "%.0f KB", value);
+        }
+        value /= 1024.0;
+        if (value < 1024.0) {
+            return "\u200E" + String.format(java.util.Locale.US, "%.1f MB", value);
+        }
+        value /= 1024.0;
+        return "\u200E" + String.format(java.util.Locale.US, "%.2f GB", value);
+    }
+
+    private static Notification.Builder builder(Context context) {
+        return Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(context, CHANNEL_ID)
+                : new Notification.Builder(context);
+    }
+
+    /** Opens the saved file in whatever app handles its type; null when nothing can. */
+    private static PendingIntent openIntent(Context context, Uri uri, String mime) {
+        if (uri == null) {
+            return null;
+        }
+        try {
+            Intent view = new Intent(Intent.ACTION_VIEW);
+            view.setDataAndType(uri, mime == null || mime.length() == 0
+                    ? "application/octet-stream" : mime);
+            view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            return PendingIntent.getActivity(context, uri.hashCode(), view,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+}

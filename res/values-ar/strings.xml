@@ -63,6 +63,17 @@
     <string name="link_blocked">لا يمكن فتح هذا الرابط من التطبيق</string>
     <string name="link_opened_external">تم الفتح في المتصفح</string>
     <string name="download_started">جارٍ تنزيل %1$s. سيظهر في مجلد التنزيلات.</string>
+    <string name="download_channel">التنزيلات</string>
+    <string name="download_channel_desc">بيوريك تقدم التنزيل وفين اتحفظ الملف</string>
+    <string name="download_progress">%1$s من %2$s · %3$d%%</string>
+    <string name="download_progress_unknown">اتنزّل %1$s</string>
+    <string name="download_saving_to">بيتحفظ في مجلد التنزيلات</string>
+    <string name="download_where_downloads">اتحفظ في مجلد التنزيلات</string>
+    <string name="download_where_folder">اتحفظ في %1$s</string>
+    <string name="download_open">افتح الملف</string>
+    <string name="download_failed">التنزيل ما كملش</string>
+    <string name="download_failed_body">مقدرتش أنزّل %1$s. افتح الموقع في كروم وجرب تاني.</string>
+    <string name="download_failed_body_generic">الملف ما اتنزّلش. افتح الموقع في كروم وجرب تاني.</string>
     <string name="download_saved">تم حفظ %1$s في مجلد التنزيلات.</string>
     <string name="shortcut_short_1">المنصة</string>
     <string name="shortcut_long_1">فتح المنصة</string>

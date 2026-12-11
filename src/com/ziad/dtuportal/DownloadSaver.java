@@ -113,47 +113,65 @@ final class DownloadSaver {
         static final NameHint EMPTY = new NameHint("", "", "");
     }
 
-    /** Starts the download off the UI thread; the toast reports how it ended. */
-    static void start(final Activity activity, final String url, final String userAgent,
-                      final String contentDisposition, final String mimeType, final String referer) {
-        start(activity, url, userAgent, contentDisposition, mimeType, referer, NameHint.EMPTY);
+    /** What a running download reports: the notification is drawn from these calls. */
+    interface Listener {
+        void onProgress(String name, long done, long total, String where);
+
+        void onDone(String name, Uri uri, String mime, String where);
+
+        void onFailed(String name);
     }
 
-    /** Starts the download off the UI thread, naming it from what the page showed. */
-    static void start(final Activity activity, final String url, final String userAgent,
-                      final String contentDisposition, final String mimeType, final String referer,
-                      final NameHint hint) {
-        if (activity == null || url == null) {
+    /** A finished file: the name it kept, how to read it, its type, and where it was saved. */
+    static final class Result {
+        final String name;
+        final Uri uri;
+        final String mime;
+        final String where;
+
+        Result(String name, Uri uri, String mime, String where) {
+            this.name = name;
+            this.uri = uri;
+            this.mime = mime;
+            this.where = where;
+        }
+    }
+
+    /** Starts a download in the service, so it keeps going after he leaves the screen. */
+    static void start(Context context, String url, String userAgent, String contentDisposition,
+                      String mimeType, String referer) {
+        start(context, url, userAgent, contentDisposition, mimeType, referer, NameHint.EMPTY);
+    }
+
+    static void start(Context context, String url, String userAgent, String contentDisposition,
+                      String mimeType, String referer, NameHint hint) {
+        if (context == null || url == null) {
             return;
         }
-        if (!(url.startsWith("http://") || url.startsWith("https://"))) {
-            return;
-        }
-        final Activity target = activity;
-        final String pageUrl = referer;
-        final NameHint shown = hint == null ? NameHint.EMPTY : hint;
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                String saved = null;
-                try {
-                    saved = fetch(target, url, userAgent, contentDisposition, mimeType, pageUrl, shown);
-                } catch (Throwable t) {
-                    saved = null;
-                }
-                if (saved == null) {
-                    toast(target, target.getString(R.string.file_unsupported_body));
-                } else {
-                    toast(target, target.getString(R.string.download_saved, saved));
-                }
+        DownloadService.start(context, url, userAgent, contentDisposition, mimeType, referer, hint);
+    }
+
+    /** The download itself: called by the service on its own thread. */
+    static void run(Context context, String url, String userAgent, String contentDisposition,
+                    String mimeType, String referer, NameHint hint, Listener listener) {
+        final String[] state = new String[]{""};
+        try {
+            Result result = fetch(context, url, userAgent, contentDisposition, mimeType, referer,
+                    hint == null ? NameHint.EMPTY : hint, listener, state);
+            if (result == null) {
+                listener.onFailed(state[0]);
+                return;
             }
-        }).start();
+            listener.onDone(result.name, result.uri, result.mime, result.where);
+        } catch (Throwable t) {
+            listener.onFailed(state[0]);
+        }
     }
 
     /** One request that resolves the real headers, then one stream that writes the file. */
-    private static String fetch(Activity activity, String url, String userAgent,
+    private static Result fetch(Context context, String url, String userAgent,
                                 String contentDisposition, String mimeType, String referer,
-                                NameHint hint) throws Exception {
+                                NameHint hint, Listener listener, String[] state) throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(url).openConnection();
@@ -207,13 +225,32 @@ final class DownloadSaver {
                     finalUrl, url, hint);
             String type = responseType != null && responseType.length() > 0 ? responseType
                     : (mimeType != null && mimeType.length() > 0 ? mimeType : "application/octet-stream");
+            state[0] = name;
 
-            InputStream in = new BufferedInputStream(connection.getInputStream(), 65536);
+            long total = connection.getContentLength();
+            String where = Build.VERSION.SDK_INT >= 29
+                    ? context.getString(R.string.download_where_downloads)
+                    : context.getString(R.string.download_where_folder,
+                            DownloadFileProvider.folder(context).getAbsolutePath());
+            listener.onProgress(name, 0L, total, where);
+
+            BufferedInputStream in = new BufferedInputStream(connection.getInputStream(), 65536);
             try {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    return writeToMediaStore(activity, in, name, type);
+                // The portal labels many files application/octet-stream and sends no name, which is
+                // how a lecture used to arrive as .bin. The first bytes say what the file really is.
+                Sniffed sniffed = sniffHead(in);
+                if (sniffed != null) {
+                    if (type.length() == 0 || "application/octet-stream".equals(type)
+                            || "binary/octet-stream".equals(type)) {
+                        type = sniffed.mime;
+                    }
+                    name = withRealExtension(name, sniffed.extension);
+                    state[0] = name;
                 }
-                return writeToFolder(activity, in, name);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    return writeToMediaStore(context, in, name, type, listener, total, where);
+                }
+                return writeToFolder(context, in, name, type, listener, total, where);
             } finally {
                 closeQuietly(in);
             }
@@ -225,7 +262,8 @@ final class DownloadSaver {
     }
 
     /** Android 10 and later: a public Downloads entry of our own, no permission needed. */
-    private static String writeToMediaStore(Context context, InputStream in, String name, String type)
+    private static Result writeToMediaStore(Context context, InputStream in, String name, String type,
+                                            Listener listener, long total, String where)
             throws Exception {
         ContentResolver resolver = context.getContentResolver();
         String unique = uniqueMediaName(resolver, name);
@@ -245,14 +283,14 @@ final class DownloadSaver {
                 return null;
             }
             try {
-                copy(in, out);
+                copy(in, out, listener, unique, total, where);
             } finally {
                 closeQuietly(out);
             }
             ContentValues done = new ContentValues();
             done.put(MediaStore.Downloads.IS_PENDING, 0);
             resolver.update(item, done, null, null);
-            return unique;
+            return new Result(unique, item, type, where);
         } catch (Throwable t) {
             try {
                 resolver.delete(item, null, null);
@@ -263,31 +301,188 @@ final class DownloadSaver {
     }
 
     /** Android 9 and older: the app's own Downloads folder, which needs no permission either. */
-    private static String writeToFolder(Context context, InputStream in, String name) throws Exception {
-        File dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-        if (dir == null) {
-            dir = new File(context.getFilesDir(), "downloads");
-        }
+    private static Result writeToFolder(Context context, InputStream in, String name, String type,
+                                        Listener listener, long total, String where)
+            throws Exception {
+        File dir = DownloadFileProvider.folder(context);
         if (!dir.exists() && !dir.mkdirs()) {
             return null;
         }
         File target = uniqueFile(dir, name);
         OutputStream out = new BufferedOutputStream(new FileOutputStream(target), 65536);
         try {
-            copy(in, out);
+            copy(in, out, listener, target.getName(), total, where);
         } finally {
             closeQuietly(out);
         }
-        return target.getName();
+        return new Result(target.getName(), DownloadFileProvider.uriFor(context, target), type, where);
     }
 
-    private static void copy(InputStream in, OutputStream out) throws Exception {
+    /** What the first bytes of a file say it is, whatever the server claimed. */
+    private static final class Sniffed {
+        final String mime;
+        final String extension;
+
+        Sniffed(String mime, String extension) {
+            this.mime = mime;
+            this.extension = extension;
+        }
+    }
+
+    /** Reads the opening bytes and puts them back, so the file is written whole. */
+    private static Sniffed sniffHead(BufferedInputStream in) {
+        byte[] head = new byte[4096];
+        int length = 0;
+        try {
+            in.mark(head.length);
+            while (length < head.length) {
+                int read = in.read(head, length, head.length - length);
+                if (read <= 0) {
+                    break;
+                }
+                length += read;
+            }
+            in.reset();
+        } catch (Throwable t) {
+            return null;
+        }
+        return sniff(head, length);
+    }
+
+    private static Sniffed sniff(byte[] head, int length) {
+        if (head == null || length < 4) {
+            return null;
+        }
+        if (startsWith(head, length, "%PDF")) {
+            return new Sniffed("application/pdf", "pdf");
+        }
+        if ((head[0] & 0xFF) == 0x89 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G') {
+            return new Sniffed("image/png", "png");
+        }
+        if ((head[0] & 0xFF) == 0xFF && (head[1] & 0xFF) == 0xD8 && (head[2] & 0xFF) == 0xFF) {
+            return new Sniffed("image/jpeg", "jpg");
+        }
+        if (startsWith(head, length, "GIF8")) {
+            return new Sniffed("image/gif", "gif");
+        }
+        if (length >= 12 && startsWith(head, length, "RIFF") && head[8] == 'W'
+                && head[9] == 'E' && head[10] == 'B' && head[11] == 'P') {
+            return new Sniffed("image/webp", "webp");
+        }
+        if (startsWith(head, length, "Rar!")) {
+            return new Sniffed("application/vnd.rar", "rar");
+        }
+        if ((head[0] & 0xFF) == 0x37 && (head[1] & 0xFF) == 0x7A && (head[2] & 0xFF) == 0xBC
+                && (head[3] & 0xFF) == 0xAF) {
+            return new Sniffed("application/x-7z-compressed", "7z");
+        }
+        if (startsWith(head, length, "OggS")) {
+            return new Sniffed("audio/ogg", "ogg");
+        }
+        if (startsWith(head, length, "ID3") || ((head[0] & 0xFF) == 0xFF
+                && (head[1] & 0xFF) == 0xFB)) {
+            return new Sniffed("audio/mpeg", "mp3");
+        }
+        if (length >= 12 && head[4] == 'f' && head[5] == 't' && head[6] == 'y' && head[7] == 'p') {
+            boolean quickTime = head[8] == 'q' && head[9] == 't';
+            return new Sniffed(quickTime ? "video/quicktime" : "video/mp4",
+                    quickTime ? "mov" : "mp4");
+        }
+        if ((head[0] & 0xFF) == 0x1A && (head[1] & 0xFF) == 0x45 && (head[2] & 0xFF) == 0xDF
+                && (head[3] & 0xFF) == 0xA3) {
+            return new Sniffed("video/webm", "webm");
+        }
+        if (head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4) {
+            String text = ascii(head, length);
+            if (text.contains("word/")) {
+                return new Sniffed(
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        "docx");
+            }
+            if (text.contains("xl/")) {
+                return new Sniffed(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "xlsx");
+            }
+            if (text.contains("ppt/")) {
+                return new Sniffed(
+                        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                        "pptx");
+            }
+            return new Sniffed("application/zip", "zip");
+        }
+        if ((head[0] & 0xFF) == 0xD0 && (head[1] & 0xFF) == 0xCF && (head[2] & 0xFF) == 0x11
+                && (head[3] & 0xFF) == 0xE0) {
+            String text = ascii(head, length);
+            if (text.contains("WordDocument")) {
+                return new Sniffed("application/msword", "doc");
+            }
+            if (text.contains("Workbook") || text.contains("Book")) {
+                return new Sniffed("application/vnd.ms-excel", "xls");
+            }
+            if (text.contains("PowerPoint")) {
+                return new Sniffed("application/vnd.ms-powerpoint", "ppt");
+            }
+            return new Sniffed("application/msword", "doc");
+        }
+        return null;
+    }
+
+    private static boolean startsWith(byte[] head, int length, String text) {
+        if (length < text.length()) {
+            return false;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            if (head[i] != (byte) text.charAt(i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String ascii(byte[] head, int length) {
+        try {
+            return new String(head, 0, length, "ISO-8859-1");
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** Puts the real extension on a name that had none, or the placeholder ".bin". */
+    private static String withRealExtension(String name, String extension) {
+        if (extension == null || extension.length() == 0) {
+            return name;
+        }
+        String current = extensionOf(name);
+        if (current.length() == 0) {
+            return name + "." + extension;
+        }
+        if ("bin".equalsIgnoreCase(current)) {
+            return name.substring(0, name.length() - current.length()) + extension;
+        }
+        return name;
+    }
+
+    /** Writes the file and reports how much has arrived, at most a few times a second. */
+    private static long copy(InputStream in, OutputStream out, Listener listener, String name,
+                             long total, String where) throws Exception {
         byte[] buffer = new byte[65536];
+        long done = 0L;
+        long last = 0L;
         int read;
         while ((read = in.read(buffer)) != -1) {
             out.write(buffer, 0, read);
+            done += read;
+            long now = System.currentTimeMillis();
+            if (listener != null && now - last >= 150L) {
+                last = now;
+                listener.onProgress(name, done, total, where);
+            }
         }
         out.flush();
+        if (listener != null) {
+            listener.onProgress(name, done, total > 0L ? total : done, where);
+        }
+        return done;
     }
 
     private static void closeQuietly(java.io.Closeable closeable) {

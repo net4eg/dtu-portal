@@ -14,8 +14,8 @@ android {
         applicationId "com.ziad.dtuportal"
         minSdk 23
         targetSdk 34
-        versionCode 35
-        versionName "1.5.1"
+        versionCode 36
+        versionName "1.5.2"
     }
 
     // The app's own tree stays the source of truth: this project only builds it.

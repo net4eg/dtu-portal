@@ -98,6 +98,9 @@ public class WebActivity extends Activity {
                     + "var src=a||el;"
                     + "var link=tx(src);if(!link&&a&&a!==el){link=tx(el);}"
                     + "var ti=src.getAttribute?(src.getAttribute('title')||''):'';"
+                    + "if(!link&&src.getAttribute){link=src.getAttribute('aria-label')||'';}"
+                    + "if(!link&&src.querySelector){var im=src.querySelector('img[alt]');"
+                    + "if(im){link=im.getAttribute('alt')||'';}}"
                     + "var dl=src.getAttribute?(src.getAttribute('download')||''):'';"
                     + "var href=src.getAttribute?(src.getAttribute('href')||''):'';"
                     + "var card='';var n=src;"
@@ -379,6 +382,7 @@ public class WebActivity extends Activity {
                 updateSslBanner(url);
                 injectMobileFit();
                 injectDownloadHint();
+                paintDatesFeature();
                 trackSession(url);
                 // Pages that usually carry dates are read and filed automatically, once each.
                 if (looksLikeDatesPage(url)) {
@@ -762,11 +766,11 @@ public class WebActivity extends Activity {
         }
     }
 
-    /** The calendar button only exists while the dates feature is on. */
+    /** The calendar button only exists while the dates feature is on, and only where dates exist. */
     private void paintDatesFeature() {
         View scan = findViewById(R.id.btn_scan);
         if (scan != null) {
-            scan.setVisibility(Dates.enabled(this) ? View.VISIBLE : View.GONE);
+            scan.setVisibility(Dates.enabled(this) && siteHasDates() ? View.VISIBLE : View.GONE);
         }
         if (!Dates.enabled(this) && dateBanner != null) {
             dateBanner.setVisibility(View.GONE);
@@ -779,6 +783,21 @@ public class WebActivity extends Activity {
         UpdateGate.enforce(this);
         paintDatesFeature();
         watchDownloads();
+    }
+
+    /**
+     * Ibn al-Haytham has no quiz or assignment dates, so nothing on its pages is worth reading for
+     * them, and the calendar button has no business being there. The platform keeps it.
+     */
+    private boolean siteHasDates() {
+        String url = webView != null && webView.getUrl() != null ? webView.getUrl() : startUrl;
+        String host = hostOf(url);
+        if (host == null) {
+            return true;
+        }
+        String lower = host.toLowerCase(java.util.Locale.US);
+        String haytham = SessionVault.HOST_HAYTHAM.toLowerCase(java.util.Locale.US);
+        return !(lower.equals(haytham) || lower.endsWith("." + haytham));
     }
 
 
