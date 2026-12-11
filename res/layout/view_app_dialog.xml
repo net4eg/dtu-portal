@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:background="@drawable/bg_card"
+    android:padding="22dp">
+    <TextView android:id="@+id/dialog_title"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/text_primary" android:textSize="17sp"
+        android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/dialog_body"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:textColor="@color/text_secondary"
+        android:textSize="14sp" android:lineSpacingExtra="4dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="18dp" android:orientation="horizontal"
+        android:gravity="end" android:baselineAligned="false">
+        <TextView android:id="@+id/dialog_negative"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill"
+            android:paddingStart="18dp" android:paddingEnd="18dp"
+            android:paddingTop="11dp" android:paddingBottom="11dp"
+            android:textColor="@color/text_primary" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+        <TextView android:id="@+id/dialog_positive"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="10dp" android:background="@drawable/bg_pill_active"
+            android:paddingStart="18dp" android:paddingEnd="18dp"
+            android:paddingTop="11dp" android:paddingBottom="11dp"
+            android:textColor="@color/on_brand" android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+</LinearLayout>
