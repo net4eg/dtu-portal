@@ -4,6 +4,8 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -25,7 +27,9 @@ import java.util.Map;
 public class PushService extends FirebaseMessagingService {
 
     /** The channel the manifest also names, so both paths land in the same place. */
-    static final String CHANNEL_ID = "dtu_updates";
+    static final String CHANNEL_ID = "dtu_updates_v2";
+    /** The channel 1.5.0 made at low importance; Android never raises an existing channel. */
+    static final String OLD_CHANNEL_ID = "dtu_updates";
     static final String TOPIC = "all-users";
 
     /** Called on every app start: the channel exists and this install is on the topic. */
@@ -58,7 +62,16 @@ public class PushService extends FirebaseMessagingService {
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
                 context.getString(R.string.push_channel), NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(context.getString(R.string.push_channel_desc));
+        channel.enableVibration(true);
+        channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
         manager.createNotificationChannel(channel);
+        // The old channel was made at low importance, so it is removed: Android ignores an
+        // importance change on an existing channel, and this takes it out of his settings.
+        manager.deleteNotificationChannel(OLD_CHANNEL_ID);
     }
 
     @Override
@@ -81,7 +94,11 @@ public class PushService extends FirebaseMessagingService {
             if (title == null || title.length() == 0) {
                 title = context.getString(R.string.app_name);
             }
-            show(context, title, body == null ? "" : body);
+            String text = body == null ? "" : body;
+            // The same message also goes into the app's own list, so it is still there
+            // after the phone's notification is swiped away.
+            NoticeLog.add(context, NoticeLog.KIND_PUSH, title, text, 0L, "");
+            show(context, title, text);
         } catch (Throwable ignored) {
             // A message that cannot be drawn must never take the app down with it.
         }

@@ -47,7 +47,7 @@
             </intent-filter>
         </service>
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="dtu_updates" />
+            android:value="dtu_updates_v2" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_notif_update" />
         <service android:name=".UpdateJobService"

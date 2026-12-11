@@ -100,9 +100,13 @@ public class NotificationsActivity extends Activity {
     }
 
     private String kindLabel(NoticeLog.Notice notice) {
-        return NoticeLog.KIND_UPDATE.equals(notice.kind)
-                ? getString(R.string.notices_kind_update)
-                : getString(R.string.notices_kind_reminder);
+        if (NoticeLog.KIND_UPDATE.equals(notice.kind)) {
+            return getString(R.string.notices_kind_update);
+        }
+        if (NoticeLog.KIND_PUSH.equals(notice.kind)) {
+            return getString(R.string.notices_kind_push);
+        }
+        return getString(R.string.notices_kind_reminder);
     }
 
     private String when(long at) {
@@ -115,6 +119,13 @@ public class NotificationsActivity extends Activity {
         render();
         if (NoticeLog.KIND_UPDATE.equals(notice.kind)) {
             UpdateChecker.showUpdateFlow(this);
+            return;
+        }
+        if (NoticeLog.KIND_PUSH.equals(notice.kind)) {
+            // A pushed message is not a reminder and not an update: open the app itself.
+            Intent home = new Intent(this, MainActivity.class);
+            home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(home);
             return;
         }
         Intent intent = new Intent(this, MainActivity.class);

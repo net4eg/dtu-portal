@@ -212,6 +212,7 @@
     <string name="notices_cancel">إلغاء</string>
     <string name="notices_kind_reminder">تنبيه</string>
     <string name="notices_kind_update">تحديث</string>
+    <string name="notices_kind_push">إعلان</string>
     <string name="notices_date_gone">التنبيه ده مش موجود في قائمتك خلاص.</string>
     <string name="notices_update_latest">إنت على آخر إصدار.</string>
     <string name="notices_update_failed">معرفتش أتأكد من التحديث دلوقتي.</string>

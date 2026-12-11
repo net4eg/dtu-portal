@@ -218,6 +218,7 @@
     <string name="notices_cancel">Cancel</string>
     <string name="notices_kind_reminder">Reminder</string>
     <string name="notices_kind_update">Update</string>
+    <string name="notices_kind_push">Announcement</string>
     <string name="notices_date_gone">That reminder is no longer in your list.</string>
     <string name="notices_update_latest">You are on the latest version.</string>
     <string name="notices_update_failed">Could not check for updates right now.</string>

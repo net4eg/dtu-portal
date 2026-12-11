@@ -21,6 +21,8 @@ final class NoticeLog {
 
     static final String KIND_REMINDER = "reminder";
     static final String KIND_UPDATE = "update";
+    /** A message pushed from the app's Firebase project. */
+    static final String KIND_PUSH = "push";
 
     private static final String FILE = "notices.json";
     private static final int MAX_ENTRIES = 100;
