@@ -100,17 +100,27 @@ final class DownloadSaver {
 
     /** What the page showed where the download came from, in the order it is trusted. */
     static final class NameHint {
+        /** The words of the exact link or button he pressed. */
         final String link;
+        /** The nearest row, cell or card heading that belongs to that link. */
         final String card;
+        /** The nearest block around it that carries its own label. */
+        final String block;
+        /** The page title, which is usually the site name and therefore the weakest hint. */
         final String page;
 
         NameHint(String link, String card, String page) {
+            this(link, card, "", page);
+        }
+
+        NameHint(String link, String card, String block, String page) {
             this.link = link == null ? "" : link;
             this.card = card == null ? "" : card;
+            this.block = block == null ? "" : block;
             this.page = page == null ? "" : page;
         }
 
-        static final NameHint EMPTY = new NameHint("", "", "");
+        static final NameHint EMPTY = new NameHint("", "", "", "");
     }
 
     /** What a running download reports: the notification is drawn from these calls. */
@@ -523,23 +533,11 @@ final class DownloadSaver {
         String name = "";
         String ownExtension = "";
 
-        // 1-2: the server's own filename, RFC 5987 first, then the plain parameter.
-        String extended = clean(nameFromDispositionExtended(contentDisposition));
-        if (usable(extended)) {
-            name = extended;
-            ownExtension = extensionOf(extended);
-        }
-        if (name.length() == 0) {
-            String plain = clean(nameFromDispositionPlain(contentDisposition));
-            if (usable(plain)) {
-                name = plain;
-                ownExtension = extensionOf(plain);
-            }
-        }
-
-        // 3-5: what the page shows, which is the name he knows the file by on the platform.
-        if (name.length() == 0 && hint != null) {
-            String[] shown = {hint.link, hint.card, hint.page};
+        // 1-3: the file's own label on the page, closest first. The page title is not in this
+        // group on purpose: on this platform it is the site name, and the site must never win
+        // over the name of the file he pressed.
+        if (hint != null) {
+            String[] shown = {hint.link, hint.card, hint.block};
             for (int i = 0; i < shown.length && name.length() == 0; i++) {
                 String candidate = clean(shown[i]);
                 if (!usable(candidate)) {
@@ -550,15 +548,32 @@ final class DownloadSaver {
             }
         }
 
-        // 6: the last URL segment.
-        if (name.length() == 0 && usable(fromUrl)) {
+        // 4-5: the server's own filename, RFC 5987 first, then the plain parameter.
+        if (name.length() == 0) {
+            String extended = clean(nameFromDispositionExtended(contentDisposition));
+            if (usable(extended)) {
+                name = extended;
+                ownExtension = extensionOf(extended);
+            }
+        }
+        if (name.length() == 0) {
+            String plain = clean(nameFromDispositionPlain(contentDisposition));
+            if (usable(plain)) {
+                name = plain;
+                ownExtension = extensionOf(plain);
+            }
+        }
+
+        // 6: the last URL segment, unless it is a token the server made up for the link.
+        if (name.length() == 0 && usable(fromUrl) && !looksOpaque(fromUrl)) {
             name = fromUrl;
             ownExtension = urlExtension;
         }
 
-        // 7: the clock.
+        // 7: nothing names this file. Plain "file" plus the real extension, as he asked: never the
+        // platform name from the page title, and never the opaque token out of the URL.
         if (name.length() == 0) {
-            name = "DTU-" + new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date());
+            name = "file";
             ownExtension = "";
         }
         if (ownExtension.length() > 0) {
@@ -714,6 +729,7 @@ final class DownloadSaver {
             base = base.substring(0, base.length() - extension.length() - 1);
         }
         base = base.replace('_', ' ').replace('-', ' ').replace('(', ' ').replace(')', ' ')
+                .replaceAll("[^\\p{L}\\p{N} ]", " ")
                 .replaceAll("\\s+", " ").trim().toLowerCase(Locale.US);
         if (base.length() == 0) {
             return false;
@@ -728,6 +744,41 @@ final class DownloadSaver {
             }
         }
         return false;
+    }
+
+    /**
+     * A name the server invented for the link rather than for the file: a long run of letters and
+     * digits with no spaces, like the encrypted f= parameter the portal puts in its download URLs.
+     * It is never the file's name, so it is never used as one.
+     */
+    private static boolean looksOpaque(String name) {
+        if (name == null || name.length() < 20) {
+            return false;
+        }
+        String base = name;
+        String extension = extensionOf(base);
+        if (extension.length() > 0) {
+            base = base.substring(0, base.length() - extension.length() - 1);
+        }
+        if (base.length() < 20 || base.indexOf(' ') >= 0) {
+            return false;
+        }
+        int digits = 0;
+        int upper = 0;
+        int lower = 0;
+        for (int i = 0; i < base.length(); i++) {
+            char c = base.charAt(i);
+            if (c >= '0' && c <= '9') {
+                digits++;
+            } else if (c >= 'A' && c <= 'Z') {
+                upper++;
+            } else if (c >= 'a' && c <= 'z') {
+                lower++;
+            } else if (c != '_' && c != '-' && c != '=' && c != '+' && c != '/') {
+                return false;
+            }
+        }
+        return digits > 0 && upper > 0 && lower > 0;
     }
 
     /** The extension a title already ends with, but only when it is one files really use. */

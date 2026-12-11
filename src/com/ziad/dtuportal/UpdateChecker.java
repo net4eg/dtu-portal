@@ -159,6 +159,9 @@ public final class UpdateChecker {
                             : (latest.length() > 0
                                     && compare(latest, tagShape(installed)) > 0);
                     if (!newer) {
+                        // Nothing newer exists: whatever an earlier check saved is spent.
+                        clearPending(activity);
+                        clearUpdateNotice(activity);
                         report(activity, listener, STATUS_UP_TO_DATE, installed);
                         return;
                     }
@@ -1221,6 +1224,8 @@ public final class UpdateChecker {
                 } else if (apiOk) {
                     // The check worked and there is simply nothing newer.
                     noteSuccess(app);
+                    clearPending(app);
+                    clearUpdateNotice(app);
                 } else {
                     noteFailure(app);
                 }
@@ -1364,16 +1369,60 @@ public final class UpdateChecker {
                 .getString(KEY_NOTIFIED, ""));
     }
 
-    /** A newer release is known and the user has not dismissed it. */
+    /**
+     * A newer release is known and the user has not dismissed it.
+     *
+     * <p>A saved update is only a pending update while it is still above this install. The
+     * preference survives an app update, so the entry written before he installed 1.5.2 was
+     * still there afterwards and offered him the build he was already running, once more, on
+     * every open. Anything that is not newer is dropped here, at the one place every screen
+     * asks.
+     */
     public static boolean hasPending(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        return prefs.getString(KEY_PENDING_VERSION, "").length() > 0;
+        String version = prefs.getString(KEY_PENDING_VERSION, "");
+        String url = prefs.getString(KEY_PENDING_URL, "");
+        if (version.length() == 0 || url.length() == 0) {
+            return false;
+        }
+        if (!pendingIsNewer(context, version)) {
+            clearPending(context);
+            clearUpdateNotice(context);
+            return false;
+        }
+        return true;
+    }
+
+    /** True while a saved update is still a build above the one installed. */
+    private static boolean pendingIsNewer(Context context, String version) {
+        int build = keyBuild(version);
+        if (build > 0) {
+            return build > installedVersionCode(context);
+        }
+        return compare(version, installedVersion(context)) > 0;
+    }
+
+    /** Takes back the "a new version is out" notification and its row in the app's own list. */
+    private static void clearUpdateNotice(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            UpdateNotifier.clear(context);
+            NoticeLog.removeKind(context, NoticeLog.KIND_UPDATE);
+        } catch (Throwable ignored) {
+            // Tidying up must never break a screen.
+        }
     }
 
     /** Shows the update dialog for a version found in the background, if there is one. */
     public static void promptPending(final Activity activity) {
         if (forcedUpdateRequired(activity)) {
             showForced(activity);
+            return;
+        }
+        if (!hasPending(activity)) {
+            // Nothing newer is waiting: the saved entry was for the build he just installed.
             return;
         }
         SharedPreferences prefs = activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);

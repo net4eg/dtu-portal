@@ -146,6 +146,26 @@ final class NoticeLog {
         }
     }
 
+    /** Drops every entry of one kind, e.g. the update notices once this build is current. */
+    static void removeKind(Context context, String kind) {
+        if (kind == null || kind.length() == 0) {
+            return;
+        }
+        synchronized (LOCK) {
+            List<Notice> all = load(context);
+            boolean changed = false;
+            for (int i = all.size() - 1; i >= 0; i--) {
+                if (kind.equals(all.get(i).kind)) {
+                    all.remove(i);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                save(context, all);
+            }
+        }
+    }
+
     static void markRead(Context context, long id) {
         synchronized (LOCK) {
             List<Notice> all = load(context);

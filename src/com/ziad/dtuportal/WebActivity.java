@@ -82,32 +82,7 @@ public class WebActivity extends Activity {
      * so the words on the page are the only real name available. This only reads the page and
      * stores it in a page variable: no bridge, no native interface, nothing sent anywhere.
      */
-    private static final String HINT_SCRIPT =
-            "(function(){if(window.__dtuHintReady){return;}window.__dtuHintReady=1;"
-                    + "function tx(e){if(!e){return '';}var s=e.innerText||e.textContent||'';"
-                    + "return String(s).replace(/\\s+/g,' ').trim();}"
-                    + "function head(n){try{"
-                    + "var h=n.querySelector('h1,h2,h3,h4,h5,h6,th,.card-title,.panel-title,.caption,.title');"
-                    + "if(h){var v=tx(h);if(v){return v;}}"
-                    + "if((n.tagName||'').toUpperCase()==='TR'&&n.cells&&n.cells.length){return tx(n.cells[0]);}"
-                    + "}catch(e){}return '';}"
-                    + "document.addEventListener('click',function(ev){try{"
-                    + "var el=ev.target;if(!el){return;}"
-                    + "var a=el.closest?el.closest('a,[role=\"button\"],button,input[type=\"submit\"],"
-                    + "input[type=\"button\"],label'):null;"
-                    + "var src=a||el;"
-                    + "var link=tx(src);if(!link&&a&&a!==el){link=tx(el);}"
-                    + "var ti=src.getAttribute?(src.getAttribute('title')||''):'';"
-                    + "if(!link&&src.getAttribute){link=src.getAttribute('aria-label')||'';}"
-                    + "if(!link&&src.querySelector){var im=src.querySelector('img[alt]');"
-                    + "if(im){link=im.getAttribute('alt')||'';}}"
-                    + "var dl=src.getAttribute?(src.getAttribute('download')||''):'';"
-                    + "var href=src.getAttribute?(src.getAttribute('href')||''):'';"
-                    + "var card='';var n=src;"
-                    + "for(var i=0;i<6&&n;i++){n=n.parentElement;if(!n){break;}"
-                    + "var v=head(n);if(v&&v!==link){card=v;break;}}"
-                    + "window.__dtuHint={link:link,title:ti,download:dl,href:href,card:card,at:Date.now()};"
-                    + "}catch(e){}},true);})();";
+    private static final String HINT_SCRIPT = "(function(){\n  if(window.__dtuHintReady){return;}\n  window.__dtuHintReady=1;\n\n  function tx(e){if(!e){return '';}var s=e.innerText||e.textContent||'';return String(s).replace(/\\s+/g,' ').trim();}\n\n  // A cell that says what kind of file it is, when it starts, how big it is, or what state it is\n  // in is not the file's name.\n  var WEAK=/^(\\d{1,4}([\\/.\\-]\\d{1,2}){0,2}|\\d+(\\.\\d+)?\\s*(kb|mb|gb|b)|\\d{1,2}:\\d{2}(:\\d{2})?|pdf|docx?|pptx?|xlsx?|zip|rar|txt|mp4|png|jpe?g|gif|صورة|فيديو|ملف|مستند|نشط|منتهي|لم يبدأ|تم|جديد|مغلق|مفتوح|مقرر|الفصل الأول|الفصل الثاني)$/i;\n  var DATE=/(\\d{1,2}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{2,4})|(\\d{4}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{1,2})/;\n  var CONTROL=/^(تنزيل الملف|تحميل الملف|تنزيل|تحميل|download|عرض|فتح|معاينة|حذف|تعديل|اضغط هنا)$/i;\n\n  function weak(t){\n    if(!t){return true;}\n    var s=String(t).trim();\n    if(s.length<3){return true;}\n    if(WEAK.test(s)){return true;}\n    if(DATE.test(s)&&s.length<20){return true;}\n    if(CONTROL.test(norm(s))){return true;}\n    return false;\n  }\n\n  function same(a,b){return !!(a&&b&&(a===b||a.indexOf(b)===0||b.indexOf(a)===0));}\n\n  // \"■تنزيل الملف\" and \"⤓ Download\" are the same words with an icon glued on: strip symbols before\n  // asking whether the text is only the control's own label.\n  function norm(t){return String(t||'').replace(/[^0-9A-Za-z\\u0600-\\u06FF ]+/g,' ').replace(/\\s+/g,' ').trim();}\n\n  // The name of the file in the row he pressed: the longest cell that is not a type, a date, a\n  // number, a status or the download control's own words.\n  function rowName(el,skip){\n    try{\n      var tr=el&&el.closest?el.closest('tr'):null;\n      if(!tr){return '';}\n      var cells=tr.querySelectorAll('td,th');\n      var best='';\n      for(var i=0;i<cells.length;i++){\n        var t=tx(cells[i]);\n        if(!t||weak(t)){continue;}\n        if(same(t,skip)||CONTROL.test(norm(t))){continue;}\n        if(t.length>best.length){best=t;}\n      }\n      if(best.length>140){best=best.substring(0,140);}\n      return best;\n    }catch(e){return '';}\n  }\n\n  // A block around the control (a card, a panel, a list item) may label itself.\n  function blockName(el,skip){\n    try{\n      var n=el;\n      for(var i=0;i<8&&n;i++){\n        n=n.parentElement;if(!n){break;}\n        var a=n.getAttribute?(n.getAttribute('aria-label')||n.getAttribute('data-title')||n.getAttribute('data-name')):'';\n        if(a&&!same(a,skip)&&!weak(a)){return String(a).trim();}\n        var c=(n.getAttribute&&n.getAttribute('class'))||'';\n        if(/card|panel|item|row|file|material/i.test(c)){\n          var h=n.querySelector?n.querySelector('h1,h2,h3,h4,h5,h6,.title,.name'):null;\n          var v=h?tx(h):'';\n          if(v&&!same(v,skip)&&!weak(v)){return v;}\n        }\n      }\n    }catch(e){}\n    return '';\n  }\n\n  document.addEventListener('click',function(ev){\n    try{\n      var el=ev.target;if(!el){return;}\n      var a=el.closest?el.closest('a,[role=\"button\"],button,input[type=\"submit\"],input[type=\"button\"],label'):null;\n      var src=a||el;\n      var link=tx(src);\n      if(!link&&a&&a!==el){link=tx(el);}\n      if(!link&&src.getAttribute){link=src.getAttribute('aria-label')||'';}\n      if(!link&&src.querySelector){var im=src.querySelector('img[alt]');if(im){link=im.getAttribute('alt')||'';}}\n      if(CONTROL.test(norm(link))){link='';}\n      var ti=src.getAttribute?(src.getAttribute('title')||''):'';\n      var dl=src.getAttribute?(src.getAttribute('download')||''):'';\n      var href=src.getAttribute?(src.getAttribute('href')||''):'';\n      var card=rowName(src,link);\n      if(!card){card=blockName(src,link);}\n      window.__dtuHint={link:link,title:ti,download:dl,href:href,card:card,block:'',at:Date.now()};\n    }catch(e){}\n  },true);\n})();";
 
     /**
      * Asked when a download starts: the tap he just made, else the link that points at this file,
@@ -116,10 +91,11 @@ public class WebActivity extends Activity {
     private static final String HINT_QUERY =
             "(function(){function tx(e){if(!e){return '';}var s=e.innerText||e.textContent||'';"
                     + "return String(s).replace(/\\s+/g,' ').trim();}"
-                    + "var out={link:'',title:'',download:'',card:'',page:''};"
+                    + "var out={link:'',title:'',download:'',card:'',block:'',page:''};"
                     + "try{var t=__DTU_TARGET__;var h=window.__dtuHint;"
                     + "if(h&&(Date.now()-(h.at||0))<30000){"
-                    + "out.link=h.link||'';out.title=h.title||'';out.download=h.download||'';out.card=h.card||'';}"
+                    + "out.link=h.link||'';out.title=h.title||'';out.download=h.download||'';"
+                    + "out.card=h.card||'';out.block=h.block||'';}"
                     + "if(!out.link&&!out.title&&!out.download){"
                     + "var as=document.querySelectorAll('a[href]');"
                     + "for(var i=0;i<as.length;i++){var a=as[i];var hr=a.href||'';"
@@ -147,6 +123,31 @@ public class WebActivity extends Activity {
                     + "var e=document.createEvent('HTMLEvents');e.initEvent('change',true,false);"
                     + "b.dispatchEvent(e);}out.remember=1;}}catch(e){}}"
                     + "return JSON.stringify(out);})();";
+
+    /**
+     * Marks the site's sign-in boxes for Android's autofill, so the password manager already on the
+     * phone (Google Password Manager and the like) knows which box is the username and which is the
+     * password: it can then offer to fill them, and offer to save them after a sign-in. The hints go
+     * on the page only; the app stores no password of its own.
+     */
+    private static final String AUTOFILL_SCRIPT =
+            "(function(){try{"
+                    + "var p=document.querySelector('input[type=password]');if(!p){return;}"
+                    + "function set(el,v){if(!el){return;}"
+                    + "var a=(el.getAttribute('autocomplete')||'').toLowerCase();"
+                    + "if(a===''||a==='on'||a==='off'){el.setAttribute('autocomplete',v);}}"
+                    + "set(p,'current-password');"
+                    + "if(!p.getAttribute('name')&&!p.getAttribute('id')){p.setAttribute('name','password');}"
+                    + "var scope=p.form||document;"
+                    + "var u=scope.querySelector('input[autocomplete=\"username\"],input[type=email],"
+                    + "input[name*=\"user\" i],input[id*=\"user\" i],input[name*=\"email\" i],"
+                    + "input[id*=\"email\" i],input[name*=\"login\" i],input[id*=\"login\" i],"
+                    + "input[name*=\"account\" i],input[id*=\"account\" i]');"
+                    + "if(!u){var all=scope.querySelectorAll('input');"
+                    + "for(var i=0;i<all.length;i++){var el=all[i];var t=(el.type||'text').toLowerCase();"
+                    + "if(t==='text'&&el!==p){u=el;break;}}}"
+                    + "if(u&&u!==p){set(u,'username');}"
+                    + "}catch(e){}})();";
 
     private static final String DESKTOP_USER_AGENT =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -504,7 +505,8 @@ public class WebActivity extends Activity {
             if (link.length() == 0) {
                 link = o.optString("link", "");
             }
-            return new DownloadSaver.NameHint(link, o.optString("card", ""), o.optString("page", ""));
+            return new DownloadSaver.NameHint(link, o.optString("card", ""),
+                    o.optString("block", ""), o.optString("page", ""));
         } catch (Throwable t) {
             return DownloadSaver.NameHint.EMPTY;
         }
@@ -905,6 +907,7 @@ public class WebActivity extends Activity {
                 public void onReceiveValue(String value) {
                     boolean signInForm = value != null && value.contains("\"login\":1");
                     if (signInForm) {
+                        markAutofillFields();
                         onSignInForm(url, host);
                     } else {
                         rememberCookie(url, host);
@@ -913,6 +916,18 @@ public class WebActivity extends Activity {
             });
         } catch (Throwable t) {
             rememberCookie(url, host);
+        }
+    }
+
+    /** Names the sign-in boxes for the phone's password manager. Runs on the page, never in a store. */
+    private void markAutofillFields() {
+        if (webView == null) {
+            return;
+        }
+        try {
+            webView.evaluateJavascript(AUTOFILL_SCRIPT, null);
+        } catch (Throwable ignored) {
+            // A hint that cannot be set must not stop the sign-in page from working.
         }
     }
 

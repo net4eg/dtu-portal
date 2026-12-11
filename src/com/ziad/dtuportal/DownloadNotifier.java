@@ -6,6 +6,8 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 
@@ -18,13 +20,17 @@ import android.os.Build;
  */
 final class DownloadNotifier {
 
-    static final String CHANNEL_ID = "dtu_downloads";
+    static final String CHANNEL_ID = "dtu_downloads_v2";
+    /** The channel 1.5.2 made as a silent one; Android never raises an existing channel. */
+    static final String OLD_CHANNEL_ID = "dtu_downloads";
+
+    private static volatile boolean channelReady;
 
     private DownloadNotifier() {
     }
 
     static void ensureChannel(Context context) {
-        if (Build.VERSION.SDK_INT < 26) {
+        if (Build.VERSION.SDK_INT < 26 || channelReady) {
             return;
         }
         NotificationManager manager =
@@ -32,13 +38,27 @@ final class DownloadNotifier {
         if (manager == null) {
             return;
         }
+        // High importance on purpose: Android only floats a banner over the screen for a HIGH
+        // channel, and he wants to see the download at the top while it runs and again when it
+        // lands. It sounds once at the start (setOnlyAlertOnce on the progress notification) and
+        // once at the end, not on every progress tick.
         NotificationChannel channel = new NotificationChannel(CHANNEL_ID,
-                context.getString(R.string.download_channel), NotificationManager.IMPORTANCE_LOW);
+                context.getString(R.string.download_channel), NotificationManager.IMPORTANCE_HIGH);
         channel.setDescription(context.getString(R.string.download_channel_desc));
         channel.setShowBadge(false);
-        channel.enableVibration(false);
-        channel.setSound(null, null);
+        channel.enableVibration(true);
+        channel.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
         manager.createNotificationChannel(channel);
+        // The silent channel from 1.5.2 is removed, so it leaves his Android settings.
+        try {
+            manager.deleteNotificationChannel(OLD_CHANNEL_ID);
+        } catch (Throwable ignored) {
+        }
+        channelReady = true;
     }
 
     /** Building the progress notification: name on top, size and percentage underneath. */
@@ -49,6 +69,7 @@ final class DownloadNotifier {
                 .setContentTitle(name)
                 .setContentText(progressText(context, done, total))
                 .setSubText(where)
+                .setPriority(Notification.PRIORITY_HIGH)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)
                 .setShowWhen(false);
@@ -69,8 +90,8 @@ final class DownloadNotifier {
                 .setContentTitle(name)
                 .setContentText(where)
                 .setStyle(new Notification.BigTextStyle().bigText(where))
+                .setPriority(Notification.PRIORITY_HIGH)
                 .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
                 .setShowWhen(true);
         PendingIntent open = openIntent(context, uri, mime);
         if (open != null) {

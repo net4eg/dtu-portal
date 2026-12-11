@@ -24,6 +24,19 @@ final class UpdateNotifier {
         return summary.length() > 0 ? summary : context.getString(R.string.notif_body);
     }
 
+    /** Removes the leftover notice once this build is the newest one. */
+    static void clear(Context context) {
+        try {
+            NotificationManager manager =
+                    (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                manager.cancel(NOTIFICATION_ID);
+            }
+        } catch (Throwable ignored) {
+            // A notification that cannot be cancelled must never break anything.
+        }
+    }
+
     static void notifyAvailable(Context context, String version) {
         try {
             // The app's own language, not the phone's, so the notice matches the screen.

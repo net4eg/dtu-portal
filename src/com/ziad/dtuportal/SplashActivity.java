@@ -21,7 +21,7 @@ public class SplashActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
         // No package from an earlier update attempt stays on the phone.
-        UpdateChecker.clearDownloads(this);
+        UpdateChecker.settleDownloads(this);
         // The announcement channel exists and this install is on the all-users topic.
         PushService.start(this);
 

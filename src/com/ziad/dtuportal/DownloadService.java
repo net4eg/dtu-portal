@@ -31,9 +31,11 @@ public class DownloadService extends Service {
     private static final String EXTRA_REFERER = "referer";
     private static final String EXTRA_LINK = "hint_link";
     private static final String EXTRA_CARD = "hint_card";
+    private static final String EXTRA_BLOCK = "hint_block";
     private static final String EXTRA_PAGE = "hint_page";
 
     private static final AtomicInteger NEXT_ID = new AtomicInteger(7300);
+
 
     /** Every download still running, in the order it started, so one can take over the foreground. */
     private final Map<Integer, Notification> running = new LinkedHashMap<Integer, Notification>();
@@ -57,6 +59,7 @@ public class DownloadService extends Service {
         intent.putExtra(EXTRA_REFERER, referer);
         intent.putExtra(EXTRA_LINK, hint == null ? "" : hint.link);
         intent.putExtra(EXTRA_CARD, hint == null ? "" : hint.card);
+        intent.putExtra(EXTRA_BLOCK, hint == null ? "" : hint.block);
         intent.putExtra(EXTRA_PAGE, hint == null ? "" : hint.page);
         try {
             if (Build.VERSION.SDK_INT >= 26) {
@@ -91,7 +94,7 @@ public class DownloadService extends Service {
         final String referer = intent.getStringExtra(EXTRA_REFERER);
         final DownloadSaver.NameHint hint = new DownloadSaver.NameHint(
                 intent.getStringExtra(EXTRA_LINK), intent.getStringExtra(EXTRA_CARD),
-                intent.getStringExtra(EXTRA_PAGE));
+                intent.getStringExtra(EXTRA_BLOCK), intent.getStringExtra(EXTRA_PAGE));
 
         final int id = NEXT_ID.incrementAndGet();
         String guess = DownloadSaver.resolveName(disposition, mime, url, url, hint);
