@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        Motion.apply(this);
         Glass.apply(this);
         FirstRunNotice.showIfNeeded(this);
 
@@ -273,6 +274,8 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         UpdateGate.enforce(this);
+        // Inside a mandatory update's 24 hours: say how long is left, once per run.
+        UpdateChecker.warnMandatory(this);
         // Picks up a translucency change made in Settings without a relaunch.
         Glass.apply(this, viewFor(currentTab));
         refreshTab(currentTab);
@@ -342,6 +345,7 @@ public class MainActivity extends Activity {
         int direction = tab > currentTab ? 1 : -1;
         currentTab = tab;
         Nav.paint(this, tab);
+        Analytics.screen(this, tabName(tab));
 
         float density = getResources().getDisplayMetrics().density;
         boolean rtl = getResources().getConfiguration().getLayoutDirection()
@@ -367,6 +371,7 @@ public class MainActivity extends Activity {
             incoming.setAlpha(0f);
             incoming.setTranslationX(distance);
             incoming.animate().alpha(1f).translationX(0f).setDuration(190)
+                    .withLayer()
                     .setInterpolator(new DecelerateInterpolator(1.4f)).start();
         } else {
             incoming.setAlpha(1f);
@@ -382,6 +387,7 @@ public class MainActivity extends Activity {
                 continue;
             }
             child.animate().alpha(0f).translationX(-distance * 0.6f).setDuration(130)
+                    .withLayer()
                     .setInterpolator(new AccelerateInterpolator())
                     .withEndAction(new Runnable() {
                         @Override
@@ -395,6 +401,17 @@ public class MainActivity extends Activity {
         refreshTab(tab);
         // Repaint the glass of the page that just arrived and aim the bar's blur at it.
         Glass.apply(this, incoming);
+    }
+
+    /** The name a screen reports under, in English, so the counts stay comparable. */
+    private static String tabName(int tab) {
+        if (tab == Nav.TAB_DATES) {
+            return "dates";
+        }
+        if (tab == Nav.TAB_SETTINGS) {
+            return "settings";
+        }
+        return "home";
     }
 
     /** The page for a section, built the first time it is opened and kept afterwards. */
@@ -480,7 +497,8 @@ public class MainActivity extends Activity {
                 ? drawerPanel.getWidth() : 296f * getResources().getDisplayMetrics().density;
         boolean rtl = LocaleManager.AR.equals(LocaleManager.getLanguage(this));
         float hidden = rtl ? width : -width;
-        drawerPanel.animate().translationX(open ? 0f : hidden).setDuration(180).start();
+        drawerPanel.animate().translationX(open ? 0f : hidden).setDuration(180)
+                .withLayer().start();
         drawerScrim.setVisibility(open ? View.VISIBLE : View.GONE);
         // The drawer owns the screen: the bar must not peek out beside it or wash out under the scrim.
         if (navHolder != null) {
@@ -531,6 +549,7 @@ public class MainActivity extends Activity {
     }
 
     private void openSite(String title, String url, String key) {
+        Analytics.portal(this, key);
         Intent intent = new Intent(this, WebActivity.class);
         intent.putExtra(WebActivity.EXTRA_TITLE, title);
         intent.putExtra(WebActivity.EXTRA_URL, url);

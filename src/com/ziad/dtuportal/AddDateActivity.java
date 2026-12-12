@@ -116,11 +116,11 @@ public class AddDateActivity extends Activity {
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(this,
                 android.R.layout.simple_spinner_item, new String[]{
                 getString(R.string.lead_at),
-                getString(R.string.lead_minutes, 10),
-                getString(R.string.lead_minutes, 15),
-                getString(R.string.lead_one_hour),
-                getString(R.string.lead_one_day),
-                getString(R.string.lead_days, 3)});
+                getResources().getQuantityString(R.plurals.lead_minutes, 10, 10),
+                getResources().getQuantityString(R.plurals.lead_minutes, 15, 15),
+                getResources().getQuantityString(R.plurals.lead_hours, 1, 1),
+                getResources().getQuantityString(R.plurals.lead_days, 1, 1),
+                getResources().getQuantityString(R.plurals.lead_days, 3, 3)});
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         lead.setAdapter(adapter);
 
@@ -202,6 +202,9 @@ public class AddDateActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (Lock.require(this)) {
+            return;
+        }
         UpdateGate.enforce(this);
     }
 }

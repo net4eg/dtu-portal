@@ -152,6 +152,10 @@ public class ForceUpdateActivity extends Activity {
             latest = "v" + latest;
         }
         versions.setText(getString(R.string.force_versions, installed, latest));
+        TextView body = (TextView) findViewById(R.id.force_body);
+        if (body != null) {
+            body.setText(R.string.force_deadline_body);
+        }
         String notes = display[1];
         if (summaryCard != null) {
             summaryCard.setVisibility(notes.isEmpty() ? View.GONE : View.VISIBLE);

@@ -52,6 +52,17 @@ public final class UpdateChecker {
     private static final String KEY_GATE_SUMMARY_AR = "gate_summary_ar";
     private static final String KEY_GATE_SUMMARY_EN = "gate_summary_en";
     private static final String KEY_GATE_OK = "gate_check_ok";
+    /** The published hash of the asset, so the bytes handed to the installer are the ones it named. */
+    private static final String KEY_GATE_DIGEST = "gate_digest";
+    /** True only when that release asked for a forced update; a newer build alone does not. */
+    private static final String KEY_GATE_FORCED = "gate_forced";
+    /** When this phone first saw a mandatory release, and which build that was. */
+    private static final String KEY_FORCE_BUILD = "force_build";
+    private static final String KEY_FORCE_FIRST_SEEN = "force_first_seen_ms";
+    /** The mandatory build this phone has already been warned about. */
+    private static final String KEY_FORCE_NOTIFIED = "force_notified_build";
+    private static final String KEY_INSTALL_FAILS = "install_fail_count";
+    private static final String KEY_PENDING_DIGEST = "pending_update_digest";
     /** One-line change summary read from the release notes, kept for the prompt. */
     private static final String KEY_PENDING_SUMMARY = "pending_update_summary";
     /** An update that is waiting on Android's install permission, and the file it already has. */
@@ -73,6 +84,8 @@ public final class UpdateChecker {
     /** How often the silent check may run: from the job, or when the app comes forward. */
     /** On-open check gate: often enough to feel immediate, rare enough to be polite. */
     private static final long BG_INTERVAL_MS = 20L * 60L * 1000L;
+    /** How long a phone keeps working after it first sees a mandatory release. */
+    static final long MANDATORY_WINDOW_MS = 24L * 60L * 60L * 1000L;
     /** A failed check is not "no update": try again soon, a bounded number of times. */
     private static final long RETRY_MS = 15L * 60L * 1000L;
     private static final int MAX_RETRIES = 3;
@@ -152,7 +165,8 @@ public final class UpdateChecker {
                     final int build = assetBuild(release);
                     final String key = versionKey(latest, build);
                     final String apkUrlNow = assetUrl(release);
-                    noteGate(activity, build, key, apkUrlNow, release.optString("body", ""));
+                    noteGate(activity, build, key, apkUrlNow, release.optString("body", ""),
+                            digest(release));
                     // A numbered asset wins: that is how a fix lands without a new version name.
                     final boolean newer = build > 0
                             ? build > installedVersionCode(activity)
@@ -395,6 +409,7 @@ public final class UpdateChecker {
                     if (part != null && part.exists()) {
                         part.delete();
                     }
+                    noteInstallFailure(target);
                     target.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -678,6 +693,15 @@ public final class UpdateChecker {
         if (activity == null || apk == null || !apk.isFile()) {
             return;
         }
+        if (!matchesPublishedDigest(activity, apk, apkUrl)) {
+            // The file is not the one that was published: throw it away and say so plainly.
+            deleteQuietly(apk);
+            clearWaiting(activity);
+            noteInstallFailure(activity);
+            Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_LONG).show();
+            offerDownloadPage(activity, apkUrl);
+            return;
+        }
         if (!installAllowed(activity)) {
             rememberWaiting(activity, "", apkUrl, apk);
             Toast.makeText(activity, R.string.update_install_permission, Toast.LENGTH_LONG).show();
@@ -696,6 +720,7 @@ public final class UpdateChecker {
             markLaunched(activity, apk);
         } catch (Throwable t) {
             deleteQuietly(apk);
+            noteInstallFailure(activity);
             Toast.makeText(activity, R.string.update_install_blocked, Toast.LENGTH_LONG).show();
             offerDownloadPage(activity, apkUrl);
         }
@@ -1178,7 +1203,8 @@ public final class UpdateChecker {
                     String installed = installedVersion(app);
                     int build = assetBuild(release);
                     String key = versionKey(latest, build);
-                    noteGate(app, build, key, assetUrl(release), release.optString("body", ""));
+                    noteGate(app, build, key, assetUrl(release), release.optString("body", ""),
+                            digest(release));
                     boolean newer = build > 0
                             ? build > installedVersionCode(app)
                             : (latest.length() > 0
@@ -1192,6 +1218,7 @@ public final class UpdateChecker {
                                     .putString(KEY_PENDING_VERSION, key)
                                     .putString(KEY_PENDING_URL, url)
                                     .putString(KEY_PENDING_SUMMARY, summary)
+                                    .putString(KEY_PENDING_DIGEST, digest(release))
                                     .apply();
                             foundVersion = key;
                             foundUrl = url;
@@ -1278,15 +1305,233 @@ public final class UpdateChecker {
     }
 
     /** Records what a successful check saw. The forced-update gate reads only this. */
-    private static void noteGate(Context context, int build, String version, String url, String body) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+    private static void noteGate(Context context, int build, String version, String url, String body,
+                                 String sha) {
+        if (context == null) {
+            return;
+        }
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        boolean forced = forceRequested(body);
+        boolean ahead = build > 0 && build > installedVersionCode(context);
+        long firstSeen = prefs.getLong(KEY_FORCE_FIRST_SEEN, 0L);
+        boolean startsNow = false;
+        SharedPreferences.Editor edit = prefs.edit()
                 .putInt(KEY_GATE_BUILD, build)
                 .putString(KEY_GATE_VERSION, version == null ? "" : version)
                 .putString(KEY_GATE_URL, url == null ? "" : url)
+                .putString(KEY_GATE_DIGEST, sha == null ? "" : sha)
                 .putString(KEY_GATE_SUMMARY_AR, summary(body, true, false))
                 .putString(KEY_GATE_SUMMARY_EN, summary(body, false, false))
-                .putBoolean(KEY_GATE_OK, true)
-                .apply();
+                .putBoolean(KEY_GATE_FORCED, forced)
+                .putBoolean(KEY_GATE_OK, true);
+        if (forced && ahead) {
+            if (prefs.getInt(KEY_FORCE_BUILD, 0) != build || firstSeen <= 0L) {
+                // This phone has just seen the mandatory release: its 24 hours start now.
+                firstSeen = System.currentTimeMillis();
+                edit.putInt(KEY_FORCE_BUILD, build).putLong(KEY_FORCE_FIRST_SEEN, firstSeen);
+                startsNow = true;
+            }
+        } else {
+            edit.remove(KEY_FORCE_BUILD).remove(KEY_FORCE_FIRST_SEEN);
+        }
+        edit.apply();
+        if (startsNow) {
+            warnMandatoryOnce(context, version, body);
+        }
+    }
+
+    /** The moment this phone first saw the mandatory release, or 0 when none is pending. */
+    private static long mandatoryFirstSeen(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getLong(KEY_FORCE_FIRST_SEEN, 0L);
+    }
+
+    /** True while a mandatory release is known and the 24 hours have not run out yet. */
+    public static boolean mandatoryWindowActive(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!prefs.getBoolean(KEY_GATE_OK, false) || !prefs.getBoolean(KEY_GATE_FORCED, false)) {
+            return false;
+        }
+        if (prefs.getInt(KEY_GATE_BUILD, 0) <= installedVersionCode(context)) {
+            return false;
+        }
+        long firstSeen = prefs.getLong(KEY_FORCE_FIRST_SEEN, 0L);
+        return firstSeen > 0L && System.currentTimeMillis() - firstSeen < MANDATORY_WINDOW_MS;
+    }
+
+    /** How long is left of the mandatory window, in milliseconds. */
+    public static long mandatoryRemainingMs(Context context) {
+        long firstSeen = mandatoryFirstSeen(context);
+        if (firstSeen <= 0L) {
+            return 0L;
+        }
+        long left = MANDATORY_WINDOW_MS - (System.currentTimeMillis() - firstSeen);
+        return left > 0L ? left : 0L;
+    }
+
+    /** "23 ساعة" / "45 دقيقة": how long he still has, in his own language. */
+    static String remainingText(Context context, long ms) {
+        long minutes = Math.max(1L, (ms + 59999L) / 60000L);
+        if (minutes >= 60L) {
+            return context.getResources().getQuantityString(R.plurals.force_hours,
+                    (int) (minutes / 60L), (int) (minutes / 60L));
+        }
+        return context.getResources().getQuantityString(R.plurals.force_minutes,
+                (int) minutes, (int) minutes);
+    }
+
+    /** The notice on every app open during the 24 hours. Once per run, not once per screen. */
+    private static int warnedBuild;
+
+    public static void warnMandatory(final Activity activity) {
+        if (activity == null || !mandatoryWindowActive(activity)) {
+            return;
+        }
+        SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        final int build = prefs.getInt(KEY_GATE_BUILD, 0);
+        if (warnedBuild == build) {
+            return;
+        }
+        warnedBuild = build;
+        String left = remainingText(activity, mandatoryRemainingMs(activity));
+        AppDialog.show(activity,
+                activity.getString(R.string.force_window_title),
+                activity.getString(R.string.force_window_body, left),
+                activity.getString(R.string.force_window_now),
+                new AppDialog.Action() {
+                    @Override
+                    public void run() {
+                        showUpdateFlow(activity);
+                    }
+                },
+                activity.getString(R.string.force_window_later), null);
+    }
+
+    /** One notification and one row in the app's list, the moment the 24 hours begin. */
+    private static void warnMandatoryOnce(Context context, String version, String body) {
+        try {
+            SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            int build = prefs.getInt(KEY_GATE_BUILD, 0);
+            if (prefs.getInt(KEY_FORCE_NOTIFIED, 0) == build) {
+                return;
+            }
+            prefs.edit().putInt(KEY_FORCE_NOTIFIED, build).apply();
+            UpdateNotifier.mandatory(context, version);
+        } catch (Throwable ignored) {
+            // A warning that cannot be posted must not break the check that found the release.
+        }
+    }
+
+    /**
+     * True when the release itself asks for a forced update. He writes one line in the release
+     * notes ("force=1"), so publishing a normal build never locks anyone out by itself.
+     */
+    static boolean forceRequested(String body) {
+        if (body == null || body.length() == 0) {
+            return false;
+        }
+        String[] lines = body.replace("\r", "").split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim().toLowerCase(java.util.Locale.US);
+            if (line.startsWith("force=") || line.startsWith("force:")) {
+                String value = line.substring(6).trim();
+                return "1".equals(value) || "true".equals(value) || "yes".equals(value);
+            }
+        }
+        return false;
+    }
+
+    /** The sha256 GitHub publishes for the release asset, bare, or "" when it is not there. */
+    private static String digest(JSONObject release) {
+        try {
+            JSONObject asset = apkAsset(release);
+            if (asset == null) {
+                return "";
+            }
+            String value = asset.optString("digest", "");
+            if (value == null) {
+                return "";
+            }
+            value = value.trim().toLowerCase(java.util.Locale.US);
+            if (value.startsWith("sha256:")) {
+                value = value.substring(7);
+            }
+            return value.length() == 64 ? value : "";
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    /** The hash published for this exact download, from whichever check named it. */
+    private static String expectedDigest(Context context, String url) {
+        if (context == null || url == null || url.length() == 0) {
+            return "";
+        }
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (url.equals(prefs.getString(KEY_GATE_URL, ""))) {
+            String value = prefs.getString(KEY_GATE_DIGEST, "");
+            if (value.length() > 0) {
+                return value;
+            }
+        }
+        if (url.equals(prefs.getString(KEY_PENDING_URL, ""))) {
+            return prefs.getString(KEY_PENDING_DIGEST, "");
+        }
+        return "";
+    }
+
+    /**
+     * True when the package is the one that was published. A phone that never saw a hash (an older
+     * release, or an offline check) is not blocked: the installer still refuses a different key.
+     */
+    private static boolean matchesPublishedDigest(Context context, File file, String url) {
+        String expected = expectedDigest(context, url);
+        if (expected.length() == 0) {
+            return true;
+        }
+        String actual = sha256(file);
+        return actual.length() > 0 && actual.equalsIgnoreCase(expected);
+    }
+
+    private static String sha256(File file) {
+        java.io.FileInputStream in = null;
+        try {
+            java.security.MessageDigest digest =
+                    java.security.MessageDigest.getInstance("SHA-256");
+            in = new java.io.FileInputStream(file);
+            byte[] buffer = new byte[65536];
+            int read;
+            while ((read = in.read(buffer)) > 0) {
+                digest.update(buffer, 0, read);
+            }
+            byte[] bytes = digest.digest();
+            StringBuilder hex = new StringBuilder(bytes.length * 2);
+            for (int i = 0; i < bytes.length; i++) {
+                int value = bytes[i] & 0xff;
+                if (value < 16) {
+                    hex.append('0');
+                }
+                hex.append(Integer.toHexString(value));
+            }
+            return hex.toString();
+        } catch (Throwable t) {
+            return "";
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private static void noteInstallFailure(Context context) {
+        if (context == null) {
+            return;
+        }
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs.edit().putInt(KEY_INSTALL_FAILS, prefs.getInt(KEY_INSTALL_FAILS, 0) + 1).apply();
     }
 
     /**
@@ -1302,7 +1547,9 @@ public final class UpdateChecker {
     public static boolean forcedUpdateRequired(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         return gateRequired(prefs.getInt(KEY_GATE_BUILD, 0), installedVersionCode(context),
-                prefs.getBoolean(KEY_GATE_OK, false), prefs.getString(KEY_GATE_URL, ""));
+                prefs.getBoolean(KEY_GATE_OK, false), prefs.getString(KEY_GATE_URL, ""),
+                prefs.getBoolean(KEY_GATE_FORCED, false),
+                prefs.getLong(KEY_FORCE_FIRST_SEEN, 0L), System.currentTimeMillis());
     }
 
     /**
@@ -1310,9 +1557,11 @@ public final class UpdateChecker {
      * check that worked, that saw a numbered asset, and that is above this install blocks.
      * Anything else leaves the app working.
      */
-    static boolean gateRequired(int latestBuild, int installedCode, boolean checkOk, String url) {
-        return checkOk && url != null && url.length() > 0 && latestBuild > 0
-                && latestBuild > installedCode;
+    static boolean gateRequired(int latestBuild, int installedCode, boolean checkOk, String url,
+                                boolean forced, long firstSeen, long now) {
+        return checkOk && forced && url != null && url.length() > 0 && latestBuild > 0
+                && latestBuild > installedCode && firstSeen > 0L
+                && now - firstSeen >= MANDATORY_WINDOW_MS;
     }
 
     /** Reads the advertised build and its summary from the same successful check. */
@@ -1322,7 +1571,11 @@ public final class UpdateChecker {
         Object build = state.get(KEY_GATE_BUILD);
         String url = gateString(state, KEY_GATE_URL);
         if (!gateRequired(build instanceof Integer ? (Integer) build : 0,
-                installedVersionCode(context), Boolean.TRUE.equals(state.get(KEY_GATE_OK)), url)) {
+                installedVersionCode(context), Boolean.TRUE.equals(state.get(KEY_GATE_OK)), url,
+                Boolean.TRUE.equals(state.get(KEY_GATE_FORCED)),
+                state.get(KEY_FORCE_FIRST_SEEN) instanceof Long
+                        ? (Long) state.get(KEY_FORCE_FIRST_SEEN) : 0L,
+                System.currentTimeMillis())) {
             return new String[]{"", ""};
         }
         boolean arabic = "ar".equals(LocaleManager.getLanguage(context));

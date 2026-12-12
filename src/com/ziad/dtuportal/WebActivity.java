@@ -161,7 +161,6 @@ public class WebActivity extends Activity {
     private TextView modeMobile;
     private TextView modeDesktop;
 
-    private View sslBanner;
     private View dateBanner;
     private TextView dateBannerText;
     /** The last dates read off the page, as JSON, so the review screen can take them. */
@@ -195,6 +194,7 @@ public class WebActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_web);
+        Motion.apply(this);
 
         startUrl = getIntent().getStringExtra(EXTRA_URL);
         String title = getIntent().getStringExtra(EXTRA_TITLE);
@@ -221,7 +221,6 @@ public class WebActivity extends Activity {
         errorBody = (TextView) findViewById(R.id.error_body);
         modeMobile = (TextView) findViewById(R.id.mode_mobile);
         modeDesktop = (TextView) findViewById(R.id.mode_desktop);
-        sslBanner = findViewById(R.id.ssl_banner);
 
         findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -374,13 +373,11 @@ public class WebActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
                 progress.setVisibility(View.VISIBLE);
-                updateSslBanner(url);
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 progress.setVisibility(View.GONE);
-                updateSslBanner(url);
                 injectMobileFit();
                 injectDownloadHint();
                 paintDatesFeature();
@@ -443,7 +440,9 @@ public class WebActivity extends Activity {
         final String referer = webView == null ? null : webView.getUrl();
         final WebView view = webView;
         if (view == null) {
-            DownloadSaver.start(this, url, userAgent, contentDisposition, mimeType, referer);
+            if (!DownloadSaver.start(this, url, userAgent, contentDisposition, mimeType, referer)) {
+                showFileDialog();
+            }
             return;
         }
         // The hint is read from the page in one quick pass. If the page does not answer in time the
@@ -456,8 +455,10 @@ public class WebActivity extends Activity {
                     return;
                 }
                 started[0] = true;
-                DownloadSaver.start(WebActivity.this, url, userAgent, contentDisposition, mimeType,
-                        referer, DownloadSaver.NameHint.EMPTY);
+                if (!DownloadSaver.start(WebActivity.this, url, userAgent, contentDisposition,
+                        mimeType, referer, DownloadSaver.NameHint.EMPTY)) {
+                    showFileDialog();
+                }
             }
         };
         try {
@@ -469,8 +470,10 @@ public class WebActivity extends Activity {
                         return;
                     }
                     started[0] = true;
-                    DownloadSaver.start(WebActivity.this, url, userAgent, contentDisposition, mimeType,
-                            referer, hintFrom(value));
+                    if (!DownloadSaver.start(WebActivity.this, url, userAgent, contentDisposition,
+                            mimeType, referer, hintFrom(value))) {
+                        showFileDialog();
+                    }
                 }
             });
             view.postDelayed(fallback, 1500);
@@ -646,7 +649,7 @@ public class WebActivity extends Activity {
         webView.evaluateJavascript(FIT_SCRIPT, null);
     }
 
-    private static boolean isUniversityHost(String host) {
+    static boolean isUniversityHost(String host) {
         if (host == null || host.length() == 0) {
             return false;
         }
@@ -694,31 +697,6 @@ public class WebActivity extends Activity {
         }
         String host = Uri.parse(url).getHost();
         return host == null ? "" : host.toLowerCase(java.util.Locale.US);
-    }
-
-    /** The old certificate-exception banner is retired: no host is ever let through unverified. */
-    private void updateSslBanner(String url) {
-        if (sslBanner != null) {
-            sslBanner.setVisibility(View.GONE);
-        }
-    }
-
-    /** Plain words for the certificate problem, so the dialog says what actually failed. */
-    private String sslReason(int primary) {
-        switch (primary) {
-            case SslError.SSL_IDMISMATCH:
-                return getString(R.string.ssl_reason_mismatch);
-            case SslError.SSL_UNTRUSTED:
-                return getString(R.string.ssl_reason_untrusted);
-            case SslError.SSL_EXPIRED:
-                return getString(R.string.ssl_reason_expired);
-            case SslError.SSL_NOTYETVALID:
-                return getString(R.string.ssl_reason_notyet);
-            case SslError.SSL_DATE_INVALID:
-                return getString(R.string.ssl_reason_date);
-            default:
-                return getString(R.string.ssl_reason_invalid);
-        }
     }
 
     private void showError(int titleRes, int bodyRes) {
@@ -782,6 +760,9 @@ public class WebActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (Lock.require(this)) {
+            return;
+        }
         UpdateGate.enforce(this);
         paintDatesFeature();
         watchDownloads();
@@ -1014,7 +995,8 @@ public class WebActivity extends Activity {
                     autoIds.clear();
                     autoIds.addAll(added);
                     autoBar = true;
-                    dateBannerText.setText(getString(R.string.auto_added, added.size()));
+                    dateBannerText.setText(getResources().getQuantityString(
+                            R.plurals.auto_added, added.size(), added.size()));
                     ((TextView) findViewById(R.id.btn_date_review))
                             .setText(R.string.auto_view);
                     dateBanner.setVisibility(View.VISIBLE);
@@ -1062,7 +1044,8 @@ public class WebActivity extends Activity {
                     if (manual) {
                         openReview();
                     } else {
-                        dateBannerText.setText(getString(R.string.scan_banner, found.size()));
+                        dateBannerText.setText(getResources().getQuantityString(
+                                R.plurals.scan_banner, found.size(), found.size()));
                         dateBanner.setVisibility(View.VISIBLE);
                     }
                 }

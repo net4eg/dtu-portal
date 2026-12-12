@@ -51,7 +51,11 @@ public class DatesReviewActivity extends Activity {
         LayoutInflater inflater = LayoutInflater.from(this);
         String raw = getIntent().getStringExtra(EXTRA_CANDIDATES);
         candidates.addAll(parse(raw));
+        long now = System.currentTimeMillis();
         for (DateScan.Candidate candidate : candidates) {
+            if (candidate.at <= now) {
+                continue;
+            }
             View row = inflater.inflate(R.layout.item_candidate, list, false);
             CheckBox box = (CheckBox) row.findViewById(R.id.item_check);
             TextView title = (TextView) row.findViewById(R.id.item_title);
@@ -85,7 +89,7 @@ public class DatesReviewActivity extends Activity {
                 DateScan.Candidate c = new DateScan.Candidate();
                 c.title = o.optString("title", "");
                 c.at = o.optLong("at", 0L);
-                if (c.at > 0 && c.title.length() > 0) {
+                if (c.at > System.currentTimeMillis() && c.title.length() > 0) {
                     out.add(c);
                 }
             }
@@ -112,13 +116,17 @@ public class DatesReviewActivity extends Activity {
             Toast.makeText(this, R.string.dates_none_selected, Toast.LENGTH_SHORT).show();
             return;
         }
-        Toast.makeText(this, getString(R.string.dates_added, added), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getResources().getQuantityString(
+                R.plurals.dates_added, added, added), Toast.LENGTH_SHORT).show();
         finish();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        if (Lock.require(this)) {
+            return;
+        }
         UpdateGate.enforce(this);
     }
 }

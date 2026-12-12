@@ -109,15 +109,14 @@ final class DatesScreen {
         if (entry.leadMinutes <= 0) {
             lead = host.getString(R.string.lead_at);
         } else if (entry.leadMinutes < 60) {
-            lead = host.getString(R.string.lead_minutes, entry.leadMinutes);
+            lead = host.getResources().getQuantityString(
+                    R.plurals.lead_minutes, entry.leadMinutes, entry.leadMinutes);
         } else if (entry.leadMinutes < 1440) {
             int hours = entry.leadMinutes / 60;
-            lead = hours == 1 ? host.getString(R.string.lead_one_hour)
-                    : host.getString(R.string.lead_hours, hours);
+            lead = host.getResources().getQuantityString(R.plurals.lead_hours, hours, hours);
         } else {
             int days = entry.leadMinutes / 1440;
-            lead = days == 1 ? host.getString(R.string.lead_one_day)
-                    : host.getString(R.string.lead_days, days);
+            lead = host.getResources().getQuantityString(R.plurals.lead_days, days, days);
         }
         return date + " " + time + " \u00b7 " + lead;
     }

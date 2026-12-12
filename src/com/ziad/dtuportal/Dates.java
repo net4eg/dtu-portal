@@ -186,9 +186,11 @@ final class Dates {
         for (Entry e : all) {
             seen.add(keyOf(e.title, e.at));
         }
-        long base = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
+        long base = now;
         for (DateScan.Candidate c : found) {
-            if (c == null || c.at <= 0L || c.title == null || c.title.length() == 0) {
+            // A deadline that has already gone is not a reminder: it never fires, it only clutters.
+            if (c == null || c.at <= now || c.title == null || c.title.length() == 0) {
                 continue;
             }
             String key = keyOf(c.title, c.at);

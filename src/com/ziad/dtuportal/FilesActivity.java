@@ -275,6 +275,9 @@ public class FilesActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (Lock.require(this)) {
+            return;
+        }
         UpdateGate.enforce(this);
     }
 }

@@ -159,6 +159,8 @@
                     android:layout_weight="1" android:layout_marginStart="14dp"
                     android:text="@string/about_row" android:textColor="@color/text_primary"
                     android:textSize="15sp" />
+                <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                    android:src="@drawable/ic_chevron" android:contentDescription="@null" />
             </LinearLayout>
 
             </LinearLayout>

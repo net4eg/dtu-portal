@@ -1,5 +1,5 @@
-versionCode=37
-tag=1.5.3
-apk=dtu-portal-1.5.3-37.apk
-SUMMARY_AR: إشعار التنزيل بقى يطلع فوق الشاشة بصوت ويفضل ظاهر طول التحميل وبيرجع يطلع لما يخلص، واسم الملف بقى من صف الملف نفسه، والتحديث مش هيتكرر بعد ما تحدّث، وخانات الدخول بقت تتعبى من كلمات السر المحفوظة.
-SUMMARY_EN: Downloads float to the top with sound and stay visible while they run, files take the name of the row they came from, an installed update no longer prompts again, and the sign-in boxes work with the phone's saved passwords.
+versionCode=38
+tag=1.5.4
+apk=dtu-portal-1.5.4-38.apk
+SUMMARY_AR: التحديث بقى إجباري: مهلة ٢٤ ساعة، وبعدها التطبيق مش هيفتح غير لما تحدّثه. واسم التطبيق بقى «بوابة الطالب» مع تحسينات في السرعة والأمان.
+SUMMARY_EN: Mandatory updates: 24 hours to install, then the app will not open until you update. New name (Student Portal), speed and security fixes.

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DTU Portal</string>
+    <string name="app_name">Student Portal</string>
     <string name="app_subtitle">Student services</string>
     <string name="splash_tagline">Student services in one place</string>
     <string name="services_title">Services</string>
     <string name="site1_title">The Platform</string>
-    <string name="site1_desc">Nobil Platform &#183; Delta Technological University</string>
+    <string name="site1_desc">Courses, quizzes and tasks</string>
     <string name="site1_url">https://dtu.deltateach.com/Account/Login?ReturnUrl=%2FStudent%2FIndex</string>
     <string name="site2_title">Ibn al-Haytham</string>
-    <string name="site2_desc">Student service on a separate server</string>
+    <string name="site2_desc">Grades and your schedule</string>
     <string name="site2_url">https://technostda.mans.edu.eg/?num=3543</string>
     <string name="quick_links">Quick links</string>
     <string name="ql_dashboard">Dashboard</string>
@@ -26,12 +26,12 @@
     <string name="app_lock_desc">Fingerprint, face or phone PIN to open the app</string>
     <string name="app_lock_needs_pin">Set a phone PIN, pattern or password first</string>
     <string name="lock_title">Locked</string>
-    <string name="lock_subtitle">Unlock to open DTU Portal</string>
+    <string name="lock_subtitle">Unlock to open Student Portal</string>
     <string name="unlock">Unlock</string>
     <string name="use_pin">Use phone PIN</string>
     <string name="auth_failed">Could not verify. Try again.</string>
     <string name="about_row">About this app</string>
-    <string name="footer_note">Personal use only &#183; v%1$s</string>
+    <string name="footer_note">Student project &#183; v%1$s</string>
     <string name="back">Back</string>
     <string name="reload">Reload</string>
     <string name="retry">Try again</string>
@@ -45,21 +45,21 @@
     <string name="ssl_title">Secure connection failed</string>
     <string name="ssl_body">The site&#8217;s security certificate could not be verified, so the app stopped the connection. Nothing was sent.</string>
     <string name="about_title">About</string>
-    <string name="about_desc">One home for university services: the DTU platform (Nobil Platform) and Ibn al-Haytham, each opening in its own secure view inside the app. Built for personal use.</string>
+    <string name="about_desc">One home for your university services: the platform and Ibn al-Haytham, each opening in its own secure view inside the app. An independent student project.</string>
     <string name="developer">Developer</string>
     <string name="dev_name">Ziad Mohamed</string>
     <string name="dev_email">7iad.mo@gmail.com</string>
     <string name="contact">Contact</string>
     <string name="version_label">Version</string>
-    <string name="built_for">Personal use only. Not published to any app store.</string>
-    <string name="privacy_note">No analytics, no ads, no trackers, no third-party code. Internet access only, used to load the sites you open.</string>
+    <string name="built_for">Not published to any app store.</string>
+    <string name="privacy_note">Counts basic usage only: how many times the app is opened, which screen was opened, and which portal was opened. Those counts go to Google (Firebase Analytics) under a random app ID. No name, no email, no university data, no advertising ID, and no tracking of you in other apps. No ads.</string>
     <string name="send_email">Send email</string>
     <string name="exact_title">Reminders arrive on time</string>
     <string name="exact_enabled_chip">Enabled</string>
     <string name="exact_on">Android can schedule precise reminders.</string>
     <string name="exact_action_required">Enable precise reminders</string>
     <string name="exact_enable">Enable</string>
-    <string name="exact_off">Reminders may be late. Tap Enable, then turn on Alarms &amp; reminders for DTU Portal in Android settings.</string>
+    <string name="exact_off">Reminders may be late. Tap Enable, then turn on Alarms &amp; reminders for Student Portal in Android settings.</string>
     <string name="exact_unavailable">This Android version has no separate permission for exact reminders.</string>
     <string name="lang_en">EN</string>
     <string name="lang_ar">&#1593;&#1585;&#1576;&#1610;</string>
@@ -91,17 +91,6 @@
     <string name="bio_fingerprint">fingerprint</string>
     <string name="bio_face">face</string>
     <string name="bio_iris">iris</string>
-    <string name="ssl_warn_title">Certificate not verified</string>
-    <string name="ssl_warn_body">This site (%1$s) presented a certificate the phone cannot verify: %2$s.\n\nIf you continue, the app cannot confirm it is really the university server, and anything you type could pass through someone else. Continue only if you trust this network.</string>
-    <string name="ssl_warn_continue">Continue anyway</string>
-    <string name="ssl_warn_back">Go back</string>
-    <string name="ssl_banner">Unverified connection: certificate not checked for this site</string>
-    <string name="ssl_reason_mismatch">the certificate is issued for a different address</string>
-    <string name="ssl_reason_untrusted">the certificate is self-signed or from an unknown authority</string>
-    <string name="ssl_reason_expired">the certificate has expired</string>
-    <string name="ssl_reason_notyet">the certificate is not valid yet</string>
-    <string name="ssl_reason_date">the certificate dates are invalid</string>
-    <string name="ssl_reason_invalid">the certificate is not valid</string>
     <string name="update_title">Update available</string>
     <string name="update_body">%1$s is available. This phone has %2$s.</string>
     <string name="update_now">Update now</string>
@@ -111,9 +100,9 @@
     <string name="update_failed_title">The update did not install itself</string>
     <string name="update_failed_body">Something stopped the app from downloading the file or opening the installer. You can open the download page and install it by hand.</string>
     <string name="update_open_page">Open download page</string>
-    <string name="update_install_permission">Android needs one permission first: on the next screen allow installs from DTU Portal, then come back. The update carries on by itself.</string>
+    <string name="update_install_permission">Android needs one permission first: on the next screen allow installs from Student Portal, then come back. The update carries on by itself.</string>
     <string name="update_failed">The update could not be downloaded. Try again later.</string>
-    <string name="update_install_blocked">Android blocked the installer. Allow installs from DTU Portal in Settings, then try again.</string>
+    <string name="update_install_blocked">Android blocked the installer. Allow installs from Student Portal in Settings, then try again.</string>
     <string name="update_uptodate">This is the latest version.</string>
     <string name="update_check_failed">Could not check for updates.</string>
     <string name="check_updates">Check for updates</string>
@@ -149,11 +138,11 @@
     <string name="suggest_success_body">Thanks. Your suggestion was received.</string>
     <string name="suggest_again">Send another</string>
     <string name="notif_channel">App updates</string>
-    <string name="notif_channel_desc">Tells you when a new version of DTU Portal is out</string>
-    <string name="notif_title">DTU Portal %1$s is available</string>
+    <string name="notif_channel_desc">Tells you when a new version of Student Portal is out</string>
+    <string name="notif_title">Student Portal %1$s is available</string>
     <string name="notif_body">Tap to see the update.</string>
     <string name="push_channel">Updates and announcements</string>
-    <string name="push_channel_desc">Messages from DTU Portal: announcements and important updates</string>
+    <string name="push_channel_desc">Messages from Student Portal: announcements and important updates</string>
     <string name="section_permissions">PERMISSIONS</string>
     <string name="perm_notif_title">Notifications</string>
     <string name="perm_notif_on">On. Update notices and date reminders can reach you.</string>
@@ -169,12 +158,12 @@
     <string name="perm_battery_allow">Exempt the app</string>
     <string name="perm_later">Not now</string>
     <string name="perm_battery_unavailable">The battery settings did not open. You can find them in Android settings.</string>
-    <string name="dates_row">Dates &amp; deadlines (beta)</string>
-    <string name="dates_row_desc">Reminders for quizzes and submissions · experimental</string>
-    <string name="dates_title">Dates &amp; deadlines (beta)</string>
+    <string name="dates_row">Dates</string>
+    <string name="dates_row_desc">Reminders for quizzes and submissions &#183; experimental</string>
+    <string name="dates_title">Dates</string>
     <string name="section_dates">DATES &amp; DEADLINES</string>
-    <string name="dates_setting_title">Dates &amp; deadlines (beta)</string>
-    <string name="dates_setting_desc">Reads quiz and task dates from the portal and reminds you. Turn it off to stop the scan and pause every reminder; nothing is deleted.</string>
+    <string name="dates_setting_title">Dates</string>
+    <string name="dates_setting_desc">Reads quiz and task dates from the portal and reminds you. Experimental: turn it off to stop the scan and pause every reminder; nothing is deleted.</string>
     <string name="dates_empty">No reminders yet. Add a deadline here and the app will remind you before it, even with no internet.</string>
     <string name="dates_add">Add a date</string>
     <string name="dates_new">New reminder</string>
@@ -196,21 +185,13 @@
     <string name="dates_need_title">Give it a name first.</string>
     <string name="dates_in_past">That date is already past.</string>
     <string name="lead_at">At the deadline</string>
-    <string name="lead_minutes">%1$d minutes before</string>
-    <string name="lead_hours">%1$d h before</string>
-    <string name="lead_days">%1$d days before</string>
-    <string name="lead_one_day">1 day before</string>
-    <string name="lead_one_hour">1 hour before</string>
     <string name="dates_review_title">Dates found</string>
-    <string name="dates_review_note">These are the dates the app read on the page you were on. Nothing is saved until you pick the ones you want, and anything it missed you can add by hand.</string>
+    <string name="dates_review_note">These are the dates the app read on the page you were on. Pages with quizzes or assignments are read on their own as soon as you open them, and Undo takes back anything that was added. Anything it missed you can add by hand.</string>
     <string name="dates_add_selected">Add selected</string>
     <string name="dates_none_selected">Pick at least one first.</string>
-    <string name="dates_added">Added %1$d reminder</string>
     <string name="scan_button">Read dates from this page</string>
     <string name="scan_none">No dates found on this page.</string>
-    <string name="scan_banner">%1$d dates found on this page</string>
     <string name="scan_review">Review</string>
-    <string name="auto_added">Added %1$d dates from this page</string>
     <string name="auto_undo">Undo</string>
     <string name="auto_view">View</string>
     <string name="auto_undo_done">Undone. Those dates will not be added automatically again.</string>
@@ -246,7 +227,6 @@
     <string name="nav_settings">Settings</string>
     <string name="quick_access">QUICK ACCESS</string>
     <string name="qa_platform">The Platform</string>
-    <string name="qa_platform_desc">Nobil · dashboard</string>
     <string name="qa_files">Course files</string>
     <string name="qa_files_desc">Files for your courses</string>
     <string name="qa_exams">Course exams</string>
@@ -257,7 +237,6 @@
     <string name="section_important">IMPORTANT FILES</string>
     <string name="coming_soon">Coming soon</string>
     <string name="soon_desc">Your important files will live here, in one place. Not built yet.</string>
-    <string name="svc_haytham_desc">Second portal &#183; Mansoura</string>
     <string name="section_glass">TRANSPARENCY</string>
     <string name="glass_title">Glass translucency</string>
     <string name="glass_desc_blur">Real blur: what sits behind the bar is blurred and moves with the scroll.</string>
@@ -278,21 +257,37 @@
     <string name="files_error_title">Could not load the files</string>
     <string name="files_error_body">Check the internet connection, then try again.</string>
     <string name="files_empty">Nothing in this folder yet. Anything added to the files folder shows up here.</string>
-    <string name="files_offline_note">No internet right now, so this is the last list saved on the phone.</string>
+    <string name="files_offline_note">Could not refresh right now, so this is the last list saved on the phone.</string>
     <string name="files_offline_since">Last updated %1$s</string>
     <string name="files_folder_label">Folder</string>
     <string name="files_size_bytes">%1$d B</string>
     <string name="files_size_kb">KB</string>
     <string name="files_size_mb">MB</string>
     <string name="force_title">Update required</string>
-    <string name="force_body">This version of the app can no longer be used. Install the new version to continue.</string>
+    <string name="force_body">A newer version of the app is out. Install it to carry on.</string>
     <string name="force_whats_new">What\'s new: %1$s</string>
     <string name="force_versions">On this phone: %1$s\nRequired: %2$s</string>
     <string name="force_action">Update now</string>
-    <string name="force_note">The update downloads and installs from inside the app, then the app opens as usual.</string>
+    <string name="force_continue">Carry on with the version I have</string>
+    <string name="force_note">The update downloads inside the app, then Android asks you to confirm the install.</string>
     <string name="force_checking">Checking for the new version...</string>
     <string name="force_action_wait">Downloading...</string>
     <string name="force_percent">%1$d%%</string>
+    <string name="force_window_title">Mandatory update</string>
+    <string name="force_window_body">You need to update the app within %1$s. After that the app will not open until you update it.</string>
+    <string name="force_window_now">Update now</string>
+    <string name="force_window_later">Later</string>
+    <string name="force_notif_title">Mandatory update</string>
+    <string name="force_notif_body">Update Student Portal within 24 hours. After that the app will not open until you update it.</string>
+    <string name="force_deadline_body">The deadline has passed. The app will not open until you update it.</string>
+    <plurals name="force_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="force_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
     <string name="section_login">Sign-in</string>
     <string name="login_title">Open without typing</string>
     <string name="login_desc">The app keeps the session the portal gives it, so the portal opens straight away. Your password is never stored in the app.</string>
@@ -306,7 +301,32 @@
     <string name="session_cleared">Saved session cleared</string>
     <string name="session_ended_banner">The session ended on the university side. Sign in again; the phone\'s password manager can fill the form.</string>
     <string name="session_hide">Hide</string>
-    <string name="notice_title">Important notice about DTU Portal</string>
-    <string name="notice_body">This app is an independent student project, developed on personal initiative. It is not part of the University of Technology of Industry and Energy and does not represent any official body of the university.\n\nThe app is not officially approved or supported by the university administration, and any content or services available through it are not a substitute for the university\'s official sources and channels.\n\nBy using the app, you acknowledge that it is an independent, unofficial project.\n\nThank you for your understanding.</string>
+    <string name="notice_title">Important notice about this app</string>
+    <string name="notice_body">This app is an independent student project, developed on personal initiative. It is not part of, and does not represent, any official body.\n\nThe app is not officially approved or supported by the university administration, and any content or services available through it are not a substitute for the university\'s official sources and channels.\n\nBy using the app, you acknowledge that it is an independent, unofficial project.\n\nThank you for your understanding.</string>
     <string name="notice_button">Got it, continue</string>
+
+    <plurals name="lead_minutes">
+        <item quantity="one">%1$d minute before</item>
+        <item quantity="other">%1$d minutes before</item>
+    </plurals>
+    <plurals name="lead_hours">
+        <item quantity="one">%1$d hour before</item>
+        <item quantity="other">%1$d hours before</item>
+    </plurals>
+    <plurals name="lead_days">
+        <item quantity="one">%1$d day before</item>
+        <item quantity="other">%1$d days before</item>
+    </plurals>
+    <plurals name="dates_added">
+        <item quantity="one">Added %1$d reminder</item>
+        <item quantity="other">Added %1$d reminders</item>
+    </plurals>
+    <plurals name="scan_banner">
+        <item quantity="one">%1$d date found on this page</item>
+        <item quantity="other">%1$d dates found on this page</item>
+    </plurals>
+    <plurals name="auto_added">
+        <item quantity="one">Added %1$d date from this page</item>
+        <item quantity="other">Added %1$d dates from this page</item>
+    </plurals>
 </resources>

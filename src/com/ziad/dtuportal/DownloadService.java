@@ -42,13 +42,13 @@ public class DownloadService extends Service {
     private int foregroundId = -1;
 
     /** Starts one download. The notification appears at once, before a single byte arrives. */
-    static void start(Context context, String url, String userAgent, String contentDisposition,
+    static boolean start(Context context, String url, String userAgent, String contentDisposition,
                       String mimeType, String referer, DownloadSaver.NameHint hint) {
         if (context == null || url == null || url.length() == 0) {
-            return;
+            return false;
         }
         if (!(url.startsWith("http://") || url.startsWith("https://"))) {
-            return;
+            return false;
         }
         Intent intent = new Intent(context, DownloadService.class);
         intent.setAction(ACTION_START);
@@ -67,8 +67,10 @@ public class DownloadService extends Service {
             } else {
                 context.startService(intent);
             }
-        } catch (Throwable ignored) {
-            // The system refused the service: nothing to show, but the app must not crash.
+            return true;
+        } catch (Throwable t) {
+            // The system refused the service. Say so instead of leaving a tap with no answer.
+            return false;
         }
     }
 

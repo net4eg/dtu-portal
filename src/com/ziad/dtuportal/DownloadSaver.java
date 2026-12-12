@@ -148,17 +148,18 @@ final class DownloadSaver {
     }
 
     /** Starts a download in the service, so it keeps going after he leaves the screen. */
-    static void start(Context context, String url, String userAgent, String contentDisposition,
+    static boolean start(Context context, String url, String userAgent, String contentDisposition,
                       String mimeType, String referer) {
-        start(context, url, userAgent, contentDisposition, mimeType, referer, NameHint.EMPTY);
+        return start(context, url, userAgent, contentDisposition, mimeType, referer, NameHint.EMPTY);
     }
 
-    static void start(Context context, String url, String userAgent, String contentDisposition,
+    static boolean start(Context context, String url, String userAgent, String contentDisposition,
                       String mimeType, String referer, NameHint hint) {
         if (context == null || url == null) {
-            return;
+            return false;
         }
-        DownloadService.start(context, url, userAgent, contentDisposition, mimeType, referer, hint);
+        return DownloadService.start(context, url, userAgent, contentDisposition, mimeType, referer,
+                hint);
     }
 
     /** The download itself: called by the service on its own thread. */
@@ -198,7 +199,9 @@ final class DownloadSaver {
                 connection.setRequestProperty("Referer", referer);
             }
             String cookie = CookieManager.getInstance().getCookie(url);
-            if (cookie == null || cookie.length() == 0) {
+            // The referer's cookie is the portal's session. It is only ever handed to a
+            // university host: a download link that points somewhere else gets no cookie at all.
+            if ((cookie == null || cookie.length() == 0) && isUniversityUrl(url)) {
                 cookie = CookieManager.getInstance().getCookie(referer);
             }
             if (cookie != null && cookie.length() > 0) {
@@ -326,6 +329,16 @@ final class DownloadSaver {
             closeQuietly(out);
         }
         return new Result(target.getName(), DownloadFileProvider.uriFor(context, target), type, where);
+    }
+
+    /** True when the download itself lives on one of the university hosts. */
+    private static boolean isUniversityUrl(String url) {
+        try {
+            String host = android.net.Uri.parse(url).getHost();
+            return host != null && WebActivity.isUniversityHost(host);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** What the first bytes of a file say it is, whatever the server claimed. */
