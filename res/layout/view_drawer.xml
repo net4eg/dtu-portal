@@ -11,6 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="vertical"
+        android:tag="glass_panel"
         android:background="@color/glass_nav_full"
         android:paddingStart="20dp" android:paddingEnd="20dp"
         android:paddingTop="34dp" android:paddingBottom="18dp">

@@ -22,6 +22,21 @@
             android:orientation="vertical"
             android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="28dp">
 
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:orientation="horizontal">
+                <Button android:id="@+id/btn_mode_suggestion"
+                    android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1"
+                    android:background="@drawable/bg_pill_active" android:textColor="@color/on_brand"
+                    android:textSize="13sp" android:textAllCaps="false"
+                    android:text="@string/suggest_mode_suggestion" />
+                <Button android:id="@+id/btn_mode_problem"
+                    android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill" android:textColor="@color/text_primary"
+                    android:textSize="13sp" android:textAllCaps="false"
+                    android:text="@string/suggest_mode_problem" />
+            </LinearLayout>
+
             <LinearLayout android:id="@+id/form_container"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical">
@@ -32,6 +47,7 @@
                     android:padding="16dp">
 
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:id="@+id/suggest_intro"
                         android:text="@string/suggest_intro" android:textColor="@color/text_secondary"
                         android:textSize="13sp" android:lineSpacingExtra="2dp" />
 
@@ -50,7 +66,8 @@
                         android:maxLength="80" android:importantForAutofill="no" />
 
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp" android:text="@string/suggest_text_label"
+                        android:layout_marginTop="16dp" android:id="@+id/suggest_text_label"
+                        android:text="@string/suggest_text_label"
                         android:textColor="@color/text_primary" android:textSize="13sp"
                         android:fontFamily="sans-serif-medium" />
                     <EditText android:id="@+id/input_text"
@@ -97,10 +114,12 @@
                     </FrameLayout>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:layout_marginTop="14dp" android:gravity="center"
+                        android:id="@+id/success_title"
                         android:text="@string/suggest_success_title" android:textColor="@color/text_primary"
                         android:textSize="17sp" android:fontFamily="sans-serif-medium" />
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="6dp" android:gravity="center"
+                        android:id="@+id/success_body"
                         android:text="@string/suggest_success_body" android:textColor="@color/text_secondary"
                         android:textSize="13sp" android:lineSpacingExtra="2dp" />
                 </LinearLayout>
@@ -111,6 +130,30 @@
                     android:textColor="@color/text_primary" android:textSize="14sp"
                     android:textAllCaps="false" android:text="@string/suggest_again" />
             </LinearLayout>
+            <LinearLayout android:id="@+id/contact_block"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView android:id="@+id/contact_help_title"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:text="@string/contact_help_title"
+                    android:textColor="@color/text_primary" android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <Button android:id="@+id/btn_whatsapp"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_whatsapp"
+                    android:textColor="@color/on_brand" android:textSize="14sp"
+                    android:textAllCaps="false" android:text="@string/contact_whatsapp" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/text_footer"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="18dp" android:gravity="center"
+                android:text="@string/suggest_footer" android:textColor="@color/text_secondary"
+                android:textSize="12sp" android:lineSpacingExtra="2dp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

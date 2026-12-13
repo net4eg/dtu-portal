@@ -345,4 +345,24 @@
         <item quantity="many">أضفت %1$d تاريخ من الصفحة دي</item>
         <item quantity="other">أضفت %1$d تاريخ من الصفحة دي</item>
     </plurals>
+
+    <!-- Suggestions screen: two modes, plus the approved footer line. -->
+    <string name="suggest_mode_suggestion">اقتراح</string>
+    <string name="suggest_mode_problem">عندي مشكلة</string>
+    <string name="suggest_intro_problem">حاجة مش شغالة أو غلط؟ اكتب المشكلة هنا وبتوصل للمطوّر على طول.</string>
+    <string name="suggest_text_label_problem">المشكلة</string>
+    <string name="suggest_text_hint_problem">إيه اللي حصل بالظبط؟</string>
+    <string name="suggest_send_problem">إرسال المشكلة</string>
+    <string name="suggest_empty_problem">اكتب المشكلة الأول.</string>
+    <string name="suggest_success_title_problem">تم إرسال المشكلة</string>
+    <string name="suggest_success_body_problem">شكرًا. مشكلتك وصلت.</string>
+    <string name="suggest_again_problem">إرسال مشكلة تانية</string>
+    <string name="suggest_type_suggestion">اقتراح</string>
+    <string name="suggest_type_problem">مشكلة</string>
+    <string name="suggest_footer">قول رأيك بصراحة، إحنا بنقرا كل حاجة… وبعدين نشوف 😄</string>
+
+    <!-- Contact block on the "I have a problem" tab. -->
+    <string name="contact_help_title">محتاج مساعدة أسرع؟</string>
+    <string name="contact_whatsapp">كلّمني على واتساب</string>
+    <string name="contact_whatsapp_missing">مفيش واتساب متسطّب على الموبايل، أو الرابط مش عارف يتفتح. تقدر تبعتلي من صفحة «عن التطبيق».</string>
 </resources>

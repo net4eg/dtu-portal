@@ -154,6 +154,9 @@ final class Glass {
             } else if ("glass_nav".equals(name)) {
                 view.setBackground(surface(res, theme, NAV_FILL[level], STROKE[level],
                         26, level, density));
+            } else if ("glass_panel".equals(name)) {
+                // A full-height panel: the level's fill, flat, with no rounding and no border.
+                view.setBackground(panel(res, theme, NAV_FILL[level]));
             }
         }
         if (view instanceof ViewGroup) {
@@ -162,6 +165,14 @@ final class Glass {
                 paint(group.getChildAt(i), level, density, res, theme);
             }
         }
+    }
+
+    /** The plain fill a full-height panel uses: only the colour for the level, nothing drawn on top. */
+    private static Drawable panel(Resources res, Resources.Theme theme, int fillId) {
+        GradientDrawable fill = new GradientDrawable();
+        fill.setShape(GradientDrawable.RECTANGLE);
+        fill.setColor(res.getColor(fillId, theme));
+        return fill;
     }
 
     private static Drawable surface(Resources res, Resources.Theme theme, int fillId, int strokeId,

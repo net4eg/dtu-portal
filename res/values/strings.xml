@@ -329,4 +329,24 @@
         <item quantity="one">Added %1$d date from this page</item>
         <item quantity="other">Added %1$d dates from this page</item>
     </plurals>
+
+    <!-- Suggestions screen: two modes, plus the approved footer line. -->
+    <string name="suggest_mode_suggestion">Suggestion</string>
+    <string name="suggest_mode_problem">I have a problem</string>
+    <string name="suggest_intro_problem">Something broken or wrong? Write the problem here and it goes straight to the developer.</string>
+    <string name="suggest_text_label_problem">The problem</string>
+    <string name="suggest_text_hint_problem">What exactly happened?</string>
+    <string name="suggest_send_problem">Send problem</string>
+    <string name="suggest_empty_problem">Write the problem first.</string>
+    <string name="suggest_success_title_problem">Problem sent</string>
+    <string name="suggest_success_body_problem">Thanks. Your problem was received.</string>
+    <string name="suggest_again_problem">Send another problem</string>
+    <string name="suggest_type_suggestion">suggestion</string>
+    <string name="suggest_type_problem">problem</string>
+    <string name="suggest_footer">Say what you think. We read everything… then we\'ll see 😄</string>
+
+    <!-- Contact block on the "I have a problem" tab. -->
+    <string name="contact_help_title">Need help faster?</string>
+    <string name="contact_whatsapp">Message me on WhatsApp</string>
+    <string name="contact_whatsapp_missing">WhatsApp is not installed on this phone, or the link cannot be opened. You can reach me from the About screen.</string>
 </resources>
