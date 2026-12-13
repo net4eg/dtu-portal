@@ -1,0 +1,144 @@
+name: Notify release
+
+# Sends one Firebase Cloud Messaging notification to every installed app the moment a
+# release is published on GitHub, carrying the short summary from the release notes.
+#
+# Body: the SUMMARY_AR line of the release body, which we keep short and inside the
+# 140-character limit the app truncates at. If that line is missing, the first
+# non-empty line of the notes is used. If neither exists, nothing is sent.
+#
+# Exactly once per release: a re-publish of the same tag finds the earlier successful
+# run for that tag and stops. A failure to send is logged as a warning and never marks
+# the release as failed; the release is already published by the time this runs.
+#
+# The service account key lives in the repository secret FCM_SERVICE_ACCOUNT and is
+# never printed.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to read (test only)"
+        required: true
+        type: string
+      dry_run:
+        description: "Validate only, do not deliver"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: notify-release-${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  notify:
+    # Drafts never fire "published"; a pre-release is not an announcement for everyone.
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the release notes
+        id: notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          echo "tag=$TAG event=$EVENT"
+
+          # Exactly once per release: on a release event, stop if an earlier run already
+          # succeeded for this same tag. Covers a release that is un-published and
+          # published again.
+          if [ "$EVENT" = "release" ]; then
+            earlier=$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/notify-release.yml/runs?event=release&per_page=100" \
+              --jq "[.workflow_runs[]
+                     | select(.head_branch == \"$TAG\"
+                              and .conclusion == \"success\"
+                              and (.id | tostring) != \"$RUN_ID\")] | length")
+            if [ "$earlier" != "0" ]; then
+              echo "Already notified for $TAG: $earlier earlier successful run(s). Nothing to do."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          body=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.body // ""')
+          body=${body//$'\r'/}
+
+          summary=$(printf '%s\n' "$body" \
+            | grep -i -m1 '^SUMMARY_AR:' \
+            | sed 's/^[Ss][Uu][Mm][Mm][Aa][Rr][Yy]_[Aa][Rr]:[[:space:]]*//' || true)
+          if [ -z "${summary:-}" ]; then
+            echo "No SUMMARY_AR line in the notes; using the first non-empty line."
+            summary=$(printf '%s\n' "$body" | awk 'NF{print; exit}')
+          fi
+          if [ -z "${summary:-}" ]; then
+            echo "The release notes are empty: nothing to announce. Skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Title: تحديث جديد"
+          echo "Body: $summary"
+          {
+            echo "skip=false"
+            echo "summary<<NOTIFY_EOF"
+            echo "$summary"
+            echo "NOTIFY_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate to Google Cloud
+        if: steps.notes.outputs.skip == 'false'
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          token_format: access_token
+
+      - name: Send the notification
+        if: steps.notes.outputs.skip == 'false'
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          SUMMARY: ${{ steps.notes.outputs.summary }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: |
+          set -euo pipefail
+          # Data-only on purpose, exactly like the manual push: Android hands the message to
+          # the app, which draws it in its own channel and keeps it in the in-app list.
+          payload=$(jq -n \
+            --arg topic "all-users" \
+            --arg title "تحديث جديد" \
+            --arg body "$SUMMARY" \
+            --argjson dry "$DRY_RUN" \
+            '{
+              validate_only: $dry,
+              message: {
+                topic: $topic,
+                data: { title: $title, body: $body },
+                android: { priority: "HIGH" }
+              }
+            }')
+          code=$(curl -sS -o "$RUNNER_TEMP/fcm-response.json" -w '%{http_code}' \
+            -X POST "https://fcm.googleapis.com/v1/projects/dtu-portal/messages:send" \
+            -H "Authorization: Bearer $ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$payload")
+          cat "$RUNNER_TEMP/fcm-response.json"
+          if [ "$code" != "200" ]; then
+            # The release is already published; a failed send is a warning, not a failure.
+            echo "::warning::FCM rejected the notification with HTTP $code. The release itself is unaffected."
+            exit 0
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Validated only: nothing was delivered."
+          else
+            echo "FCM accepted the notification for everyone on the all-users topic."
+          fi
