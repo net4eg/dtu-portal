@@ -1,0 +1,60 @@
+name: Release alias
+
+# Gives every published release a second asset named exactly dtu-portal-latest.apk, the same
+# bytes as the versioned APK. The website's download button points at
+# /releases/latest/download/dtu-portal-latest.apk, so without this asset that button 404s.
+#
+# A re-run replaces the existing alias instead of failing. A release with no versioned APK is
+# warned about and left alone: the release is already published, and a missing alias must never
+# turn into a failed release.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to add the alias to"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-alias-${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  alias:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Copy the versioned APK to dtu-portal-latest.apk
+        run: |
+          set -euo pipefail
+          echo "tag=$TAG"
+
+          # The versioned asset, whatever the release happens to call it.
+          asset=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '[.assets[] | select(.name | test("\\.apk$")) | select(.name != "dtu-portal-latest.apk")] | first | .name // ""')
+          if [ -z "$asset" ]; then
+            echo "::warning::No versioned APK asset on release $TAG. Nothing to alias; the release itself is unaffected."
+            exit 0
+          fi
+          echo "Source asset: $asset"
+
+          # An existing alias is deleted first, so a re-run replaces it rather than colliding.
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '[.assets[] | select(.name == "dtu-portal-latest.apk")] | length')
+          if [ "$existing" != "0" ]; then
+            echo "Removing the existing dtu-portal-latest.apk"
+            gh release delete-asset "$TAG" dtu-portal-latest.apk --yes
+          fi
+
+          gh release download "$TAG" --pattern "$asset" --dir "$RUNNER_TEMP"
+          cp "$RUNNER_TEMP/$asset" "$RUNNER_TEMP/dtu-portal-latest.apk"
+
+          gh release upload "$TAG" "$RUNNER_TEMP/dtu-portal-latest.apk" --clobber
+          echo "Attached dtu-portal-latest.apk ($(stat -c%s "$RUNNER_TEMP/dtu-portal-latest.apk") bytes) to $TAG"

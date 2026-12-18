@@ -21,6 +21,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
@@ -190,6 +191,12 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, AboutActivity.class));
             }
         });
+        drawerRow(R.id.drawer_website, new Runnable() {
+            @Override
+            public void run() {
+                openWebsite();
+            }
+        });
 
         langEn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -212,6 +219,7 @@ public class MainActivity extends Activity {
 
         paintLanguageSwitch();
         parkDrawer();
+        bindDrawerSwipe();
 
         if (savedInstanceState == null) {
             String site = getIntent().getStringExtra(EXTRA_SITE);
@@ -278,6 +286,7 @@ public class MainActivity extends Activity {
         UpdateChecker.warnMandatory(this);
         // Picks up a translucency change made in Settings without a relaunch.
         Glass.apply(this, viewFor(currentTab));
+        Nav.settle(this, currentTab);
         refreshTab(currentTab);
         paintBell();
     }
@@ -490,30 +499,135 @@ public class MainActivity extends Activity {
         startActivity(new Intent(this, NotificationsActivity.class));
     }
 
-    /** Slides the panel in from whichever edge the language reads from. */
-    private void setDrawer(boolean open) {
-        drawerOpen = open;
+    /** How far off-screen the panel rests: it lives on the edge the language reads from. */
+    private float drawerHidden() {
         float width = drawerPanel.getWidth() > 0
                 ? drawerPanel.getWidth() : 296f * getResources().getDisplayMetrics().density;
         boolean rtl = LocaleManager.AR.equals(LocaleManager.getLanguage(this));
-        float hidden = rtl ? width : -width;
-        drawerPanel.animate().translationX(open ? 0f : hidden).setDuration(180)
+        return rtl ? width : -width;
+    }
+
+    /** Slides the panel in from whichever edge the language reads from. */
+    private void setDrawer(boolean open) {
+        drawerOpen = open;
+        drawerPanel.animate().cancel();
+        drawerPanel.animate().translationX(open ? 0f : drawerHidden()).setDuration(180)
                 .withLayer().start();
-        drawerScrim.setVisibility(open ? View.VISIBLE : View.GONE);
+        if (open) {
+            drawerScrim.setAlpha(1f);
+            drawerScrim.setVisibility(View.VISIBLE);
+        } else {
+            drawerScrim.setVisibility(View.GONE);
+            drawerScrim.setAlpha(1f);
+        }
         // The drawer owns the screen: the bar must not peek out beside it or wash out under the scrim.
         if (navHolder != null) {
             navHolder.setVisibility(open ? View.GONE : View.VISIBLE);
         }
+        if (!open) {
+            // The bar was hidden while the drawer was out, so put the lens back where it belongs.
+            Nav.settle(this, currentTab);
+        }
     }
 
+    /**
+     * Rests the panel off-screen. It waits for the panel's real width: parking it before the first
+     * layout used a guessed width, which could leave a sliver of the drawer showing on the edge.
+     */
     private void parkDrawer() {
-        drawerPanel.post(new Runnable() {
+        drawerPanel.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
-            public void run() {
-                boolean rtl = LocaleManager.AR.equals(LocaleManager.getLanguage(MainActivity.this));
-                drawerPanel.setTranslationX(rtl ? drawerPanel.getWidth() : -drawerPanel.getWidth());
+            public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                                       int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                if (drawerPanel.getWidth() <= 0) {
+                    return;
+                }
+                drawerPanel.removeOnLayoutChangeListener(this);
+                if (!drawerOpen) {
+                    drawerPanel.setTranslationX(drawerHidden());
+                }
             }
         });
+    }
+
+    /**
+     * A sideways drag from the drawer's own edge opens it, and the same drag back closes it.
+     * The edge follows the language, because the panel does: Arabic keeps it on the right, where
+     * the reading starts, and English on the left.
+     */
+    private void bindDrawerSwipe() {
+        View root = findViewById(R.id.main_root);
+        if (!(root instanceof SwipeRoot)) {
+            return;
+        }
+        ((SwipeRoot) root).setCallback(new SwipeRoot.Callback() {
+            @Override
+            public boolean canPull(float x, float y) {
+                if (drawerPanel == null) {
+                    return false;
+                }
+                if (drawerOpen) {
+                    return true;
+                }
+                float edge = Math.max(24f * getResources().getDisplayMetrics().density, 24f);
+                int screen = getResources().getDisplayMetrics().widthPixels;
+                return drawerSideIsRight() ? x >= screen - edge : x <= edge;
+            }
+
+            @Override
+            public boolean pullsDrawer(float dx) {
+                boolean inwards = drawerSideIsRight() ? dx < 0f : dx > 0f;
+                return drawerOpen ? !inwards : inwards;
+            }
+
+            @Override
+            public void onDragStart() {
+                drawerPanel.animate().cancel();
+                drawerScrim.setAlpha(drawerOpen ? 1f : 0f);
+                drawerScrim.setVisibility(View.VISIBLE);
+                if (navHolder != null) {
+                    navHolder.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void onDrag(float dx) {
+                float hidden = drawerHidden();
+                float base = drawerOpen ? 0f : hidden;
+                float low = Math.min(0f, hidden);
+                float high = Math.max(0f, hidden);
+                float x = Math.max(low, Math.min(high, base + dx));
+                drawerPanel.setTranslationX(x);
+                drawerScrim.setAlpha(hidden == 0f ? 1f
+                        : Math.max(0f, Math.min(1f, 1f - Math.abs(x) / Math.abs(hidden))));
+            }
+
+            @Override
+            public void onDragEnd(float velocityX) {
+                float hidden = drawerHidden();
+                float progress = hidden == 0f ? 1f
+                        : 1f - Math.abs(drawerPanel.getTranslationX()) / Math.abs(hidden);
+                boolean inwards = drawerSideIsRight() ? velocityX < -900f : velocityX > 900f;
+                boolean fling = drawerOpen ? !inwards : inwards;
+                setDrawer(fling || progress > 0.45f);
+            }
+        });
+    }
+
+    /** True when the drawer lives on the right, which is where Arabic starts reading. */
+    private boolean drawerSideIsRight() {
+        return LocaleManager.AR.equals(LocaleManager.getLanguage(this));
+    }
+
+    /** Opens the app's page in the phone's own browser, never inside the app. */
+    private void openWebsite() {
+        Intent intent = new Intent(Intent.ACTION_VIEW,
+                android.net.Uri.parse(getString(R.string.website_url)));
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException ignored) {
+            Toast.makeText(this, R.string.link_blocked, Toast.LENGTH_LONG).show();
+        }
     }
 
     /** How many notices he has not opened, on the bell. */

@@ -40,7 +40,7 @@ final class Glass {
             0, R.color.glass_gloss_light_top, R.color.glass_gloss_full_top};
     private static final int[] GLOSS_MID = {
             0, R.color.glass_gloss_light_mid, R.color.glass_gloss_full_mid};
-    private static final float[] BLUR_DP = {0f, 18f, 26f};
+    private static final float[] BLUR_DP = {0f, 22f, 36f};
 
     private Glass() {
     }

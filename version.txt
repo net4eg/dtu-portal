@@ -1,5 +1,5 @@
-versionCode=41
-tag=1.5.6
-apk=dtu-portal-1.5.6-41.apk
-SUMMARY_AR: تنزيل الملفات بقى بيكمّل لو النت قطع، وإشعار تنزيل بصوت وزر «افتح الملف»، وزرار «اختر ملف» بقى يفتح ملفات الموبايل.
-SUMMARY_EN: Downloads now resume when the connection drops, with a sound notification and an open button, and «اختر ملف» now opens your phone's files.
+versionCode=42
+tag=1.5.7
+apk=dtu-portal-1.5.7-42.apk
+SUMMARY_AR: شريط سفلي زجاج جديد بكبسولة بتتحرك بين الأقسام، وضغطة طويلة بتمطّه وترجع، ولينك الموقع، وسحب الدرج من الجنب.
+SUMMARY_EN: A new floating glass bar whose capsule moves between sections, a long press that stretches it and springs back, the site link, and the drawer swipe.

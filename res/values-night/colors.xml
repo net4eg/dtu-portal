@@ -27,8 +27,8 @@
     <color name="glass_card_light">#E6161C24</color>
     <color name="glass_card_full">#C2161C24</color>
     <color name="glass_nav_solid">#161C24</color>
-    <color name="glass_nav_light">#B8161C24</color>
-    <color name="glass_nav_full">#7A161C24</color>
+    <color name="glass_nav_light">#A6161C24</color>
+    <color name="glass_nav_full">#61161C24</color>
     <color name="glass_stroke_solid">#242D38</color>
     <color name="glass_stroke_light">#242D38</color>
     <color name="glass_stroke_full">#2E3947</color>
@@ -36,4 +36,9 @@
     <color name="glass_gloss_light_mid">#08FFFFFF</color>
     <color name="glass_gloss_full_top">#24FFFFFF</color>
     <color name="glass_gloss_full_mid">#0FFFFFFF</color>
+
+    <!-- The moving selection capsule on the bottom bar, and the two icon states. -->
+    <color name="sky_fill">#1E5E8C</color>
+    <color name="sky_on">#C7E7FF</color>
+    <color name="nav_icon_idle">#E8EEF4</color>
 </resources>

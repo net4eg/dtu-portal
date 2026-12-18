@@ -366,4 +366,14 @@
     <string name="update_stalled">The download stalled. Try again</string>
     <string name="update_stalled_body">Nothing arrived for 30 seconds, so the app stopped the download and deleted the partial file.</string>
     <string name="update_retry">Try again</string>
+
+    <!-- The app's own page, in the drawer and in About. Opens in the phone's browser. -->
+    <string name="website_row">Website</string>
+    <string name="website_desc">The app\'s page and direct download</string>
+    <string name="website_url">https://net4eg.github.io/dtu-portal/</string>
+
+
+    <!-- Settings section headers, after the tidy-up -->
+    <string name="section_look">LOOK AND FEEL</string>
+    <string name="section_notifications">NOTIFICATIONS AND REMINDERS</string>
 </resources>

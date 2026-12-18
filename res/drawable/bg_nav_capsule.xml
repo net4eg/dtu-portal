@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lens: the sky-blue capsule that carries the open section's icon and name. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sky_fill" />
+    <corners android:radius="100dp" />
+</shape>

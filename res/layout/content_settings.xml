@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings, grouped by what he is trying to do rather than by feature:
+  how it looks and feels, what reaches him, what protects it, and this build.
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
@@ -20,11 +24,12 @@
     android:clipToPadding="false">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="126dp">
+        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="104dp">
 
+        <!-- 1. How it looks and feels -->
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" android:layout_marginBottom="10dp"
-            android:text="@string/section_language" android:textColor="@color/text_secondary"
+            android:text="@string/section_look" android:textColor="@color/text_secondary"
             android:textSize="11sp" android:letterSpacing="0.12"
             android:fontFamily="sans-serif-medium" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -51,14 +56,9 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
-            android:text="@string/appearance" android:textColor="@color/text_secondary"
-            android:textSize="11sp" android:letterSpacing="0.12"
-            android:fontFamily="sans-serif-medium" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:background="@drawable/bg_card" android:tag="glass_card"
-            android:padding="16dp">
+            android:layout_marginTop="10dp" android:orientation="vertical"
+            android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/appearance_title" android:textColor="@color/text_primary"
                 android:textSize="16sp" android:fontFamily="sans-serif-medium" />
@@ -86,13 +86,9 @@
             </LinearLayout>
         </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
-            android:text="@string/section_glass" android:textColor="@color/text_secondary"
-            android:textSize="11sp" android:letterSpacing="0.12"
-            android:fontFamily="sans-serif-medium" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:background="@drawable/bg_card"
+            android:layout_marginTop="10dp" android:orientation="vertical"
+            android:background="@drawable/bg_card"
             android:tag="glass_card" android:padding="16dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/glass_title" android:textColor="@color/text_primary"
@@ -127,76 +123,10 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- 2. What reaches him: reminders, and the two Android answers behind them -->
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
-            android:text="@string/section_security" android:textColor="@color/text_secondary"
-            android:textSize="11sp" android:letterSpacing="0.12"
-            android:fontFamily="sans-serif-medium" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical"
-            android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:orientation="vertical"
-                android:layout_marginEnd="12dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/app_lock" android:textColor="@color/text_primary"
-                    android:textSize="16sp" android:fontFamily="sans-serif-medium" />
-                <TextView android:id="@+id/app_lock_desc"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp" android:text="@string/app_lock_desc"
-                    android:textColor="@color/text_secondary" android:textSize="12sp"
-                    android:lineSpacingExtra="2dp" />
-            </LinearLayout>
-            <Switch android:id="@+id/app_lock_switch"
-                android:layout_width="wrap_content" android:layout_height="wrap_content" />
-        </LinearLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
-            android:text="@string/section_login" android:textColor="@color/text_secondary"
-            android:textSize="11sp" android:letterSpacing="0.12"
-            android:fontFamily="sans-serif-medium" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:background="@drawable/bg_card" android:tag="glass_card"
-            android:padding="16dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:gravity="center_vertical">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="12dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/login_title" android:textColor="@color/text_primary"
-                        android:textSize="16sp" android:fontFamily="sans-serif-medium" />
-                    <TextView android:id="@+id/session_status"
-                        android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp" android:text="@string/session_status_none"
-                        android:textColor="@color/text_secondary" android:textSize="12sp"
-                        android:lineSpacingExtra="2dp" />
-                </LinearLayout>
-            </LinearLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:text="@string/login_desc"
-                android:textColor="@color/text_secondary" android:textSize="12sp"
-                android:lineSpacingExtra="2dp" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:orientation="horizontal"
-                android:gravity="center_vertical">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:text="@string/remember_login"
-                    android:textColor="@color/text_primary" android:textSize="14sp" />
-                <Switch android:id="@+id/remember_switch"
-                    android:contentDescription="@string/remember_login"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
-            </LinearLayout>
-            <Button android:id="@+id/btn_clear_session"
-                android:layout_width="match_parent" android:layout_height="44dp"
-                android:layout_marginTop="12dp" android:background="@drawable/bg_pill"
-                android:textColor="@color/text_primary" android:textSize="14sp"
-                android:textAllCaps="false" android:text="@string/clear_session" />
-        </LinearLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
-            android:text="@string/section_dates" android:textColor="@color/text_secondary"
+            android:text="@string/section_notifications" android:textColor="@color/text_secondary"
             android:textSize="11sp" android:letterSpacing="0.12"
             android:fontFamily="sans-serif-medium" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -245,6 +175,101 @@
                 android:textSize="14sp" android:textAllCaps="false" android:text="@string/exact_enable" />
         </LinearLayout>
 
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="vertical"
+            android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
+            <LinearLayout android:id="@+id/perm_notif_row"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/bg_pill"
+                android:padding="12dp" android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/perm_notif_title" android:textColor="@color/text_primary"
+                    android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                <TextView android:id="@+id/perm_notif_state"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" android:textColor="@color/text_secondary"
+                    android:textSize="13sp" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/perm_battery_row"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:orientation="vertical"
+                android:background="@drawable/bg_pill" android:padding="12dp"
+                android:clickable="true" android:focusable="true">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/perm_battery_title" android:textColor="@color/text_primary"
+                    android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                <TextView android:id="@+id/perm_battery_state"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" android:textColor="@color/text_secondary"
+                    android:textSize="13sp" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 3. What protects it: the lock, and the saved sign-in -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
+            android:text="@string/section_security" android:textColor="@color/text_secondary"
+            android:textSize="11sp" android:letterSpacing="0.12"
+            android:fontFamily="sans-serif-medium" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical"
+                android:layout_marginEnd="12dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/app_lock" android:textColor="@color/text_primary"
+                    android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+                <TextView android:id="@+id/app_lock_desc"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" android:text="@string/app_lock_desc"
+                    android:textColor="@color/text_secondary" android:textSize="12sp"
+                    android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <Switch android:id="@+id/app_lock_switch"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="vertical"
+            android:background="@drawable/bg_card" android:tag="glass_card"
+            android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/login_title" android:textColor="@color/text_primary"
+                        android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+                    <TextView android:id="@+id/session_status"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp" android:text="@string/session_status_none"
+                        android:textColor="@color/text_secondary" android:textSize="12sp"
+                        android:lineSpacingExtra="2dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="@string/login_desc"
+                android:textColor="@color/text_secondary" android:textSize="12sp"
+                android:lineSpacingExtra="2dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:text="@string/remember_login"
+                    android:textColor="@color/text_primary" android:textSize="14sp" />
+                <Switch android:id="@+id/remember_switch"
+                    android:contentDescription="@string/remember_login"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <Button android:id="@+id/btn_clear_session"
+                android:layout_width="match_parent" android:layout_height="44dp"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_pill"
+                android:textColor="@color/text_primary" android:textSize="14sp"
+                android:textAllCaps="false" android:text="@string/clear_session" />
+        </LinearLayout>
+
+        <!-- 4. This build -->
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
             android:text="@string/section_updates" android:textColor="@color/text_secondary"
@@ -277,41 +302,6 @@
                 android:background="@drawable/bg_pill"
                 android:textColor="@color/text_primary" android:textSize="14sp"
                 android:textAllCaps="false" android:text="@string/check_updates" />
-        </LinearLayout>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
-            android:text="@string/section_permissions" android:textColor="@color/text_secondary"
-            android:textSize="11sp" android:letterSpacing="0.12"
-            android:fontFamily="sans-serif-medium" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:background="@drawable/bg_card" android:tag="glass_card"
-            android:padding="16dp">
-            <LinearLayout android:id="@+id/perm_notif_row"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:background="@drawable/bg_pill"
-                android:padding="12dp" android:clickable="true" android:focusable="true">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/perm_notif_title" android:textColor="@color/text_primary"
-                    android:textSize="15sp" android:fontFamily="sans-serif-medium" />
-                <TextView android:id="@+id/perm_notif_state"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp" android:textColor="@color/text_secondary"
-                    android:textSize="13sp" android:lineSpacingExtra="2dp" />
-            </LinearLayout>
-            <LinearLayout android:id="@+id/perm_battery_row"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:orientation="vertical"
-                android:background="@drawable/bg_pill" android:padding="12dp"
-                android:clickable="true" android:focusable="true">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/perm_battery_title" android:textColor="@color/text_primary"
-                    android:textSize="15sp" android:fontFamily="sans-serif-medium" />
-                <TextView android:id="@+id/perm_battery_state"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp" android:textColor="@color/text_secondary"
-                    android:textSize="13sp" android:lineSpacingExtra="2dp" />
-            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

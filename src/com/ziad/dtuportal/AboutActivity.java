@@ -8,6 +8,7 @@ import android.content.pm.PackageInfo;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class AboutActivity extends Activity {
 
@@ -61,6 +62,20 @@ public class AboutActivity extends Activity {
             }
         });
         findViewById(R.id.dev_email).setOnClickListener(mail);
+        findViewById(R.id.about_website).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // The page opens in the phone's own browser, never inside the app.
+                Intent intent = new Intent(Intent.ACTION_VIEW,
+                        android.net.Uri.parse(getString(R.string.website_url)));
+                try {
+                    startActivity(intent);
+                } catch (ActivityNotFoundException ignored) {
+                    Toast.makeText(AboutActivity.this, R.string.link_blocked,
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
         findViewById(R.id.btn_contact).setOnClickListener(mail);
     }
 

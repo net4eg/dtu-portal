@@ -382,4 +382,14 @@
     <string name="update_stalled">التنزيل واقف. جرّب تاني</string>
     <string name="update_stalled_body">مفيش بيانات وصلت من ٣٠ ثانية، فالتطبيق وقّف التنزيل ومسح الملف الناقص.</string>
     <string name="update_retry">جرّب تاني</string>
+
+    <!-- The app's own page, in the drawer and in About. Opens in the phone's browser. -->
+    <string name="website_row">الموقع</string>
+    <string name="website_desc">صفحة التطبيق والتحميل المباشر</string>
+    <string name="website_url">https://net4eg.github.io/dtu-portal/</string>
+
+
+    <!-- Settings section headers, after the tidy-up -->
+    <string name="section_look">الشكل والإحساس</string>
+    <string name="section_notifications">التنبيهات والمواعيد</string>
 </resources>
