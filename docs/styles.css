@@ -153,6 +153,7 @@ details p{margin:0 0 16px;color:var(--muted);font-size:14.5px}
 /* ---------- screens ---------- */
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;list-style:none;padding:0;margin:0}
 .shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px;overflow:hidden}
+.shots a{display:block}
 .shots img{border-radius:16px;display:block;width:100%}
 .shots figcaption{font-size:12.5px;color:var(--muted);text-align:center;padding:6px 4px 2px}
 
