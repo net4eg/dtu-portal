@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوابة الطالب — تطبيق أندرويد يجمع بوابات الجامعة في مكان واحد</title>
+<meta name="description" content="بوابة الطالب تطبيق أندرويد مجاني بيجمع بوابة الجامعة وابن الهيثم في مكان واحد: تسجيل دخول محفوظ، تنزيل الملفات، تذكير بالمواعيد، وتحديثات من جوه التطبيق. تحميل مباشر وشرح التثبيت خطوة بخطوة.">
+<link rel="canonical" href="https://net4eg.github.io/dtu-portal/">
+<link rel="alternate" hreflang="ar" href="https://net4eg.github.io/dtu-portal/">
+<link rel="alternate" hreflang="en" href="https://net4eg.github.io/dtu-portal/en.html">
+<link rel="alternate" hreflang="x-default" href="https://net4eg.github.io/dtu-portal/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#06101c">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="بوابة الطالب">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="بوابة الطالب — تطبيق أندرويد يجمع بوابات الجامعة">
+<meta property="og:description" content="بوابة الجامعة وابن الهيثم في تطبيق واحد. مجاني، بدون إعلانات، وتحميل مباشر مع شرح التثبيت خطوة بخطوة.">
+<meta property="og:url" content="https://net4eg.github.io/dtu-portal/">
+<meta property="og:image" content="https://net4eg.github.io/dtu-portal/icon.png">
+<meta property="og:image:alt" content="أيقونة تطبيق بوابة الطالب">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="بوابة الطالب — تطبيق أندرويد لبوابات الجامعة">
+<meta name="twitter:description" content="بوابة الجامعة وابن الهيثم في تطبيق واحد. مجاني وتحميل مباشر.">
+<meta name="twitter:image" content="https://net4eg.github.io/dtu-portal/icon.png">
+
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="styles.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "بوابة الطالب",
+  "alternateName": "Student Portal",
+  "url": "https://net4eg.github.io/dtu-portal/",
+  "description": "تطبيق أندرويد بيجمع بوابة الجامعة وابن الهيثم في مكان واحد، بتسجيل دخول محفوظ وتنزيل للملفات وتذكير بالمواعيد.",
+  "operatingSystem": "Android 6.0 أو أحدث",
+  "applicationCategory": "EducationalApplication",
+  "inLanguage": ["ar", "en"],
+  "downloadUrl": "https://github.com/net4eg/dtu-portal/releases/latest",
+  "installUrl": "https://github.com/net4eg/dtu-portal/releases/latest",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EGP",
+    "availability": "https://schema.org/InStock"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Ziad Mohamed"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Ziad Mohamed"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "هل التطبيق مجاني؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "أيوه، مجاني بالكامل. مفيش إعلانات ولا اشتراك ولا نسخة مدفوعة."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "محتاج أعمل حساب في التطبيق؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "لأ. التطبيق نفسه مالوش حساب. بتسجّل دخول بحساب الجامعة اللي عندك أصلًا جوه كل بوابة، والتطبيق بيفتكر الجلسة على جهازك."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "التطبيق بيجمع بيانات؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "فيه Firebase Analytics بيجمع أرقام عن الاستخدام فقط: إن التطبيق اتفتح، إصدار التطبيق، نوع الجهاز وإصدار أندرويد. مفيش معرّف إعلاني ومفيش بيع بيانات. التفاصيل كلها في صفحة الخصوصية."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "إيه نسخة أندرويد المطلوبة؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "أندرويد 6.0 (API 23) أو أحدث."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "التطبيق تابع للجامعة؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "لأ. التطبيق عمله طالب، ومش تابع للجامعة ولا معتمد منها."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "إزاي التطبيق بيتحدّث؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "التطبيق بيسأل GitHub عن آخر إصدار لما تفتحه وفي الخلفية، ولو في جديد بيقولك وبيحمّله من جوه التطبيق."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="icon.png" alt="أيقونة بوابة الطالب" width="30" height="30"> بوابة الطالب</a>
+    <nav class="nav">
+      <a href="#features">المميزات</a>
+      <a href="#install" class="hide-sm">التثبيت</a>
+      <a href="#faq" class="hide-sm">أسئلة</a>
+      <a href="privacy.html" class="hide-sm">الخصوصية</a>
+      <a href="en.html" class="lang" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero wrap">
+  <img class="icon" src="icon.png" alt="أيقونة تطبيق بوابة الطالب" width="104" height="104">
+  <p class="kicker">تطبيق أندرويد مجاني للطلبة</p>
+  <h1>بوابة الطالب</h1>
+  <p class="sub" lang="en" dir="ltr">Student Portal</p>
+  <p class="lead">بوابة الجامعة وابن الهيثم في تطبيق واحد. تسجيل دخولك بيفضل محفوظ على جهازك، ملفاتك بتنزل من غير مشاكل، ومواعيدك بتجيلك تذكير في وقتها.</p>
+  <div class="cta-row">
+    <a class="btn" href="https://github.com/net4eg/dtu-portal/releases/latest" rel="noopener">حمّل التطبيق</a>
+    <a class="btn ghost" href="#install">إزاي أثبّته؟</a>
+  </div>
+  <ul class="chips">
+    <li>مجاني بالكامل</li>
+    <li>بدون إعلانات</li>
+    <li>أندرويد 6.0 أو أحدث</li>
+    <li>عربي وإنجليزي</li>
+  </ul>
+  <p class="note-small">زرار التحميل بيفتح آخر إصدار على GitHub، وآخر نسخة هي اللي هتنزل على طول.</p>
+</section>
+
+<section id="features" class="wrap">
+  <div class="sec-head">
+    <h2>إيه اللي جوه التطبيق</h2>
+    <p>الحاجات اللي بتستخدمها كل يوم في مكان واحد، بدل ما تدور على اللينكات في المتصفح.</p>
+  </div>
+  <ul class="grid">
+    <li class="card">
+      <h3>البوابتين في مكان واحد</h3>
+      <p>منصة الجامعة وابن الهيثم، كل واحدة في شاشة خاصة بيها جوه التطبيق.</p>
+    </li>
+    <li class="card">
+      <h3>تسجيل دخول بيفضل محفوظ</h3>
+      <p>بتسجّل مرة واحدة، والتطبيق بيفتكر جلستك. الباسورد نفسه مش بيتخزن على الجهاز.</p>
+    </li>
+    <li class="card">
+      <h3>تحديثات من جوه التطبيق</h3>
+      <p>لما ينزل إصدار جديد التطبيق بيقولك وبيحمّله، من غير ما ترجع تدور عليه.</p>
+    </li>
+    <li class="card">
+      <h3>تذكير بالمواعيد والامتحانات <span class="tag">تجريبي</span></h3>
+      <p>بيقرا التواريخ اللي في الصفحات وينبهك قبل الموعد، وتقدر تقفله من الإعدادات.</p>
+    </li>
+    <li class="card">
+      <h3>ملفات المواد</h3>
+      <p>ملفات الكورسات وشيتات المواد في شاشة واحدة، من غير ما تدور على الروابط.</p>
+    </li>
+    <li class="card">
+      <h3>اقتراح أو مشكلة</h3>
+      <p>تبعت اقتراحك أو مشكلتك من جوه التطبيق، ولو محتاج مساعدة أسرع فيه زرار واتساب.</p>
+    </li>
+    <li class="card">
+      <h3>وضع داكن</h3>
+      <p>الوضع الداكن أساسي ومريح للعين، وبيتحكم في ألوان التطبيق كله.</p>
+    </li>
+    <li class="card">
+      <h3>قفل بالبصمة أو الوش</h3>
+      <p>تقدر تقفل التطبيق ببصمة صباعك أو وشك، والباقي بيستخدم رمز الجهاز.</p>
+    </li>
+    <li class="card">
+      <h3>عربي وإنجليزي</h3>
+      <p>اللغة بتتبع لغة الموبايل، وتقدر تغيّرها في أي وقت من الإعدادات.</p>
+    </li>
+  </ul>
+</section>
+
+<section id="install" class="wrap">
+  <div class="sec-head">
+    <h2>إزاي تنزّله وتثبّته</h2>
+    <p>التطبيق مش على Google Play، فبتنزّله من هنا على طول. أندرويد بيحذّرك قبل التثبيت من أي تطبيق مش من المتجر، والتحذير ده طبيعي ومش معناه إن التطبيق فيه فيروس.</p>
+  </div>
+  <ol class="steps">
+    <li>دوس على <b>«حمّل التطبيق»</b> فوق. هتفتح صفحة آخر إصدار على GitHub، وتحت هتلاقي ملف بآخر اسمه <b lang="en" dir="ltr">.apk</b> — دوس عليه عشان ينزل.</li>
+    <li>لما التنزيل يخلص، افتح الملف من إشعار التنزيل أو من فولدر <b>Downloads</b> على الموبايل.</li>
+    <li>هيظهر تحذير من Play Protect: <b>«التطبيق ضار»</b> أو <b>«تطبيق من مصدر غير معروف»</b>. دوس <span class="btn-inline">مزيد من التفاصيل</span>.</li>
+    <li>بعدها دوس <span class="btn-inline">تثبيت على أي حال</span> (ممكن يكون مكتوب <b>«تثبيت»</b> بس على بعض النسخ).</li>
+    <li>لو ظهرت رسالة <b>«التثبيت من مصادر غير معروفة محظور»</b>، دوس <b>«الإعدادات»</b> واسمح للمتصفح أو تطبيق <b>«الملفات»</b> إنه يثبّت التطبيقات، وبعدها ارجع ودوس تثبيت تاني.</li>
+    <li>افتح التطبيق، وسجّل دخولك في البوابتين مرة واحدة. بعد كده هتلاقيك داخل على طول.</li>
+  </ol>
+
+  <div class="warn">
+    <h3>ليه بيظهر تحذير «التطبيق ضار»؟</h3>
+    <p>Play Protect بيحذّر من أي تطبيق مش متحمّل من Google Play لحد ما تأكد إنك عايز تثبّته. الرسالة دي بتظهر لكل تطبيق بيتحمّل من بره المتجر، حتى التطبيقات المعروفة، ومش معناها إن التطبيق اتحلل ولقوا فيه حاجة.</p>
+    <p>التطبيق مفتوح المصدر، وتقدر تشوف الكود بنفسك على <a href="https://github.com/net4eg/dtu-portal" rel="noopener">GitHub</a>، وكل إصدار بيتنزل من نفس الحساب ده.</p>
+  </div>
+</section>
+
+<section id="faq" class="wrap">
+  <div class="sec-head">
+    <h2>أسئلة متكررة</h2>
+    <p>لو سؤالك مش هنا، ابعتلي على الإيميل اللي تحت.</p>
+  </div>
+  <div class="faq">
+    <details>
+      <summary>هل التطبيق مجاني؟</summary>
+      <p>أيوه، مجاني بالكامل. مفيش إعلانات ولا اشتراك ولا نسخة مدفوعة.</p>
+    </details>
+    <details>
+      <summary>محتاج أعمل حساب في التطبيق؟</summary>
+      <p>لأ. التطبيق نفسه مالوش حساب. بتسجّل دخول بحساب الجامعة اللي عندك أصلًا جوه كل بوابة، والتطبيق بيفتكر الجلسة على جهازك.</p>
+    </details>
+    <details>
+      <summary>التطبيق بيجمع بيانات؟</summary>
+      <p>فيه Firebase Analytics بيجمع أرقام عن الاستخدام فقط: إن التطبيق اتفتح، إصدار التطبيق، نوع الجهاز وإصدار أندرويد. مفيش معرّف إعلاني ومفيش بيع بيانات. التفاصيل كلها في <a href="privacy.html">صفحة الخصوصية</a>.</p>
+    </details>
+    <details>
+      <summary>إيه نسخة أندرويد المطلوبة؟</summary>
+      <p>أندرويد 6.0 (API 23) أو أحدث.</p>
+    </details>
+    <details>
+      <summary>التطبيق تابع للجامعة؟</summary>
+      <p>لأ. التطبيق عمله طالب، ومش تابع للجامعة ولا معتمد منها.</p>
+    </details>
+    <details>
+      <summary>إزاي التطبيق بيتحدّث؟</summary>
+      <p>التطبيق بيسأل GitHub عن آخر إصدار لما تفتحه وفي الخلفية، ولو في جديد بيقولك وبيحمّله من جوه التطبيق.</p>
+    </details>
+  </div>
+</section>
+
+<section id="screens" class="wrap">
+  <div class="sec-head">
+    <h2>لقطات من التطبيق</h2>
+    <p>دي شاشات حقيقية من التطبيق على موبايل أندرويد.</p>
+  </div>
+  <ul class="shots">
+    <li><figure><img src="screens/1.jpg" alt="الشاشة الرئيسية في تطبيق بوابة الطالب: خدمات ووصول سريع" loading="lazy" width="760" height="1640"><figcaption>الرئيسية</figcaption></figure></li>
+    <li><figure><img src="screens/2.jpg" alt="القائمة الجانبية: اللغة، المنصة، ابن الهيثم، الإشعارات، الملفات، المواعيد" loading="lazy" width="760" height="1640"><figcaption>القائمة الجانبية</figcaption></figure></li>
+    <li><figure><img src="screens/3.jpg" alt="شاشة الاقتراحات، تبويب اقتراح" loading="lazy" width="760" height="1640"><figcaption>اقتراح</figcaption></figure></li>
+    <li><figure><img src="screens/4.jpg" alt="شاشة الاقتراحات، تبويب عندي مشكلة مع زرار واتساب" loading="lazy" width="760" height="1640"><figcaption>عندي مشكلة</figcaption></figure></li>
+    <li><figure><img src="screens/5.jpg" alt="الإعدادات: اللغة، المظهر، الشفافية، قفل التطبيق" loading="lazy" width="760" height="1640"><figcaption>الإعدادات</figcaption></figure></li>
+  </ul>
+</section>
+
+<section id="contact" class="wrap">
+  <div class="sec-head">
+    <h2>تواصل</h2>
+    <p>أي سؤال أو اقتراح أو مشكلة، وصلك بأسرع طريقة.</p>
+  </div>
+  <div class="contact">
+    <div class="card">
+      <h3>من جوه التطبيق</h3>
+      <p>شاشة «الاقتراحات» فيها اختيارين: اقتراح أو «عندي مشكلة»، والرسالة بتروح ومعاها إصدار التطبيق ونوع الجهاز عشان المشكلة تتظبط أسرع.</p>
+    </div>
+    <div class="card">
+      <h3>بالإيميل</h3>
+      <p>للمطور: <a class="email" href="mailto:7iad.mo@gmail.com">7iad.mo@gmail.com</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>بوابة الطالب — تطبيق طالب مستقل، مش تابع لأي جامعة.</span>
+    <nav>
+      <a href="privacy.html">الخصوصية</a>
+      <a href="en.html" hreflang="en" lang="en">English</a>
+      <a href="https://github.com/net4eg/dtu-portal" rel="noopener">الكود على GitHub</a>
+      <a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">كل الإصدارات</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
