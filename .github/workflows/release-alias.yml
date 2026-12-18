@@ -50,11 +50,11 @@ jobs:
             --jq '[.assets[] | select(.name == "dtu-portal-latest.apk")] | length')
           if [ "$existing" != "0" ]; then
             echo "Removing the existing dtu-portal-latest.apk"
-            gh release delete-asset "$TAG" dtu-portal-latest.apk --yes
+            gh release delete-asset "$TAG" dtu-portal-latest.apk --yes -R "$GITHUB_REPOSITORY"
           fi
 
-          gh release download "$TAG" --pattern "$asset" --dir "$RUNNER_TEMP"
+          gh release download "$TAG" --pattern "$asset" --dir "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY"
           cp "$RUNNER_TEMP/$asset" "$RUNNER_TEMP/dtu-portal-latest.apk"
 
-          gh release upload "$TAG" "$RUNNER_TEMP/dtu-portal-latest.apk" --clobber
+          gh release upload "$TAG" "$RUNNER_TEMP/dtu-portal-latest.apk" --clobber -R "$GITHUB_REPOSITORY"
           echo "Attached dtu-portal-latest.apk ($(stat -c%s "$RUNNER_TEMP/dtu-portal-latest.apk") bytes) to $TAG"
