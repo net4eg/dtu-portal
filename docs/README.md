@@ -23,6 +23,6 @@
 
 ## حاجات مهمة
 
-- زرار التحميل بيشاور على `https://github.com/net4eg/dtu-portal/releases/latest`، فمش محتاج تعديل مع كل إصدار.
+- زرار التحميل بيشاور على `https://github.com/net4eg/dtu-portal/releases/latest/download/dtu-portal-latest.apk`، فمش محتاج تعديل مع كل إصدار، **بس كل إصدار لازم يتحط معاه ملف بنفس الاسم `dtu-portal-latest.apk`** (نسخة من نفس الـ APK) وإلا اللينك هيدّي 404.
 - الصفحة مش فيها أي تتبع أو تحليلات.
 - لو الإصدار الجديد غيّر حاجة في المميزات، عدّل الكلام في `index.html` و `en.html` وفي بيانات `SoftwareApplication` في الهيدر.
