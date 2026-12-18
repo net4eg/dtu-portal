@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingStart="24dp" android:paddingEnd="24dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@drawable/bg_card"
+        android:tag="glass_card" android:padding="18dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/update_downloading_title" android:textColor="@color/text_primary"
+            android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+
+        <ProgressBar android:id="@+id/update_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="8dp"
+            android:layout_marginTop="16dp" android:max="100" android:progress="0"
+            android:progressDrawable="@drawable/progress_update" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="horizontal"
+            android:gravity="center_vertical" android:baselineAligned="false">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="@string/update_downloading"
+                android:textColor="@color/text_secondary" android:textSize="13sp" />
+            <TextView android:id="@+id/update_percent"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="10dp" android:textColor="@color/accent"
+                android:textSize="13sp" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <TextView android:id="@+id/update_bytes"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <TextView android:id="@+id/update_cancel"
+            android:layout_width="match_parent" android:layout_height="44dp"
+            android:layout_marginTop="14dp" android:gravity="center"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="@string/update_cancel" android:textColor="@color/accent"
+            android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+</FrameLayout>

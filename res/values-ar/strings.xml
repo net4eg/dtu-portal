@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">بوابة الطالب</string>
+    <string name="app_name_test">بوابة الطالب - تجربة</string>
     <string name="app_subtitle">خدمات الطالب</string>
     <string name="splash_tagline">خدمات الطالب في مكان واحد</string>
     <string name="services_title">الخدمات</string>
@@ -61,8 +62,10 @@
     <string name="file_handoff">يتم فتح هذا الملف في المتصفح</string>
     <string name="file_unsupported">لا يمكن فتح هذا الملف من التطبيق</string>
     <string name="link_blocked">لا يمكن فتح هذا الرابط من التطبيق</string>
+    <string name="file_pick_failed">مفيش تطبيق لاختيار الملفات على الموبايل، فمش هينفع تختار الملف.</string>
     <string name="link_opened_external">تم الفتح في المتصفح</string>
     <string name="download_started">جارٍ تنزيل %1$s. سيظهر في مجلد التنزيلات.</string>
+    <string name="download_started_silent">جارٍ تنزيل %1$s. الإشعارات مقفولة للتطبيق، فمش هتشوف تقدّم التنزيل؛ الملف بيتحفظ في مجلد التنزيلات.</string>
     <string name="download_channel">التنزيلات</string>
     <string name="download_channel_desc">بيوريك تقدّم التنزيل وفين اتحفظ الملف</string>
     <string name="download_progress">%1$s من %2$s · %3$d%%</string>
@@ -72,6 +75,9 @@
     <string name="download_where_folder">اتحفظ في %1$s</string>
     <string name="download_open">افتح الملف</string>
     <string name="download_failed">التنزيل ما كملش</string>
+    <string name="download_session_title">محتاج تسجّل دخول الأول</string>
+    <string name="download_no_session_body">النسخة دي مفيش عليها تسجيل دخول للمنصة، فالملف مش هينزل. سجّل دخول الأول وجرّب تحمّله تاني.</string>
+    <string name="download_session_body">الموقع رد بصفحة بدل الملف، وغالبًا الجلسة انتهت. سجّل دخول تاني وجرّب تحمّل الملف.</string>
     <string name="download_failed_body">مقدرتش أنزّل %1$s. افتح الموقع في كروم وجرب تاني.</string>
     <string name="download_failed_body_generic">الملف ما اتنزّلش. افتح الموقع في كروم وجرب تاني.</string>
     <string name="download_saved">تم حفظ %1$s في مجلد التنزيلات.</string>
@@ -148,6 +154,9 @@
     <string name="perm_notif_ask_body">التطبيق بيستخدمها لحاجتين: تنبيهك لما ينزل تحديث، وتذكيرك بالمواعيد اللي حفظتها. مفيش غير كده، ومفيش إعلانات.</string>
     <string name="perm_battery_ask_title">نخلي فحص التحديثات في وقته؟</string>
     <string name="perm_battery_ask_body">أندرويد بيبطّأ الشغل في الخلفية لتوفير البطارية، وده ممكن يأجل فحص التحديث كل ساعة لساعات. استثناء التطبيق بيخليه في وقته، وتقدر تلغيه في أي وقت من الإعدادات.</string>
+    <string name="perm_exact_ask_title">نخلّي التذكير في نفس الدقيقة؟</string>
+    <string name="perm_exact_ask_body">أندرويد مش بيسمح للتطبيق ينبّهك في نفس الدقيقة إلا بالصلاحية دي. من غيرها التذكير ممكن يتأخر لحد ساعة. وهي خاصة بالمواعيد اللي انت حفظتها بنفسك.</string>
+    <string name="more_options">خيارات أكتر</string>
     <string name="perm_allow">اسمح</string>
     <string name="perm_battery_allow">استثني التطبيق</string>
     <string name="perm_later">مش دلوقتي</string>
@@ -365,4 +374,12 @@
     <string name="contact_help_title">محتاج مساعدة أسرع؟</string>
     <string name="contact_whatsapp">كلّمني على واتساب</string>
     <string name="contact_whatsapp_missing">مفيش واتساب متسطّب على الموبايل، أو الرابط مش عارف يتفتح. تقدر تبعتلي من صفحة «عن التطبيق».</string>
+
+    <!-- Update download card -->
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_bytes">اتنزّل %1$s</string>
+    <string name="update_cancel">إلغاء</string>
+    <string name="update_stalled">التنزيل واقف. جرّب تاني</string>
+    <string name="update_stalled_body">مفيش بيانات وصلت من ٣٠ ثانية، فالتطبيق وقّف التنزيل ومسح الملف الناقص.</string>
+    <string name="update_retry">جرّب تاني</string>
 </resources>

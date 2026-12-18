@@ -39,6 +39,7 @@ public class DatesReviewActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dates_review);
         Glass.apply(this);
+        Motion.apply(this);
 
         findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override

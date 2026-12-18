@@ -179,6 +179,119 @@ final class DownloadSaver {
         }
     }
 
+    /** What the server says it is sending, asked before the system downloader takes over. */
+    static final class Probe {
+        /** The answer was the file itself. */
+        static final int OK = 0;
+        /** The server answered with a page, and no session cookie was sent at all. */
+        static final int NO_SESSION = 1;
+        /** A session cookie was sent and the server still answered with a page: it has ended. */
+        static final int SESSION_ENDED = 2;
+        /** The server refused the request outright. */
+        static final int HTTP_ERROR = 3;
+
+        final String name;
+        final String mime;
+        final int reason;
+        final int status;
+
+        Probe(String name, String mime, int reason, int status) {
+            this.name = name;
+            this.mime = mime;
+            this.reason = reason;
+            this.status = status;
+        }
+    }
+
+    /**
+     * One look at the server's headers, and at its first bytes when the type says nothing, so the
+     * system downloader can be told the file's real name and type before it starts. It saves
+     * nothing: the connection is dropped once the answer is known. Null means the server could
+     * not be reached, and the download goes ahead with the names the page provided; a Probe with
+     * no name means the server answered with a page instead of a file, and nothing should start.
+     */
+    static Probe probe(String url, String userAgent, String contentDisposition, String mimeType,
+                       String referer, NameHint hint) {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(url).openConnection();
+            connection.setInstanceFollowRedirects(true);
+            // Short on purpose: this is one look at the headers, and the download itself waits
+            // behind it. A slow server costs ten seconds, not a minute.
+            connection.setConnectTimeout(10000);
+            connection.setReadTimeout(15000);
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty("Accept", "*/*");
+            connection.setRequestProperty("Accept-Encoding", "identity");
+            if (userAgent != null && userAgent.length() > 0) {
+                connection.setRequestProperty("User-Agent", userAgent);
+            }
+            if (referer != null && referer.length() > 0) {
+                connection.setRequestProperty("Referer", referer);
+            }
+            String cookie = CookieManager.getInstance().getCookie(url);
+            if ((cookie == null || cookie.length() == 0) && isUniversityUrl(url)) {
+                cookie = CookieManager.getInstance().getCookie(referer);
+            }
+            if (cookie != null && cookie.length() > 0) {
+                connection.setRequestProperty("Cookie", cookie);
+            }
+            if (FilesStore.isDriveApiUrl(url)) {
+                FilesStore.applyKeyHeaders(connection);
+            }
+            int status = connection.getResponseCode();
+            if (status < 200 || status >= 300) {
+                return new Probe(null, null, Probe.HTTP_ERROR, status);
+            }
+            String responseType = connection.getContentType();
+            if (responseType != null) {
+                int semicolon = responseType.indexOf(';');
+                if (semicolon > 0) {
+                    responseType = responseType.substring(0, semicolon);
+                }
+                responseType = responseType.trim().toLowerCase(Locale.US);
+            }
+            if ("text/html".equals(responseType) || "application/xhtml+xml".equals(responseType)) {
+                // A sign-in page instead of the file. Downloading it would save a web page under a
+                // lecture's name, so the download is refused rather than started, and the reason
+                // says whether a session was sent at all: that is the difference between a phone
+                // that never signed in and a session the server has ended.
+                boolean noCookie = cookie == null || cookie.length() == 0;
+                return new Probe(null, null,
+                        noCookie && isUniversityUrl(url) ? Probe.NO_SESSION
+                                : (noCookie ? Probe.HTTP_ERROR : Probe.SESSION_ENDED), status);
+            }
+            String header = connection.getHeaderField("Content-Disposition");
+            if (header == null || header.trim().length() == 0) {
+                header = contentDisposition;
+            }
+            String finalUrl = connection.getURL() == null ? url : connection.getURL().toString();
+            String type = responseType != null && responseType.length() > 0 ? responseType
+                    : (mimeType != null ? mimeType : "");
+            String name = resolveName(header, type, finalUrl, url, hint);
+            BufferedInputStream in = new BufferedInputStream(connection.getInputStream(), 8192);
+            try {
+                Sniffed sniffed = sniffHead(in);
+                if (sniffed != null) {
+                    if (type.length() == 0 || "application/octet-stream".equals(type)
+                            || "binary/octet-stream".equals(type)) {
+                        type = sniffed.mime;
+                    }
+                    name = withRealExtension(name, sniffed.extension);
+                }
+            } finally {
+                closeQuietly(in);
+            }
+            return new Probe(name, type, Probe.OK, status);
+        } catch (Throwable t) {
+            return null;
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
     /** One request that resolves the real headers, then one stream that writes the file. */
     private static Result fetch(Context context, String url, String userAgent,
                                 String contentDisposition, String mimeType, String referer,
@@ -332,7 +445,7 @@ final class DownloadSaver {
     }
 
     /** True when the download itself lives on one of the university hosts. */
-    private static boolean isUniversityUrl(String url) {
+    static boolean isUniversityUrl(String url) {
         try {
             String host = android.net.Uri.parse(url).getHost();
             return host != null && WebActivity.isUniversityHost(host);
@@ -849,7 +962,7 @@ final class DownloadSaver {
     }
 
     /** Downloads never overwrite: a second copy of the same name gets " (1)" before the extension. */
-    private static String uniqueMediaName(ContentResolver resolver, String name) {
+    static String uniqueMediaName(ContentResolver resolver, String name) {
         String candidate = name;
         for (int index = 1; index < 100; index++) {
             if (!mediaNameExists(resolver, candidate)) {

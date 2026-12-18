@@ -32,6 +32,7 @@ public class NotificationsActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
         Glass.apply(this);
+        Motion.apply(this);
 
         list = (LinearLayout) findViewById(R.id.notice_list);
         emptyView = findViewById(R.id.empty_view);

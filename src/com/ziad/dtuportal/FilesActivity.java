@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -49,6 +50,7 @@ public class FilesActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_files);
         Glass.apply(this);
+        Motion.apply(this);
 
         list = (LinearLayout) findViewById(R.id.files_list);
         loading = findViewById(R.id.files_loading);
@@ -268,9 +270,23 @@ public class FilesActivity extends Activity {
             }
         }
         // Drive sends the bytes with no filename, so the name on the row is the name to keep.
-        DownloadSaver.start(this, FilesStore.downloadUrl(item.id), null, null, item.mimeType, null,
-                new DownloadSaver.NameHint(item.name, item.name, item.name));
+        // The system downloader takes it from here, so a dropped connection resumes.
+        WebDownload.start(this, FilesStore.downloadUrl(item.id), null, null, item.mimeType, null,
+                new DownloadSaver.NameHint(item.name, item.name, item.name), downloadRefused);
     }
+
+    /** A file from the folder that could not be started: say so, and say nothing else. */
+    private final WebDownload.Listener downloadRefused = new WebDownload.Listener() {
+        @Override
+        public void onFailed() {
+            Toast.makeText(FilesActivity.this, R.string.download_failed, Toast.LENGTH_LONG).show();
+        }
+
+        @Override
+        public void onSessionNeeded(boolean hadSession) {
+            Toast.makeText(FilesActivity.this, R.string.download_failed, Toast.LENGTH_LONG).show();
+        }
+    };
 
     @Override
     protected void onResume() {

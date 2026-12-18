@@ -21,7 +21,7 @@ import java.io.FileNotFoundException;
  */
 public class DownloadFileProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.ziad.dtuportal.downloads";
+    public static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".downloads";
 
     /** The folder the app keeps downloads in on older phones. */
     static File folder(Context context) {

@@ -1,5 +1,5 @@
-versionCode=40
-tag=1.5.5
-apk=dtu-portal-1.5.5-40.apk
-SUMMARY_AR: شاشة الاقتراحات بقى فيها اختيارين: اقتراح أو «عندي مشكلة»، وكل رسالة بتروح ومعاها إصدار التطبيق والجهاز، والقائمة بقت تتبع الشفافية.
-SUMMARY_EN: Two tabs on the suggestions screen, app version and device attached to every report, and the drawer now follows the transparency setting.
+versionCode=41
+tag=1.5.6
+apk=dtu-portal-1.5.6-41.apk
+SUMMARY_AR: تنزيل الملفات بقى بيكمّل لو النت قطع، وإشعار تنزيل بصوت وزر «افتح الملف»، وزرار «اختر ملف» بقى يفتح ملفات الموبايل.
+SUMMARY_EN: Downloads now resume when the connection drops, with a sound notification and an open button, and «اختر ملف» now opens your phone's files.

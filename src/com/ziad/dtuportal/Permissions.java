@@ -14,8 +14,8 @@ import android.provider.Settings;
 import android.widget.Toast;
 
 /**
- * The two things Android can block that the app actually depends on: posting the update
- * notice, and running the hourly check on time. Both are asked once, with a sentence in
+ * The things Android can block that the app actually depends on: posting the update notice,
+ * running the hourly check on time, and firing a reminder at the minute he chose. Both are asked once, with a sentence in
  * front of the system dialog saying what they are for, and both stay reachable from
  * Settings afterwards.
  */
@@ -26,6 +26,7 @@ final class Permissions {
     private static final String PREFS = "dtu_portal_prefs";
     private static final String KEY_ASKED_NOTIFICATIONS = "asked_notification_permission";
     private static final String KEY_ASKED_BATTERY = "asked_battery_exemption";
+    private static final String KEY_ASKED_EXACT = "asked_exact_alarm_permission";
 
     private Permissions() {
     }
@@ -114,13 +115,46 @@ final class Permissions {
         SharedPreferences prefs = activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
         boolean askedNotifications = prefs.getBoolean(KEY_ASKED_NOTIFICATIONS, false);
         boolean askedBattery = prefs.getBoolean(KEY_ASKED_BATTERY, false);
+        boolean askedExact = prefs.getBoolean(KEY_ASKED_EXACT, false);
         if (!askedNotifications && Build.VERSION.SDK_INT >= 33 && !notificationsAllowed(activity)) {
             explainNotifications(activity);
             return;
         }
         if (!askedBattery && !batteryExempt(activity)) {
             explainBattery(activity);
+            return;
         }
+        // From Android 14 the app is refused exact alarms until he says yes, and without them a
+        // reminder can land up to an hour late. Asked once, like the two above.
+        if (!askedExact && !Dates.exactAllowed(activity)) {
+            explainExactAlarms(activity);
+        }
+    }
+
+    /** Reminders to the minute need their own yes on Android 12 and later. */
+    private static void explainExactAlarms(final Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        mark(activity, KEY_ASKED_EXACT);
+        AppDialog.show(activity,
+                activity.getString(R.string.perm_exact_ask_title),
+                activity.getString(R.string.perm_exact_ask_body),
+                activity.getString(R.string.perm_allow),
+                new AppDialog.Action() {
+                    @Override
+                    public void run() {
+                        try {
+                            Intent intent = Dates.exactSettingsIntent(activity);
+                            if (intent != null) {
+                                activity.startActivity(intent);
+                            }
+                        } catch (Throwable ignored) {
+                            // A phone without that screen still keeps the reminder, just not to the minute.
+                        }
+                    }
+                },
+                activity.getString(R.string.perm_later), null);
     }
 
     private static void explainNotifications(final Activity activity) {

@@ -17,10 +17,12 @@ import android.net.http.SslError;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.view.MenuItem;
 import android.view.View;
 import android.webkit.ClientCertRequest;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
@@ -30,6 +32,7 @@ import android.webkit.WebSettings;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -59,6 +62,13 @@ public class WebActivity extends Activity {
      */
     private static final String[] UNIVERSITY_HOSTS = {"deltateach.com", "mans.edu.eg"};
     private static final int[] ZOOM_LEVELS = {100, 115, 130, 145};
+    /** Items of the bar's overflow menu. */
+    private static final int MENU_GROUP_BAR = 7;
+    private static final int MENU_TEXT = 1;
+    private static final int MENU_MOBILE = 2;
+    private static final int MENU_DESKTOP = 3;
+    /** The phone's file picker, opened for a page's <input type="file">. */
+    private static final int REQUEST_FILE_CHOOSER = 601;
     private static final String FIT_SCRIPT =
             "(function(){var id='dtu-fit';var s=document.getElementById(id);"
                     + "if(!s){s=document.createElement('style');s.id=id;"
@@ -158,8 +168,6 @@ public class WebActivity extends Activity {
     private View errorView;
     private TextView errorTitle;
     private TextView errorBody;
-    private TextView modeMobile;
-    private TextView modeDesktop;
 
     private View dateBanner;
     private TextView dateBannerText;
@@ -172,8 +180,12 @@ public class WebActivity extends Activity {
     private final java.util.List<Long> autoIds = new java.util.ArrayList<Long>();
     private boolean autoBar;
     private BroadcastReceiver downloadReceiver;
+    /** The page's pending "choose a file" request, answered exactly once. */
+    private ValueCallback<Uri[]> fileChooser;
 
     private String startUrl;
+    /** The page that failed to load, so retry goes back to it and not to the portal root. */
+    private String failedUrl;
     private String siteKey = "site1";
     /** The host whose saved session was put back before the page loaded, and whether it still is. */
     private String restoredHost;
@@ -219,8 +231,6 @@ public class WebActivity extends Activity {
         errorView = findViewById(R.id.error_view);
         errorTitle = (TextView) findViewById(R.id.error_title);
         errorBody = (TextView) findViewById(R.id.error_body);
-        modeMobile = (TextView) findViewById(R.id.mode_mobile);
-        modeDesktop = (TextView) findViewById(R.id.mode_desktop);
 
         findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -267,33 +277,10 @@ public class WebActivity extends Activity {
         configureWebView();
         paintDatesFeature();
 
-        findViewById(R.id.btn_text).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.btn_more).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                zoomIndex = (zoomIndex + 1) % ZOOM_LEVELS.length;
-                applyZoom();
-                getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                        .putInt("zoom_" + siteKey, zoomIndex).apply();
-                Toast.makeText(WebActivity.this,
-                        getString(R.string.text_size_toast, ZOOM_LEVELS[zoomIndex]),
-                        Toast.LENGTH_SHORT).show();
-            }
-        });
-
-        modeMobile.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (desktopMode) {
-                    setDesktopMode(false);
-                }
-            }
-        });
-        modeDesktop.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!desktopMode) {
-                    setDesktopMode(true);
-                }
+                showOverflow(v);
             }
         });
 
@@ -307,8 +294,7 @@ public class WebActivity extends Activity {
         findViewById(R.id.btn_retry).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                hideError();
-                webView.loadUrl(startUrl);
+                retryPage();
             }
         });
 
@@ -403,8 +389,19 @@ public class WebActivity extends Activity {
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
+                    failedUrl = request.getUrl() == null ? null : request.getUrl().toString();
                     showError(R.string.error_title, R.string.error_body);
                 }
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // The page's process died, usually for memory. Android would take the whole app
+                // down with it; instead throw the dead view away, build a fresh one, and let him
+                // retry from the screen the app already has for a page that did not load.
+                rebuildWebView(view);
+                showError(R.string.error_title, R.string.error_body);
+                return true;
             }
         });
 
@@ -413,6 +410,42 @@ public class WebActivity extends Activity {
             public void onProgressChanged(WebView view, int newProgress) {
                 progress.setProgress(newProgress);
                 progress.setVisibility(newProgress >= 100 ? View.GONE : View.VISIBLE);
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             FileChooserParams params) {
+                // «اختر ملف» on the platform is an <input type="file">. Without this the tap
+                // opens nothing at all, so the phone's own picker answers the page here, with the
+                // file types it asked for and several files when it asked for several.
+                if (fileChooser != null) {
+                    try {
+                        fileChooser.onReceiveValue(null);
+                    } catch (Throwable ignored) {
+                    }
+                    fileChooser = null;
+                }
+                fileChooser = callback;
+                try {
+                    Intent intent = params == null ? null : params.createIntent();
+                    if (intent == null) {
+                        intent = new Intent(Intent.ACTION_GET_CONTENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("*/*");
+                    }
+                    startActivityForResult(intent, REQUEST_FILE_CHOOSER);
+                    return true;
+                } catch (Throwable t) {
+                    // No picker on this phone: tell the page the request is over, and say so.
+                    fileChooser = null;
+                    try {
+                        callback.onReceiveValue(null);
+                    } catch (Throwable ignored) {
+                    }
+                    Toast.makeText(WebActivity.this, R.string.file_pick_failed,
+                            Toast.LENGTH_LONG).show();
+                    return true;
+                }
             }
         });
 
@@ -427,12 +460,13 @@ public class WebActivity extends Activity {
     }
 
     /**
-     * Saves the file with the name the platform shows for it. DownloadSaver asks the server for the
-     * real headers with the session cookie attached, and the page supplies the words he tapped, so a
-     * lecture keeps its own name and extension instead of arriving as file.pdf.
+     * Hands the file to Android's DownloadManager, which keeps the download going after he leaves
+     * the screen, retries on its own when the connection drops, and carries on from where it stopped
+     * when the server allows it. The page supplies the words he tapped and DownloadSaver turns them
+     * into a name, so a lecture keeps its own name and extension instead of arriving as file.pdf.
      */
-    private void startDownload(final String url, final String userAgent, final String contentDisposition,
-                               final String mimeType) {
+    private void startDownload(final String url, final String userAgent,
+                               final String contentDisposition, final String mimeType) {
         if (url == null || !(url.startsWith("http://") || url.startsWith("https://"))) {
             showFileDialog();
             return;
@@ -440,9 +474,8 @@ public class WebActivity extends Activity {
         final String referer = webView == null ? null : webView.getUrl();
         final WebView view = webView;
         if (view == null) {
-            if (!DownloadSaver.start(this, url, userAgent, contentDisposition, mimeType, referer)) {
-                showFileDialog();
-            }
+            WebDownload.start(this, url, userAgent, contentDisposition, mimeType, referer,
+                    DownloadSaver.NameHint.EMPTY, downloadRefused);
             return;
         }
         // The hint is read from the page in one quick pass. If the page does not answer in time the
@@ -455,10 +488,8 @@ public class WebActivity extends Activity {
                     return;
                 }
                 started[0] = true;
-                if (!DownloadSaver.start(WebActivity.this, url, userAgent, contentDisposition,
-                        mimeType, referer, DownloadSaver.NameHint.EMPTY)) {
-                    showFileDialog();
-                }
+                WebDownload.start(WebActivity.this, url, userAgent, contentDisposition, mimeType,
+                        referer, DownloadSaver.NameHint.EMPTY, downloadRefused);
             }
         };
         try {
@@ -470,15 +501,65 @@ public class WebActivity extends Activity {
                         return;
                     }
                     started[0] = true;
-                    if (!DownloadSaver.start(WebActivity.this, url, userAgent, contentDisposition,
-                            mimeType, referer, hintFrom(value))) {
-                        showFileDialog();
-                    }
+                    WebDownload.start(WebActivity.this, url, userAgent, contentDisposition,
+                            mimeType, referer, hintFrom(value), downloadRefused);
                 }
             });
             view.postDelayed(fallback, 1500);
         } catch (Throwable t) {
             fallback.run();
+        }
+    }
+
+    /** Nothing could be started at all: say so instead of leaving the tap with no answer. */
+    private final WebDownload.Listener downloadRefused = new WebDownload.Listener() {
+        @Override
+        public void onFailed() {
+            showFileDialog();
+        }
+
+        @Override
+        public void onSessionNeeded(boolean hadSession) {
+            // The file lives behind the portal login. Nothing was queued, so say which of the two
+            // it is: this copy was never signed in, or the session the server knew has ended.
+            AppDialog.show(WebActivity.this,
+                    getString(R.string.download_session_title),
+                    getString(hadSession ? R.string.download_session_body
+                            : R.string.download_no_session_body),
+                    getString(android.R.string.ok), null, null, null);
+        }
+    };
+
+    /**
+     * Puts a fresh WebView where a dead one was: same place in the layout, same settings, same
+     * zoom and page mode, so the retry button loads into a working view instead of a corpse.
+     */
+    private void rebuildWebView(WebView dead) {
+        if (dead == null) {
+            return;
+        }
+        try {
+            android.view.ViewParent parentView = dead.getParent();
+            if (!(parentView instanceof android.view.ViewGroup)) {
+                return;
+            }
+            android.view.ViewGroup parent = (android.view.ViewGroup) parentView;
+            int index = parent.indexOfChild(dead);
+            android.view.ViewGroup.LayoutParams params = dead.getLayoutParams();
+            int visibility = dead.getVisibility();
+            parent.removeView(dead);
+            dead.destroy();
+            WebView fresh = new WebView(this);
+            fresh.setId(R.id.webview);
+            fresh.setLayoutParams(params);
+            fresh.setVisibility(visibility);
+            parent.addView(fresh, index < 0 ? 0 : index);
+            webView = fresh;
+            configureWebView();
+            applyDesktopMode(false);
+            applyZoom();
+        } catch (Throwable ignored) {
+            // If even the replacement fails, the error screen is still in front of him.
         }
     }
 
@@ -566,6 +647,8 @@ public class WebActivity extends Activity {
                     }
                     if (failed) {
                         showFileDialog();
+                    } else {
+                        DownloadReceiver.announce(getApplicationContext(), manager, id);
                     }
                 } catch (Throwable ignored) {
                     // A watcher must never crash the screen.
@@ -575,7 +658,9 @@ public class WebActivity extends Activity {
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
         try {
             if (Build.VERSION.SDK_INT >= 33) {
-                registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                // The completion comes from Android's downloader, a different app: a receiver
+                // that only listens to its own app never hears it.
+                registerReceiver(downloadReceiver, filter, Context.RECEIVER_EXPORTED);
             } else {
                 registerReceiver(downloadReceiver, filter);
             }
@@ -626,19 +711,68 @@ public class WebActivity extends Activity {
         // Mobile: lay the page out at the device width so it reflows instead of
         // shrinking a desktop layout. Desktop: fit the wide layout to the screen.
         settings.setLoadWithOverviewMode(desktopMode);
-        paintModeSwitch();
         if (reload) {
             webView.reload();
         }
     }
 
-    private void paintModeSwitch() {
-        TextView on = desktopMode ? modeDesktop : modeMobile;
-        TextView off = desktopMode ? modeMobile : modeDesktop;
-        on.setBackgroundResource(R.drawable.bg_pill_active);
-        on.setTextColor(getResources().getColor(R.color.on_brand, getTheme()));
-        off.setBackgroundResource(android.R.color.transparent);
-        off.setTextColor(getResources().getColor(R.color.text_secondary, getTheme()));
+    /**
+     * The controls that used to sit on the bar all the time. On a small phone with a large
+     * system font the bar had no room left for the page's own title, so the text size and the
+     * page mode live here now and the bar keeps only what he presses while reading.
+     */
+    private void showOverflow(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(MENU_GROUP_BAR, MENU_TEXT, 0, R.string.text_size);
+        menu.getMenu().add(MENU_GROUP_BAR, MENU_MOBILE, 1, R.string.mode_mobile)
+                .setCheckable(true).setChecked(!desktopMode);
+        menu.getMenu().add(MENU_GROUP_BAR, MENU_DESKTOP, 2, R.string.mode_desktop)
+                .setCheckable(true).setChecked(desktopMode);
+        menu.getMenu().setGroupCheckable(MENU_GROUP_BAR, true, true);
+        menu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                if (item.getItemId() == MENU_TEXT) {
+                    cycleTextSize();
+                    return true;
+                }
+                if (item.getItemId() == MENU_MOBILE) {
+                    if (desktopMode) {
+                        setDesktopMode(false);
+                    }
+                    return true;
+                }
+                if (item.getItemId() == MENU_DESKTOP) {
+                    if (!desktopMode) {
+                        setDesktopMode(true);
+                    }
+                    return true;
+                }
+                return false;
+            }
+        });
+        menu.show();
+    }
+
+    /** One step through the sizes he already had, remembered per site. */
+    private void cycleTextSize() {
+        zoomIndex = (zoomIndex + 1) % ZOOM_LEVELS.length;
+        applyZoom();
+        getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putInt("zoom_" + siteKey, zoomIndex).apply();
+        Toast.makeText(WebActivity.this,
+                getString(R.string.text_size_toast, ZOOM_LEVELS[zoomIndex]),
+                Toast.LENGTH_SHORT).show();
+    }
+
+    /** Loads the page that failed, or the one the screen opened with when none did. */
+    private void retryPage() {
+        String target = failedUrl != null && failedUrl.length() > 0 ? failedUrl : startUrl;
+        failedUrl = null;
+        hideError();
+        if (webView != null && target != null && target.length() > 0) {
+            webView.loadUrl(target);
+        }
     }
 
     /** Constrains a fixed-width page to the phone's width. Presentation only. */
@@ -712,10 +846,57 @@ public class WebActivity extends Activity {
         webView.setVisibility(View.VISIBLE);
     }
 
+    /**
+     * The phone's picker came back. The page is waiting for exactly one answer: the files he
+     * chose, several of them when it asked for several, or nothing when he backed out, so the
+     * input is never left waiting and the form can be used again.
+     */
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != REQUEST_FILE_CHOOSER) {
+            super.onActivityResult(requestCode, resultCode, data);
+            return;
+        }
+        ValueCallback<Uri[]> callback = fileChooser;
+        fileChooser = null;
+        if (callback == null) {
+            return;
+        }
+        Uri[] picked = null;
+        try {
+            if (resultCode == RESULT_OK && data != null) {
+                android.content.ClipData clip = data.getClipData();
+                if (clip != null && clip.getItemCount() > 0) {
+                    picked = new Uri[clip.getItemCount()];
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        picked[i] = clip.getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    picked = new Uri[]{data.getData()};
+                }
+            }
+        } catch (Throwable ignored) {
+            picked = null;
+        }
+        try {
+            callback.onReceiveValue(picked);
+        } catch (Throwable ignored) {
+            // The view that asked is gone; nothing is left waiting either way.
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (errorView.getVisibility() == View.VISIBLE) {
+            // He is on the "page did not load" screen. Back belongs to the page he came from;
+            // with nothing behind this one, the page that failed is loaded again instead of
+            // leaving him on a blank white view.
             hideError();
+            if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+            } else {
+                retryPage();
+            }
             return;
         }
         if (webView != null && webView.canGoBack()) {

@@ -40,7 +40,12 @@ public class ForceUpdateActivity extends Activity {
         }
 
         @Override
-        void update(int percent) {
+        void update(int percent, long done, long total) {
+            if (percent < 0) {
+                // No length from the server: keep the card's bar moving rather than a dead 0.
+                showProgress(0);
+                return;
+            }
             showProgress(percent);
         }
 
@@ -81,6 +86,7 @@ public class ForceUpdateActivity extends Activity {
         super.onCreate(savedInstanceState);
         try {
             setContentView(R.layout.activity_force_update);
+            Motion.apply(this);
             versions = (TextView) findViewById(R.id.force_versions);
             summary = (TextView) findViewById(R.id.force_summary);
             summaryCard = findViewById(R.id.force_summary_card);

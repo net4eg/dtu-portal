@@ -1,6 +1,12 @@
 plugins {
     id 'com.android.application'
-    id 'com.google.gms.google-services'
+}
+
+// A second copy for testing: same code, its own package and label, so it can be installed beside
+// the app he uses. Built only when DTU_TEST_BUILD is set; the release build is untouched.
+def testBuild = System.getenv("DTU_TEST_BUILD") != null
+if (!testBuild) {
+    apply plugin: 'com.google.gms.google-services'
 }
 
 def keystorePass = System.getenv("DTU_KEYSTORE_PASS")
@@ -11,11 +17,16 @@ android {
     buildToolsVersion "34.0.0"
 
     defaultConfig {
-        applicationId "com.ziad.dtuportal"
+        applicationId testBuild ? "com.ziad.dtuportal.test" : "com.ziad.dtuportal"
         minSdk 23
         targetSdk 34
-        versionCode 40
-        versionName "1.5.5"
+        versionCode 41
+        versionName "1.5.6"
+        manifestPlaceholders = [appLabel: testBuild ? "@string/app_name_test" : "@string/app_name"]
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     // The app's own tree stays the source of truth: this project only builds it.

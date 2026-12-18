@@ -85,6 +85,15 @@ public class SuggestionsActivity extends Activity {
     private boolean sending;
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (Lock.require(this)) {
+            return;
+        }
+        UpdateGate.enforce(this);
+    }
+
+    @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(LocaleManager.wrap(newBase));
     }
@@ -94,6 +103,7 @@ public class SuggestionsActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_suggestions);
         Glass.apply(this);
+        Motion.apply(this);
 
         inputName = (EditText) findViewById(R.id.input_name);
         inputText = (EditText) findViewById(R.id.input_text);

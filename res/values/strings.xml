@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Student Portal</string>
+    <string name="app_name_test">Student Portal - Test</string>
     <string name="app_subtitle">Student services</string>
     <string name="splash_tagline">Student services in one place</string>
     <string name="services_title">Services</string>
@@ -67,8 +68,10 @@
     <string name="file_handoff">Opening this file in your browser</string>
     <string name="file_unsupported">This file cannot be opened from the app</string>
     <string name="link_blocked">This link cannot be opened from the app</string>
+    <string name="file_pick_failed">No file picker on this phone, so the file cannot be chosen.</string>
     <string name="link_opened_external">Opened in your browser</string>
     <string name="download_started">Downloading %1$s. It will appear in your Downloads.</string>
+    <string name="download_started_silent">Downloading %1$s. Notifications are off for this app, so no progress will show; the file still goes to your Downloads.</string>
     <string name="download_channel">Downloads</string>
     <string name="download_channel_desc">Shows a download\'s progress and where the file was saved</string>
     <string name="download_progress">%1$s of %2$s · %3$d%%</string>
@@ -78,6 +81,9 @@
     <string name="download_where_folder">Saved to %1$s</string>
     <string name="download_open">Open file</string>
     <string name="download_failed">Download failed</string>
+    <string name="download_session_title">Sign in first</string>
+    <string name="download_no_session_body">This copy of the app has no saved sign-in for the platform, so the file cannot be fetched. Sign in first, then download it again.</string>
+    <string name="download_session_body">The site answered with a page instead of the file, most likely because the session ended. Sign in again and try the download.</string>
     <string name="download_failed_body">%1$s could not be downloaded. Open the site in Chrome and try again.</string>
     <string name="download_failed_body_generic">The file could not be downloaded. Open the site in Chrome and try again.</string>
     <string name="download_saved">Saved %1$s to Downloads.</string>
@@ -154,6 +160,9 @@
     <string name="perm_notif_ask_body">The app uses them for two things: telling you when an update is out, and reminding you about dates you saved. Nothing else, and no ads.</string>
     <string name="perm_battery_ask_title">Keep the update check on time?</string>
     <string name="perm_battery_ask_body">Android slows background work to save battery, and that can hold the hourly update check back for hours. Exempting the app keeps it on time. You can undo it any time from Settings.</string>
+    <string name="perm_exact_ask_title">Reminders to the minute?</string>
+    <string name="perm_exact_ask_body">Android only lets the app fire a reminder at the exact minute with this permission. Without it a reminder can arrive up to an hour late. It only covers the dates you saved yourself.</string>
+    <string name="more_options">More options</string>
     <string name="perm_allow">Allow</string>
     <string name="perm_battery_allow">Exempt the app</string>
     <string name="perm_later">Not now</string>
@@ -349,4 +358,12 @@
     <string name="contact_help_title">Need help faster?</string>
     <string name="contact_whatsapp">Message me on WhatsApp</string>
     <string name="contact_whatsapp_missing">WhatsApp is not installed on this phone, or the link cannot be opened. You can reach me from the About screen.</string>
+
+    <!-- Update download card -->
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_bytes">%1$s downloaded</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_stalled">The download stalled. Try again</string>
+    <string name="update_stalled_body">Nothing arrived for 30 seconds, so the app stopped the download and deleted the partial file.</string>
+    <string name="update_retry">Try again</string>
 </resources>

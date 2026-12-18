@@ -2,16 +2,24 @@ package com.ziad.dtuportal;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.ProgressDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONArray;
@@ -86,6 +94,11 @@ public final class UpdateChecker {
     private static final long BG_INTERVAL_MS = 20L * 60L * 1000L;
     /** How long a phone keeps working after it first sees a mandatory release. */
     static final long MANDATORY_WINDOW_MS = 24L * 60L * 60L * 1000L;
+    /** No bytes for this long and the transfer is treated as dead, not slow. */
+    private static final long STALL_MS = 30L * 1000L;
+    /** How often the watchdog looks at the last byte's timestamp. */
+    private static final long WATCHDOG_MS = 5L * 1000L;
+
     /** A failed check is not "no update": try again soon, a bounded number of times. */
     private static final long RETRY_MS = 15L * 60L * 1000L;
     private static final int MAX_RETRIES = 3;
@@ -201,6 +214,22 @@ public final class UpdateChecker {
                     }
                     announce(activity, activity, key, installed, notes, apkUrl);
                 } catch (Throwable t) {
+                    // The API can answer 403 or time out; the plain version.txt in the repository
+                    // says the same thing without it. A check that got an answer there is not a
+                    // failed check, so the gate keeps standing instead of closing itself.
+                    String[] plain = plainRelease(activity);
+                    if (plain != null) {
+                        noteSuccess(activity);
+                        notePlainGate(activity, plain);
+                        report(activity, listener, STATUS_AVAILABLE, plain[0], plain[1]);
+                        if (forcedUpdateRequired(activity)) {
+                            showForced(activity);
+                        } else if (!manual) {
+                            announce(activity, activity, plain[0], installedVersion(activity),
+                                    plain[2], plain[1]);
+                        }
+                        return;
+                    }
                     noteGateFailure(activity);
                     noteFailure(activity);
                     report(activity, listener, STATUS_FAILED, "");
@@ -263,31 +292,136 @@ public final class UpdateChecker {
         void begin() {
         }
 
-        abstract void update(int percent);
+        /**
+         * One step of the transfer. percent is -1 when the server sent no length, and then only
+         * the byte count means anything.
+         */
+        abstract void update(int percent, long done, long total);
 
         abstract void done(File apk);
 
         abstract void failed();
+
+        /** Stopped on purpose: nothing failed and nothing is shown. */
+        void cancelled() {
+            failed();
+        }
+
+        /** The transfer stopped moving: the screen offers another try instead of a download page. */
+        void stalled() {
+            failed();
+        }
+
+        /** The running download, so a cancel action has something to stop. */
+        void attach(Job job) {
+        }
     }
 
-    /** The dialog every entry point but the mandatory screen uses. */
-    private static final class DialogProgress extends DownloadProgress {
-        private final Activity activity;
-        private ProgressDialog dialog;
+    /** One download in flight: the only thing the cancel action needs to hold. */
+    static final class Job {
+        private volatile boolean cancelled;
+        private volatile boolean aborted;
+        volatile HttpURLConnection connection;
+        volatile File part;
 
-        DialogProgress(Activity activity) {
+        /** Stopped by him: the transfer is dropped and the partial file goes with it. */
+        void cancel() {
+            cancelled = true;
+            disconnect();
+            File file = part;
+            if (file != null) {
+                try {
+                    file.delete();
+                } catch (Throwable ignored) {
+                    // The next attempt cleans the cache anyway.
+                }
+            }
+        }
+
+        /** Stopped by the watchdog: same drop, but it is not a cancel. */
+        void abort() {
+            aborted = true;
+            disconnect();
+        }
+
+        boolean isCancelled() {
+            return cancelled;
+        }
+
+        boolean isAborted() {
+            return aborted;
+        }
+
+        private void disconnect() {
+            HttpURLConnection open = connection;
+            if (open == null) {
+                return;
+            }
+            try {
+                open.disconnect();
+            } catch (Throwable ignored) {
+                // Already gone.
+            }
+        }
+    }
+
+    /**
+     * The app's own progress card, used by every entry point except the mandatory screen: the
+     * same glass card, type and navy action as the rest of the app, the percentage inside it,
+     * and a cancel action that is always there while the transfer runs.
+     */
+    private static final class CardProgress extends DownloadProgress {
+        private final Activity activity;
+        private final String version;
+        private final String apkUrl;
+        private Dialog dialog;
+        private ProgressBar bar;
+        private TextView percentView;
+        private TextView bytesView;
+        private Job job;
+
+        CardProgress(Activity activity, String version, String apkUrl) {
             this.activity = activity;
+            this.version = version;
+            this.apkUrl = apkUrl;
+        }
+
+        @Override
+        void attach(Job running) {
+            job = running;
         }
 
         @Override
         void begin() {
             try {
-                dialog = new ProgressDialog(activity);
-                dialog.setTitle(R.string.update_downloading_title);
-                dialog.setMessage(activity.getString(R.string.update_downloading));
-                dialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
-                dialog.setIndeterminate(true);
+                dialog = new Dialog(activity);
+                dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+                View root = LayoutInflater.from(activity)
+                        .inflate(R.layout.view_update_progress, null, false);
+                bar = (ProgressBar) root.findViewById(R.id.update_progress);
+                percentView = (TextView) root.findViewById(R.id.update_percent);
+                bytesView = (TextView) root.findViewById(R.id.update_bytes);
+                root.findViewById(R.id.update_cancel).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Job running = job;
+                        if (running != null) {
+                            running.cancel();
+                        }
+                        dismiss();
+                    }
+                });
+                Glass.paint(root);
+                dialog.setContentView(root);
+                Window window = dialog.getWindow();
+                if (window != null) {
+                    window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                    window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
+                            WindowManager.LayoutParams.WRAP_CONTENT);
+                }
+                Glass.glassDialog(dialog);
                 dialog.setCancelable(false);
+                dialog.setCanceledOnTouchOutside(false);
                 dialog.show();
             } catch (Throwable t) {
                 dialog = null;
@@ -295,12 +429,19 @@ public final class UpdateChecker {
         }
 
         @Override
-        void update(int percent) {
-            if (dialog == null) {
+        void update(int percent, long done, long total) {
+            if (dialog == null || bar == null) {
                 return;
             }
-            dialog.setIndeterminate(false);
-            dialog.setProgress(percent);
+            if (percent < 0) {
+                bar.setIndeterminate(true);
+                percentView.setText("");
+            } else {
+                bar.setIndeterminate(false);
+                bar.setProgress(percent);
+                percentView.setText(activity.getString(R.string.update_percent, percent));
+            }
+            bytesView.setText(activity.getString(R.string.update_bytes, size(done)));
         }
 
         @Override
@@ -311,6 +452,27 @@ public final class UpdateChecker {
         @Override
         void failed() {
             dismiss();
+        }
+
+        @Override
+        void cancelled() {
+            dismiss();
+        }
+
+        @Override
+        void stalled() {
+            dismiss();
+            AppDialog.show(activity,
+                    activity.getString(R.string.update_stalled),
+                    activity.getString(R.string.update_stalled_body),
+                    activity.getString(R.string.update_retry),
+                    new AppDialog.Action() {
+                        @Override
+                        public void run() {
+                            downloadAndInstall(activity, version, apkUrl);
+                        }
+                    },
+                    activity.getString(R.string.update_later), null);
         }
 
         private void dismiss() {
@@ -325,6 +487,17 @@ public final class UpdateChecker {
         }
     }
 
+    /** "1.4 MB": what the card shows under the bar. */
+    static String size(long bytes) {
+        if (bytes >= 1024L * 1024L) {
+            return String.format(java.util.Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0));
+        }
+        if (bytes >= 1024L) {
+            return (bytes / 1024L) + " KB";
+        }
+        return bytes + " B";
+    }
+
     /**
      * Fetches the release into the app cache, then hands it to the installer.
      *
@@ -335,25 +508,45 @@ public final class UpdateChecker {
      * disk is never fetched again, which is what lets an update survive the trip to Android's
      * install-permission screen and go straight to the installer on the way back.
      */
-    private static void download(final Activity activity, final String version, final String apkUrl,
-                                 DownloadProgress progress) {
+    private static Job download(final Activity activity, final String version, final String apkUrl,
+                                DownloadProgress progress) {
         if (activity == null || version == null || apkUrl == null
                 || version.length() == 0 || apkUrl.length() == 0) {
-            return;
+            return null;
         }
         final Activity target = activity;
         File already = downloaded(activity, version);
         if (already != null) {
             install(target, already, apkUrl);
-            return;
+            return null;
         }
+        final Job job = new Job();
         final DownloadProgress reporter = progress == null
-                ? new DialogProgress(activity) : progress;
+                ? new CardProgress(activity, version, apkUrl) : progress;
+        reporter.attach(job);
         reporter.begin();
         new Thread(new Runnable() {
             @Override
             public void run() {
                 File part = null;
+                final long[] lastByte = {System.currentTimeMillis()};
+                final boolean[] finished = {false};
+                Handler watchdog = new Handler(Looper.getMainLooper());
+                Runnable tick = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (finished[0] || job.isCancelled()) {
+                            return;
+                        }
+                        if (System.currentTimeMillis() - lastByte[0] >= STALL_MS) {
+                            // Nothing arrived for 30 seconds: treat it as dead, not slow.
+                            job.abort();
+                            return;
+                        }
+                        watchdog.postDelayed(this, WATCHDOG_MS);
+                    }
+                };
+                watchdog.postDelayed(tick, WATCHDOG_MS);
                 try {
                     File dir = new File(target.getCacheDir(), "updates");
                     if (!dir.exists() && !dir.mkdirs()) {
@@ -378,28 +571,40 @@ public final class UpdateChecker {
                     cleanCache(dir, out.getName());
                     part = new File(dir, out.getName() + ".part");
                     HttpURLConnection connection = open(from);
+                    job.connection = connection;
+                    job.part = part;
                     final int total = connection.getContentLength();
                     InputStream in = connection.getInputStream();
                     FileOutputStream fos = new FileOutputStream(part);
                     byte[] buffer = new byte[16384];
                     long done = 0L;
+                    long lastReported = 0L;
+                    int lastPercent = -1;
                     int read;
                     while ((read = in.read(buffer)) > 0) {
                         fos.write(buffer, 0, read);
                         done += read;
+                        lastByte[0] = System.currentTimeMillis();
                         if (total > 0) {
-                            final int percent = (int) (done * 100L / total);
-                            target.runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    reporter.update(percent);
-                                }
-                            });
+                            int percent = (int) (done * 100L / total);
+                            if (percent != lastPercent) {
+                                lastPercent = percent;
+                                report(target, reporter, percent, done, total);
+                            }
+                        } else if (done - lastReported >= 131072L) {
+                            // No length from the server: the bar stays indeterminate and the
+                            // byte counter is the only thing that moves.
+                            lastReported = done;
+                            report(target, reporter, -1, done, 0L);
                         }
                     }
                     fos.close();
                     in.close();
                     connection.disconnect();
+                    job.part = null;
+                    if (job.isCancelled()) {
+                        throw new IOException("cancelled");
+                    }
                     if (!part.renameTo(out) || !looksComplete(out)) {
                         throw new IOException("the download did not arrive whole");
                     }
@@ -409,20 +614,52 @@ public final class UpdateChecker {
                     if (part != null && part.exists()) {
                         part.delete();
                     }
-                    noteInstallFailure(target);
+                    job.part = null;
+                    final boolean wasCancelled = job.isCancelled();
+                    final boolean wasStalled = job.isAborted() && !wasCancelled;
+                    if (!wasCancelled) {
+                        noteInstallFailure(target);
+                    }
                     target.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            if (wasCancelled) {
+                                // He stopped it on purpose: nothing to explain, no error.
+                                reporter.cancelled();
+                                return;
+                            }
                             if (!alive(target)) {
+                                return;
+                            }
+                            if (wasStalled) {
+                                reporter.stalled();
                                 return;
                             }
                             reporter.failed();
                             offerDownloadPage(target, apkUrl);
                         }
                     });
+                } finally {
+                    finished[0] = true;
+                    watchdog.removeCallbacksAndMessages(null);
                 }
             }
         }).start();
+        return job;
+    }
+
+    /** One progress step, posted to the screen only if it is still there. */
+    private static void report(final Activity target, final DownloadProgress reporter,
+                               final int percent, final long done, final long total) {
+        target.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (!alive(target)) {
+                    return;
+                }
+                reporter.update(percent, done, total);
+            }
+        });
     }
 
     /** The one place a finished download leaves for the installer. */
@@ -672,14 +909,14 @@ public final class UpdateChecker {
     }
 
     /** Download a release the user chose in the settings screen, then hand it to the installer. */
-    public static void downloadAndInstall(Activity activity, String version, String apkUrl) {
-        download(activity, version, apkUrl, null);
+    public static Job downloadAndInstall(Activity activity, String version, String apkUrl) {
+        return download(activity, version, apkUrl, null);
     }
 
     /** The same download, drawn by the screen that asked for it. */
-    static void downloadAndInstall(Activity activity, String version, String apkUrl,
-                                   DownloadProgress progress) {
-        download(activity, version, apkUrl, progress);
+    static Job downloadAndInstall(Activity activity, String version, String apkUrl,
+                                  DownloadProgress progress) {
+        return download(activity, version, apkUrl, progress);
     }
 
     /**
@@ -849,7 +1086,7 @@ public final class UpdateChecker {
             }
             String url = "https://github.com/net4eg/dtu-portal/releases/download/"
                     + tag + "/" + apk;
-            return new String[]{versionKey(tag, number), url, summary};
+            return new String[]{versionKey(tag, number), url, summary, String.valueOf(number)};
         } catch (Throwable t) {
             return null;
         }
@@ -942,12 +1179,9 @@ public final class UpdateChecker {
         }
         int dash = value.indexOf('-');
         if (dash > 0) {
-            String tag = value.substring(0, dash);
-            String build = value.substring(dash + 1);
-            if (build.length() > 0) {
-                return "v" + tag + "." + build;
-            }
-            return "v" + tag;
+            // The part after the dash is the build number, not a fourth version component:
+            // "1.5.5-40" is v1.5.5, the same name the About screen shows.
+            return "v" + value.substring(0, dash);
         }
         return "v" + value;
     }
@@ -1338,6 +1572,52 @@ public final class UpdateChecker {
         if (startsNow) {
             warnMandatoryOnce(context, version, body);
         }
+    }
+
+    /**
+     * The same gate record, written from the plain file. That file names the build and the
+     * download but says nothing about whether the release is mandatory, so a release this phone
+     * already knows to be mandatory keeps its forced flag and its 24 hours; only a build that is
+     * no longer ahead clears them. The hash is dropped whenever the download changes, so the
+     * installer is never handed bytes checked against a different file.
+     */
+    private static void notePlainGate(Context context, String[] plain) {
+        if (context == null || plain == null || plain.length < 3) {
+            return;
+        }
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int build = plain.length > 3 ? number(plain[3]) : 0;
+        if (build <= 0) {
+            build = buildNumberOfKey(plain[0]);
+        }
+        String url = plain[1] == null ? "" : plain[1];
+        boolean ahead = build > 0 && build > installedVersionCode(context);
+        boolean sameDownload = url.equals(prefs.getString(KEY_GATE_URL, ""));
+        SharedPreferences.Editor edit = prefs.edit()
+                .putInt(KEY_GATE_BUILD, build)
+                .putString(KEY_GATE_VERSION, plain[0])
+                .putString(KEY_GATE_URL, url)
+                .putString(KEY_GATE_SUMMARY_AR, plain[2] == null ? "" : plain[2])
+                .putString(KEY_GATE_SUMMARY_EN, plain[2] == null ? "" : plain[2])
+                .putBoolean(KEY_GATE_OK, true);
+        if (!sameDownload) {
+            edit.putString(KEY_GATE_DIGEST, "");
+        }
+        if (!ahead) {
+            edit.putBoolean(KEY_GATE_FORCED, false)
+                    .remove(KEY_FORCE_BUILD)
+                    .remove(KEY_FORCE_FIRST_SEEN);
+        }
+        edit.apply();
+    }
+
+    /** "1.5.6-41" back to 41. */
+    private static int buildNumberOfKey(String key) {
+        if (key == null) {
+            return 0;
+        }
+        int dash = key.lastIndexOf('-');
+        return dash < 0 || dash == key.length() - 1 ? 0 : number(key.substring(dash + 1).trim());
     }
 
     /** The moment this phone first saw the mandatory release, or 0 when none is pending. */

@@ -96,6 +96,19 @@ final class Glass {
     }
 
 
+    /**
+     * Paints the glass surfaces inside a tree that is not an activity's content, such as a
+     * dialog's layout, using the same level the rest of the app is set to.
+     */
+    static void paint(View root) {
+        if (root == null || root.getContext() == null) {
+            return;
+        }
+        android.content.Context context = root.getContext();
+        paint(root, level(context), context.getResources().getDisplayMetrics().density,
+                context.getResources(), context.getTheme());
+    }
+
     /** Blurs whatever sits behind a dialog window, so a dialog reads as glass too. */
     static void glassDialog(android.app.Dialog dialog) {
         if (dialog == null || !isBlurAvailable()) {

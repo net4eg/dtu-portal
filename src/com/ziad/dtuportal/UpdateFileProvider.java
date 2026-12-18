@@ -17,7 +17,7 @@ import java.io.FileNotFoundException;
  */
 public class UpdateFileProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.ziad.dtuportal.updates";
+    public static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".updates";
 
     private static final String APK_TYPE = "application/vnd.android.package-archive";
 

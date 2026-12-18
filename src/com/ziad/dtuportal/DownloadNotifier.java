@@ -105,13 +105,23 @@ final class DownloadNotifier {
 
     /** A download that never arrived: say so, with the name it was going to have. */
     static Notification failed(Context context, String name) {
+        return failed(context, name, "");
+    }
+
+    /** The same, with the reason the downloader gave, when it gave one worth reading. */
+    static Notification failed(Context context, String name, String reason) {
         ensureChannel(context);
         Notification.Builder builder = builder(context);
+        String body = name == null || name.length() == 0
+                ? context.getString(R.string.download_failed_body_generic)
+                : context.getString(R.string.download_failed_body, name);
+        if (reason != null && reason.length() > 0) {
+            body = body + "\n" + reason;
+        }
         builder.setSmallIcon(R.drawable.ic_download)
                 .setContentTitle(context.getString(R.string.download_failed))
-                .setContentText(name == null || name.length() == 0
-                        ? context.getString(R.string.download_failed_body_generic)
-                        : context.getString(R.string.download_failed_body, name))
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true);
         return builder.build();

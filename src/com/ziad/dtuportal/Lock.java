@@ -2,6 +2,8 @@ package com.ziad.dtuportal;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Build;
+import android.view.WindowManager;
 
 /**
  * One rule for every screen: when the app lock is on and the app has been away long enough, the
@@ -19,6 +21,7 @@ final class Lock {
         if (activity == null || activity instanceof LockActivity) {
             return false;
         }
+        hideFromTaskSwitcher(activity);
         if (!AppLock.needsUnlock(activity)) {
             return false;
         }
@@ -29,5 +32,26 @@ final class Lock {
         }
         activity.finish();
         return true;
+    }
+
+    /**
+     * The task switcher keeps a picture of whatever was on screen, and with the lock on that
+     * picture is the portal. Newer phones can leave screenshots alone and only drop the
+     * thumbnail; older ones have one switch for both, so they lose screenshots as well.
+     */
+    private static void hideFromTaskSwitcher(Activity activity) {
+        if (!AppLock.isEnabled(activity)) {
+            return;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                activity.setRecentsScreenshotEnabled(false);
+            } else {
+                activity.getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
+                        WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        } catch (Throwable ignored) {
+            // An unusual phone keeps its thumbnail; nothing else about the lock changes.
+        }
     }
 }

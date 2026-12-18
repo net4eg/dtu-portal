@@ -46,6 +46,7 @@ public class AddDateActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_date);
         Glass.apply(this);
+        Motion.apply(this);
 
         inputTitle = (EditText) findViewById(R.id.input_title);
         dateValue = (TextView) findViewById(R.id.value_date);
