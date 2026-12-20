@@ -1,5 +1,5 @@
-versionCode=42
-tag=1.5.7
-apk=dtu-portal-1.5.7-42.apk
-SUMMARY_AR: شريط سفلي زجاج جديد بكبسولة بتتحرك بين الأقسام، وضغطة طويلة بتمطّه وترجع، ولينك الموقع، وسحب الدرج من الجنب.
-SUMMARY_EN: A new floating glass bar whose capsule moves between sections, a long press that stretches it and springs back, the site link, and the drawer swipe.
+versionCode=58
+tag=1.6.0
+apk=dtu-portal-1.6.0-fcbb3635.apk
+SUMMARY_AR: ويدجت على الشاشة الرئيسية بأربع أحجام، وزرار في الإعدادات تضيفه على طول، والملفات بقت تفتح على طول من غير ما تحمل كل مرة.
+SUMMARY_EN: A home-screen widget in four sizes, a button in Settings to add it right away, and files that now open instantly instead of downloading every time.
