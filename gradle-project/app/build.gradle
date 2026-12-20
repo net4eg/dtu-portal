@@ -20,8 +20,8 @@ android {
         applicationId testBuild ? "com.ziad.dtuportal.test" : "com.ziad.dtuportal"
         minSdk 23
         targetSdk 34
-        versionCode 42
-        versionName "1.5.7"
+        versionCode 58
+        versionName "1.6.0"
         manifestPlaceholders = [appLabel: testBuild ? "@string/app_name_test" : "@string/app_name"]
     }
 
