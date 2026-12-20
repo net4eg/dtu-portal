@@ -62,6 +62,7 @@
   "alternateName": "Student Portal",
   "url": "https://net4eg.github.io/dtu-portal/",
   "description": "تطبيق أندرويد بيجمع بوابة الجامعة وابن الهيثم في مكان واحد، بتسجيل دخول محفوظ وتنزيل للملفات وتذكير بالمواعيد.",
+  "softwareVersion": "1.6.0",
   "operatingSystem": "Android 6.0 أو أحدث",
   "applicationCategory": "EducationalApplication",
   "inLanguage": ["ar", "en"],
@@ -111,7 +112,7 @@
     {
       "@type": "Question",
       "name": "إزاي التطبيق بيتحدّث؟",
-      "acceptedAnswer": { "@type": "Answer", "text": "التطبيق بيسأل GitHub عن آخر إصدار لما تفتحه وفي الخلفية، ولو في جديد بيقولك وبيحمّله من جوه التطبيق. التحديث إجباري: عندك ٢٤ ساعة تحدّث فيها، وبعدها التطبيق مش هيفتح غير لما تحدّثه. ولو مفيش نت أو GitHub مش متاح، التطبيق بيفتح عادي." }
+      "acceptedAnswer": { "@type": "Answer", "text": "التطبيق بيسأل GitHub عن آخر إصدار لما تفتحه وفي الخلفية، ولو في جديد بيقولك وبيحمّله من جوه التطبيق. التحديث إجباري: عندك ٢٤ ساعة تحدّث فيها، وشريط في التطبيق بيوريك فاضل كام، وبعدها التطبيق مش هيفتح غير لما تحدّثه. ولو مفيش نت أو GitHub مش متاح، التطبيق بيفتح عادي." }
     },
     {
       "@type": "Question",
@@ -128,6 +129,7 @@
   <div class="wrap">
     <a class="brand" href="./"><img src="icon-32.png" alt="" width="26" height="26"> بوابة الطالب</a>
     <nav class="nav">
+      <a href="#new" class="hide-sm">الجديد</a>
       <a href="#app" class="hide-sm">التطبيق</a>
       <a href="#install" class="hide-sm">التثبيت</a>
       <a href="#faq" class="hide-sm">أسئلة</a>
@@ -156,8 +158,8 @@
         <a class="alt" href="#install">إزاي أثبّته؟</a>
       </div>
       <p class="meta mono">
-        <span class="g ar">الإصدار 1.5.7</span>
-        <span class="g"><bdi dir="ltr">3.8 MB</bdi></span>
+        <span class="g ar">الإصدار 1.6.0</span>
+        <span class="g"><bdi dir="ltr">3.9 MB</bdi></span>
         <span class="g"><bdi dir="ltr">Android 6.0+</bdi></span>
       </p>
     </div>
@@ -167,6 +169,38 @@
         <img src="screens/1.jpg" alt="الشاشة الرئيسية في تطبيق بوابة الطالب" width="760" height="1640" fetchpriority="high">
       </div>
     </div>
+  </div>
+</section>
+
+<hr class="hairline">
+
+<section id="new">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>الجديد في 1.6.0</h2>
+      <span class="mono">00 / آخر تحديث</span>
+    </div>
+    <p class="lead">آخر إصدار فيه ويدجت على الشاشة الرئيسية بيوريك أقرب مواعيدك، وملفات بتفتح على طول بعد أول تحميل، وشريط بيوريك فاضل كام على التحديث الإجباري.</p>
+    <ul class="widgets">
+      <li>
+        <figure>
+          <a href="widget-dark.png" target="_blank" rel="noopener"><img src="widget-dark.png" alt="ويدجت بوابة الطالب في الوضع الداكن: خلية صغيرة، وخلية ٤×٢، وشكل كبير فيه اختصارات المنصة وابن الهيثم والملفات والمواعيد والإعدادات" loading="lazy" width="888" height="1973"></a>
+          <figcaption>الويدجت في الوضع الداكن، بأحجامه</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <a href="widget-light.png" target="_blank" rel="noopener"><img src="widget-light.png" alt="نفس الويدجت في الوضع الفاتح" loading="lazy" width="888" height="1973"></a>
+          <figcaption>ونفس الويدجت في الوضع الفاتح</figcaption>
+        </figure>
+      </li>
+    </ul>
+    <ul class="more">
+      <li><b>ويدجت بأربع أحجام</b><span>على الشاشة الرئيسية: أقرب مواعيدك، واختصارات للمنصة وابن الهيثم والإشعارات</span></li>
+      <li><b>زرار في الإعدادات يضيف الويدجت</b><span>ضغطة واحدة، من غير ما تدور عليه في قائمة الويدجت بتاعة الجهاز</span></li>
+      <li><b>الملفات تتحمل مرة واحدة</b><span>بعد كده بتفتح على طول من غير ما تنزل كل مرة</span></li>
+      <li><b>شريط العد التنازلي للتحديث</b><span>بيوريك فاضل كام على المهلة قبل ما التطبيق يقفل</span></li>
+    </ul>
   </div>
 </section>
 
@@ -192,10 +226,11 @@
       <div class="feat">
         <span class="n mono">03</span>
         <h3>ملفات بتنزل باسمها الصح</h3>
-        <p>ملفات الكورسات بتنزل باسمها الحقيقي، مع إشعار بيوريك الحجم والنسبة، وزرار يفتح الملف على طول.</p>
+        <p>ملفات الكورسات بتنزل باسمها الحقيقي، مع إشعار بيوريك الحجم والنسبة، وزرار يفتح الملف على طول. ومن أول تحميل، الملف بيفتح على طول من غير ما ينزل تاني.</p>
       </div>
     </div>
     <ul class="more">
+      <li><b>ويدجت على الشاشة الرئيسية</b><span>أربع أحجام، بأقرب مواعيدك واختصارات سريعة</span></li>
       <li><b>تذكير بالمواعيد والامتحانات</b><span>تجريبي، وتقدر تقفله من الإعدادات</span></li>
       <li><b>تحديث من جوه التطبيق</b><span>بيعرفك بالإصدار الجديد وبيحمّله لوحده</span></li>
       <li><b>وضع داكن</b><span>أساسي، مريح للعين في أي وقت</span></li>
@@ -272,7 +307,7 @@
       </details>
       <details>
         <summary>إزاي التطبيق بيتحدّث؟</summary>
-        <div class="a"><p>التطبيق بيسأل GitHub عن آخر إصدار لما تفتحه وفي الخلفية، ولو في جديد بيقولك وبيحمّله من جوه التطبيق. التحديث إجباري: عندك ٢٤ ساعة تحدّث فيها، وبعدها التطبيق مش هيفتح غير لما تحدّثه. ولو مفيش نت أو GitHub مش متاح، التطبيق بيفتح عادي.</p></div>
+        <div class="a"><p>التطبيق بيسأل GitHub عن آخر إصدار لما تفتحه وفي الخلفية، ولو في جديد بيقولك وبيحمّله من جوه التطبيق. التحديث إجباري: عندك ٢٤ ساعة تحدّث فيها، وشريط في التطبيق بيوريك فاضل كام، وبعدها التطبيق مش هيفتح غير لما تحدّثه. ولو مفيش نت أو GitHub مش متاح، التطبيق بيفتح عادي.</p></div>
       </details>
       <details>
         <summary>التطبيق بيجمع بيانات؟</summary>
@@ -312,7 +347,7 @@
     </div>
     <div class="foot-end">
       <span class="mono">بوابة الطالب · Student Portal</span>
-      <span class="mono">آخر إصدار 1.5.7</span>
+      <span class="mono">آخر إصدار 1.6.0</span>
     </div>
   </div>
 </footer>
