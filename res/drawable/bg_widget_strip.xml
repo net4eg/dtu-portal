@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The strip is the same navy in both appearances: white on it is always readable. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#0F1D2E" />
+    <corners android:radius="14dp" />
+</shape>

@@ -53,4 +53,10 @@
     <color name="sky_fill">#8ED2FF</color>
     <color name="sky_on">#0A4E8F</color>
     <color name="nav_icon_idle">#3E4C58</color>
+
+    <!-- The small countdown a mandatory update carries while its 24 hours run. -->
+    <color name="chip_green_text">#0E5C36</color>
+    <color name="chip_amber_text">#7A4B00</color>
+    <color name="chip_red_text">#8C2318</color>
+    <color name="on_brand_soft">#B0C4D6</color>
 </resources>

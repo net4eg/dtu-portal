@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="test_countdown_heading">Test preview</string>
+    <string name="test_countdown_switch">Countdown chip</string>
+    <string name="test_countdown_hours">Hours remaining</string>
+    <string name="test_countdown_help">Turn it on, then choose the hours remaining to preview the colors.</string>
+    <string name="test_countdown_tap">Preview only. There is no update to download.</string>
+    <string name="test_countdown_hours_short">%1$s h</string>
+</resources>

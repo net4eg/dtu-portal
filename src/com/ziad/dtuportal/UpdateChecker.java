@@ -145,6 +145,32 @@ public final class UpdateChecker {
         });
     }
 
+    /** Opens the existing update prompt for the same release the countdown is showing. */
+    static void openMandatoryUpdate(Activity activity) {
+        if (forcedUpdateRequired(activity)) {
+            showForced(activity);
+            return;
+        }
+        if (!mandatoryWindowActive(activity)) {
+            return;
+        }
+        java.util.Map<String, ?> state = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getAll();
+        String version = gateString(state, KEY_GATE_VERSION);
+        String url = gateString(state, KEY_GATE_URL);
+        if (!Boolean.TRUE.equals(state.get(KEY_GATE_OK))
+                || !Boolean.TRUE.equals(state.get(KEY_GATE_FORCED))
+                || !pendingIsNewer(activity, version) || version.isEmpty() || url.isEmpty()) {
+            return;
+        }
+        boolean arabic = "ar".equals(LocaleManager.getLanguage(activity));
+        String notes = gateString(state, arabic ? KEY_GATE_SUMMARY_AR : KEY_GATE_SUMMARY_EN);
+        if (notes.isEmpty()) {
+            notes = gateString(state, arabic ? KEY_GATE_SUMMARY_EN : KEY_GATE_SUMMARY_AR);
+        }
+        prompt(activity, version, version, installedVersion(activity), notes, url);
+    }
+
     /** At most once a day, on the first open of that day. */
     public static void checkOnLaunch(final Activity activity) {
         run(activity, false, null);

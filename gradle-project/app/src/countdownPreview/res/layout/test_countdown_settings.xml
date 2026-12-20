@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/test_countdown_section"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:layout_marginBottom="10dp"
+        android:text="@string/test_countdown_heading" android:textColor="@color/text_secondary"
+        android:textSize="11sp" android:letterSpacing="0.12" android:fontFamily="sans-serif-medium" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@drawable/bg_card"
+        android:tag="glass_card" android:padding="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <Switch android:id="@+id/test_countdown_switch"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:minHeight="48dp" android:switchPadding="8dp"
+                android:text="@string/test_countdown_switch" android:textColor="@color/text_primary"
+                android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/test_countdown_hours"
+                android:layout_width="wrap_content" android:layout_height="48dp"
+                android:minWidth="68dp" android:paddingStart="8dp" android:paddingEnd="8dp"
+                android:layout_marginStart="8dp" android:gravity="center"
+                android:background="@drawable/bg_pill"
+                android:foreground="?android:attr/selectableItemBackground"
+                android:focusable="true" android:clickable="true"
+                android:textColor="@color/text_primary" android:textSize="14sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="@string/test_countdown_help"
+            android:textColor="@color/text_secondary" android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

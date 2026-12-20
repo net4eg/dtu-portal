@@ -24,9 +24,13 @@ public final class UpdateGate {
             return false;
         }
         if (UpdateChecker.forcedUpdateRequired(activity)) {
+            UpdateChip.hide(activity);
             ForceUpdateActivity.show(activity);
             return true;
         }
+        // While the mandatory update's 24 hours are running, the screen carries the small
+        // counter that says how much of them is left.
+        UpdateChip.sync(activity);
         // Same 20-minute rule the app already had; a check that finds a newer build
         // puts the blocking screen in front by itself.
         UpdateChecker.checkOnLaunch(activity);

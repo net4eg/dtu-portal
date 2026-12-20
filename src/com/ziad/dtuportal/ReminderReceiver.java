@@ -79,7 +79,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                     .setStyle(new Notification.BigTextStyle().bigText(when))
                     .setContentIntent(pending)
                     .setAutoCancel(true);
-            manager.notify(NOTIFICATION_ID + (int) (intent.getLongExtra("id", 0L) & 0xff),
+            // One notification per reminder: the id is spread over twenty bits of its own
+            // moment instead of the last eight, which only had room for 256 reminders.
+            manager.notify(NOTIFICATION_ID
+                            + (int) ((intent.getLongExtra("id", 0L) >> 10) & 0xFFFFF),
                     builder.build());
         } catch (Throwable ignored) {
             // A reminder that cannot be shown must never crash anything.

@@ -182,7 +182,9 @@ public class AddDateActivity extends Activity {
             when.set(Calendar.HOUR_OF_DAY, 23);
             when.set(Calendar.MINUTE, 59);
         }
-        if (when.getTimeInMillis() < System.currentTimeMillis()) {
+        // Only a new reminder has to be in the future: an entry that already exists stays
+        // editable after its moment has gone, which is what he needs to fix or clean it up.
+        if (editing == null && when.getTimeInMillis() < System.currentTimeMillis()) {
             Toast.makeText(this, R.string.dates_in_past, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -193,6 +195,8 @@ public class AddDateActivity extends Activity {
         entry.leadMinutes = LEADS[Math.max(0, Math.min(LEADS.length - 1, lead.getSelectedItemPosition()))];
         if (editing != null) {
             entry.id = editing.id;
+            // update() replaces the whole row, so where it came from has to travel with it.
+            entry.source = editing.source;
             Dates.update(this, entry);
         } else {
             Dates.add(this, entry);

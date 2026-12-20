@@ -297,6 +297,7 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
+    <string name="update_chip">%1$s left</string>
     <string name="section_login">Sign-in</string>
     <string name="login_title">Open without typing</string>
     <string name="login_desc">The app keeps the session the portal gives it, so the portal opens straight away. Your password is never stored in the app.</string>
@@ -376,4 +377,51 @@
     <!-- Settings section headers, after the tidy-up -->
     <string name="section_look">LOOK AND FEEL</string>
     <string name="section_notifications">NOTIFICATIONS AND REMINDERS</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_desc">Quick shortcuts and the nearest date on your list</string>
+    <string name="widget_no_exam">No upcoming dates</string>
+    <string name="widget_exam_default">Next date</string>
+    <string-array name="widget_days">
+        <item>Sunday</item><item>Monday</item><item>Tuesday</item><item>Wednesday</item>
+        <item>Thursday</item><item>Friday</item><item>Saturday</item>
+    </string-array>
+    <string-array name="widget_months">
+        <item>January</item><item>February</item><item>March</item><item>April</item>
+        <item>May</item><item>June</item><item>July</item><item>August</item>
+        <item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
+
+    <!-- Appointments read from the schedule files -->
+    <string name="files_fetching_once">Downloading the file once…</string>
+    <string name="sched_seed_exam">Exam</string>
+    <string name="sched_seed_practical">Practical exam</string>
+    <string name="sched_source_schedule">from the schedule</string>
+    <string name="files_cache_title">Saved files</string>
+    <string name="files_cache_empty">No files saved yet. A file is kept the first time you open it, so the next open is instant.</string>
+    <string name="files_cache_size_kb">%1$d KB saved on the phone. Opening one of these files again needs no download.</string>
+    <string name="files_cache_size_mb">%1$s MB saved on the phone. Opening one of these files again needs no download.</string>
+    <string name="files_cache_clear">Delete saved files</string>
+    <string name="files_cache_cleared">Saved files deleted</string>
+    <string name="widget_more">and %1$d more</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_status_loading">Refreshing…</string>
+    <string name="widget_status_stale">Last updated %1$s</string>
+    <string name="widget_empty_hint">Tap to add a date</string>
+    <string name="widget_config_title">Widget settings</string>
+    <string name="widget_mode_title">What should this widget show?</string>
+    <string name="widget_mode_all">All dates</string>
+    <string name="widget_mode_exams">Exams only</string>
+    <string name="widget_mode_nearest">Nearest date only</string>
+    <string name="widget_config_hint">Each widget keeps its own choice, so you can keep one for everything and one for exams alone. The launcher reopens this screen from the widget settings.</string>
+    <string name="widget_config_save">Save</string>
+    <string name="widget_all">Show all ‹</string>
+    <string name="widget_notices">Notifications</string>
+    <string name="widget_menu">Menu</string>
+    <string name="widget_primary">Home</string>
+    <string name="widget_version_line">Student portal %1$s</string>
+    <string name="widget_settings_title">Home-screen widget</string>
+    <string name="widget_settings_body">Your dates and shortcuts on the home screen, without opening the app.</string>
+    <string name="widget_settings_add">Add the widget</string>
+    <string name="widget_settings_manual">This launcher cannot add it from here. Long-press the home screen, choose Widgets, then Student portal.</string>
 </resources>

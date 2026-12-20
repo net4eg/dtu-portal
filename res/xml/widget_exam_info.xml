@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen widget. It starts as a 4x2 cell, but every size from a single short cell to
+     a tall block is laid out for itself, and the launcher opens the settings screen when the
+     widget is dropped so each copy can choose what it shows. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_exam"
+    android:previewLayout="@layout/widget_exam"
+    android:configure="com.ziad.dtuportal.WidgetConfigureActivity"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:description="@string/widget_desc" />

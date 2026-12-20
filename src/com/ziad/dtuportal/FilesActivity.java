@@ -254,14 +254,79 @@ public class FilesActivity extends Activity {
      * A folder goes a level deeper. A PDF or an image opens in whatever the phone shows those
      * with; anything else is saved the way the app already saves downloads, keeping the name.
      */
-    private void open(FilesStore.Item item) {
+    private void open(final FilesStore.Item item) {
         if (item.isFolder()) {
             folderIds.add(item.id);
             folderNames.add(item.name);
             load();
             return;
         }
-        if ((item.isPdf() || item.isImage()) && item.webLink.length() > 0) {
+        if (item.isPdf() || item.isImage()) {
+            // Already on the phone: open it straight away, with nothing fetched again.
+            java.io.File have = FileCache.local(this, item);
+            if (have != null) {
+                view(have, item);
+                return;
+            }
+            Toast.makeText(this, R.string.files_fetching_once, Toast.LENGTH_SHORT).show();
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    java.io.File file = null;
+                    try {
+                        file = FileCache.ensure(getApplicationContext(), item);
+                    } catch (Throwable ignored) {
+                    }
+                    final java.io.File ready = file;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (ready != null) {
+                                view(ready, item);
+                            } else {
+                                fallback(item);
+                            }
+                        }
+                    });
+                }
+            }).start();
+            return;
+        }
+        fallback(item);
+    }
+
+    /** A PDF or an image the phone already holds, handed to whatever app shows it. */
+    private void view(java.io.File file, FilesStore.Item item) {
+        Uri uri = FileCache.uriFor(this, file);
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, mimeOf(item, file));
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            fallback(item);
+        }
+    }
+
+    private String mimeOf(FilesStore.Item item, java.io.File file) {
+        if (item.mimeType != null && item.mimeType.length() > 0) {
+            return item.mimeType;
+        }
+        String name = file.getName();
+        int dot = name.lastIndexOf('.');
+        if (dot >= 0 && dot < name.length() - 1) {
+            String type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                    name.substring(dot + 1).toLowerCase(Locale.US));
+            if (type != null) {
+                return type;
+            }
+        }
+        return "application/octet-stream";
+    }
+
+    /** When the copy cannot be made: the browser for a viewable file, the downloader otherwise. */
+    private void fallback(FilesStore.Item item) {
+        if (item.webLink.length() > 0) {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(item.webLink)));
                 return;

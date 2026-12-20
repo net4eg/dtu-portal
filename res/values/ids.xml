@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The column that holds the mandatory-update countdown above a screen's own layout. -->
+    <item name="update_chip_column" type="id" />
+    <!-- The countdown pill itself. -->
+    <item name="update_chip" type="id" />
+</resources>

@@ -11,6 +11,13 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textColor="@color/text_primary" android:textSize="15sp"
             android:fontFamily="sans-serif-medium" />
+        <TextView android:id="@+id/item_source"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:paddingTop="2dp" android:paddingBottom="2dp"
+            android:background="@drawable/bg_pill" android:textColor="@color/text_secondary"
+            android:textSize="10sp" android:fontFamily="sans-serif-medium"
+            android:visibility="gone" />
         <TextView android:id="@+id/item_when"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="3dp" android:textColor="@color/text_secondary"

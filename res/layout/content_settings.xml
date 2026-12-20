@@ -303,6 +303,41 @@
                 android:textColor="@color/text_primary" android:textSize="14sp"
                 android:textAllCaps="false" android:text="@string/check_updates" />
         </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="vertical"
+            android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/files_cache_title" android:textColor="@color/text_primary"
+                android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/files_cache_size"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textColor="@color/text_secondary"
+                android:textSize="12sp" android:lineSpacingExtra="2dp" />
+            <Button android:id="@+id/btn_clear_cache"
+                android:layout_width="match_parent" android:layout_height="44dp"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_pill"
+                android:textColor="@color/text_primary" android:textSize="14sp"
+                android:textAllCaps="false" android:text="@string/files_cache_clear" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="vertical"
+            android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/widget_settings_title" android:textColor="@color/text_primary"
+                android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/widget_add_note"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:text="@string/widget_settings_body"
+                android:textColor="@color/text_secondary" android:textSize="12sp"
+                android:lineSpacingExtra="2dp" />
+            <Button android:id="@+id/btn_add_widget"
+                android:layout_width="match_parent" android:layout_height="44dp"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_pill_active"
+                android:textColor="@color/on_brand" android:textSize="14sp"
+                android:textAllCaps="false" android:text="@string/widget_settings_add" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
 </LinearLayout>

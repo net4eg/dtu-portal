@@ -28,6 +28,8 @@ final class Dates {
         /** How long before the deadline to remind, in minutes. */
         int leadMinutes;
         boolean fired;
+        /** "schedule" when the app wrote it from a timetable; empty for what he typed. */
+        String source = "";
 
         JSONObject toJson() {
             JSONObject o = new JSONObject();
@@ -37,6 +39,7 @@ final class Dates {
                 o.put("at", at);
                 o.put("lead", leadMinutes);
                 o.put("fired", fired);
+                o.put("source", source);
             } catch (Exception ignored) {
             }
             return o;
@@ -49,6 +52,7 @@ final class Dates {
             e.at = o.optLong("at", 0L);
             e.leadMinutes = o.optInt("lead", 1440);
             e.fired = o.optBoolean("fired", false);
+            e.source = o.optString("source", "");
             return e;
         }
     }
@@ -96,6 +100,8 @@ final class Dates {
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString(KEY, array.toString()).apply();
+        // The widget shows the same list, and the launcher only redraws when told.
+        ExamWidget.refresh(context);
     }
 
     static void add(Context context, Entry entry) {

@@ -61,6 +61,15 @@ final class DatesScreen {
             View row = inflater.inflate(R.layout.item_date, list, false);
             TextView title = (TextView) row.findViewById(R.id.item_title);
             TextView when = (TextView) row.findViewById(R.id.item_when);
+            TextView source = (TextView) row.findViewById(R.id.item_source);
+            if (source != null) {
+                boolean fromSchedule = entry.source != null
+                        && entry.source.length() > 0;
+                source.setVisibility(fromSchedule ? View.VISIBLE : View.GONE);
+                if (fromSchedule) {
+                    source.setText(R.string.sched_source_schedule);
+                }
+            }
             title.setText(entry.title);
             when.setText(describe(host, entry));
             row.setOnClickListener(new View.OnClickListener() {

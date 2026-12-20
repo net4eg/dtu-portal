@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The expanded widget: a header with the app's name, its version, a bell and a menu, a
+     two-column grid of destinations that all exist in the app, the nearest dates, and one wide
+     primary button back to the home screen. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/widget_menu"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_menu"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/widget_menu" />
+        <ImageView
+            android:id="@+id/widget_logo"
+            android:layout_width="26dp"
+            android:layout_marginStart="6dp"
+            android:layout_height="26dp"
+            android:src="@drawable/ic_portal"
+            android:contentDescription="@null" />
+
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="start"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
+            <TextView
+                android:id="@+id/widget_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textSize="17sp"
+                android:fontFamily="sans-serif-medium" />
+            <TextView
+                android:id="@+id/widget_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+
+        <ImageView
+            android:id="@+id/widget_bell"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_bell"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/widget_notices" />
+    </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/widget_go_1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+            <ImageView
+                android:id="@+id/widget_go_1_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_portal"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/widget_go_1_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13.5sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/widget_go_1_chev"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_chevron"
+                android:contentDescription="@null" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/widget_go_2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+            <ImageView
+                android:id="@+id/widget_go_2_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_desktop"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/widget_go_2_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13.5sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/widget_go_2_chev"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_chevron"
+                android:contentDescription="@null" />
+        </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/widget_go_3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+            <ImageView
+                android:id="@+id/widget_go_3_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_folder"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/widget_go_3_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13.5sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/widget_go_3_chev"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_chevron"
+                android:contentDescription="@null" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/widget_go_4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+            <ImageView
+                android:id="@+id/widget_go_4_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_calendar"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/widget_go_4_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13.5sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/widget_go_4_chev"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_chevron"
+                android:contentDescription="@null" />
+        </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/widget_go_5"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+            <ImageView
+                android:id="@+id/widget_go_5_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_settings"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/widget_go_5_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13.5sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/widget_go_5_chev"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_chevron"
+                android:contentDescription="@null" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/widget_go_6"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+            <ImageView
+                android:id="@+id/widget_go_6_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_info"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/widget_go_6_label"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="6dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="13.5sp"
+                android:fontFamily="sans-serif-medium" />
+            <ImageView
+                android:id="@+id/widget_go_6_chev"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_chevron"
+                android:contentDescription="@null" />
+        </LinearLayout>
+        </LinearLayout>
+    <TextView
+        android:id="@+id/widget_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:visibility="gone"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/widget_primary"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:gravity="center">
+        <ImageView
+            android:id="@+id/widget_primary_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:src="@drawable/ic_home"
+            android:contentDescription="@null" />
+        <TextView
+            android:id="@+id/widget_primary_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+</LinearLayout>

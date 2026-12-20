@@ -248,6 +248,7 @@ public class MainActivity extends Activity {
         // Android decides when this runs; the app never holds a wake lock for it.
         UpdateJobService.schedule(this);
         // Alarms are cheap to re-arm and this also repairs anything lost to a reboot.
+        SeedDates.apply(this);
         Dates.scheduleAll(this);
         askForPermissions();
     }
@@ -308,6 +309,17 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        // The widget's two shortcut taps arrive here when the app is already in recents.
+        String site = intent.getStringExtra(EXTRA_SITE);
+        if ("1".equals(site)) {
+            intent.removeExtra(EXTRA_SITE);
+            openSite(getString(R.string.site1_title), getString(R.string.site1_url), KEY_SITE1);
+            return;
+        } else if ("2".equals(site)) {
+            intent.removeExtra(EXTRA_SITE);
+            openSite(getString(R.string.site2_title), getString(R.string.site2_url), KEY_SITE2);
+            return;
+        }
         long focus = intent.getLongExtra(EXTRA_FOCUS_DATE, 0L);
         if (focus != 0L) {
             DatesScreen.setFocus(focus);

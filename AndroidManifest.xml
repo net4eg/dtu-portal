@@ -49,6 +49,11 @@
         <activity android:name=".SuggestionsActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".FilesActivity" android:exported="false" />
+        <activity android:name=".WidgetConfigureActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <activity android:name=".NotificationsActivity" android:exported="false" />
         <activity android:name=".AddDateActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
@@ -96,9 +101,24 @@
         </receiver>
 
         <provider
+            android:name=".CacheFileProvider"
+            android:authorities="${applicationId}.cache"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <provider
             android:name=".UpdateFileProvider"
             android:authorities="${applicationId}.updates"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <receiver
+            android:name=".ExamWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_exam_info" />
+        </receiver>
     </application>
 </manifest>

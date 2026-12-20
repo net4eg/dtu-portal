@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="test_countdown_heading">معاينة في نسخة التجربة</string>
+    <string name="test_countdown_switch">شريحة العد التنازلي</string>
+    <string name="test_countdown_hours">الساعات المتبقية</string>
+    <string name="test_countdown_help">شغّل المعاينة واختار عدد الساعات المتبقية عشان تشوف الألوان.</string>
+    <string name="test_countdown_tap">دي معاينة بس، مفيش تحديث للتنزيل.</string>
+    <string name="test_countdown_hours_short">%1$s س</string>
+</resources>

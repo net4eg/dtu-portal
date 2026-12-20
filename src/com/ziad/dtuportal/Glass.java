@@ -2,6 +2,7 @@ package com.ziad.dtuportal;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
@@ -137,12 +138,36 @@ final class Glass {
         return null;
     }
 
+    /** The compact badge uses the same glass fill, lip and blur as other surfaces. */
+    static Drawable badgeSurface(Context context, int level) {
+        Resources res = context.getResources();
+        return surface(res, context.getTheme(), NAV_FILL[level], STROKE[level],
+                100, level, res.getDisplayMetrics().density);
+    }
+
+    static Drawable badgeOutline(Context context, int level, int outline) {
+        Resources res = context.getResources();
+        GradientDrawable shape = new GradientDrawable();
+        float density = res.getDisplayMetrics().density;
+        shape.setColor(res.getColor(NAV_FILL[level], context.getTheme()));
+        shape.setCornerRadius(100 * density);
+        shape.setStroke(Math.max(1, Math.round(density)), outline);
+        return shape;
+    }
+
+    static void bindBadgeBackdrop(BlurBackdrop backdrop, View source, int level) {
+        bindBackdrop(backdrop, source, 100, level);
+    }
+
     private static void bind(Activity activity, int id, View source, int cornerDp, int level) {
         View view = activity.findViewById(id);
         if (!(view instanceof BlurBackdrop)) {
             return;
         }
-        BlurBackdrop backdrop = (BlurBackdrop) view;
+        bindBackdrop((BlurBackdrop) view, source, cornerDp, level);
+    }
+
+    private static void bindBackdrop(BlurBackdrop backdrop, View source, int cornerDp, int level) {
         if (!BlurBackdrop.supported() || level == SOLID || source == null) {
             backdrop.setVisibility(View.GONE);
             return;

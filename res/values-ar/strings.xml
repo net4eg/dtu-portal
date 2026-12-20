@@ -295,6 +295,7 @@
         <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d دقيقة</item>
     </plurals>
+    <string name="update_chip">متبقي %1$s</string>
     <string name="section_login">تسجيل الدخول</string>
     <string name="login_title">افتح من غير كتابة</string>
     <string name="login_desc">التطبيق بيحفظ الجلسة اللي البوابة بتديها، عشان البوابة تفتح على طول من غير كتابة. الباسورد مش بيتحفظ في التطبيق.</string>
@@ -392,4 +393,51 @@
     <!-- Settings section headers, after the tidy-up -->
     <string name="section_look">الشكل والإحساس</string>
     <string name="section_notifications">التنبيهات والمواعيد</string>
+
+    <!-- Home-screen widget -->
+    <string name="widget_desc">الاختصارات السريعة وأقرب موعد على قائمتك</string>
+    <string name="widget_no_exam">مفيش مواعيد قريبة</string>
+    <string name="widget_exam_default">الموعد القادم</string>
+    <string-array name="widget_days">
+        <item>الأحد</item><item>الاثنين</item><item>الثلاثاء</item><item>الأربعاء</item>
+        <item>الخميس</item><item>الجمعة</item><item>السبت</item>
+    </string-array>
+    <string-array name="widget_months">
+        <item>يناير</item><item>فبراير</item><item>مارس</item><item>أبريل</item>
+        <item>مايو</item><item>يونيو</item><item>يوليو</item><item>أغسطس</item>
+        <item>سبتمبر</item><item>أكتوبر</item><item>نوفمبر</item><item>ديسمبر</item>
+    </string-array>
+
+    <!-- Appointments read from the schedule files -->
+    <string name="files_fetching_once">بيحمّل الملف مرة واحدة…</string>
+    <string name="sched_seed_exam">امتحان</string>
+    <string name="sched_seed_practical">امتحان عملي</string>
+    <string name="sched_source_schedule">من الجدول</string>
+    <string name="files_cache_title">الملفات المحفوظة</string>
+    <string name="files_cache_empty">مفيش ملفات محفوظة لسه. الملف بيتحفظ أول مرة تفتحه، وبعدها بيفتح على طول.</string>
+    <string name="files_cache_size_kb">%1$d كيلوبايت محفوظة على الموبايل. فتح أي ملف منهم تاني مش محتاج تنزيل.</string>
+    <string name="files_cache_size_mb">%1$s ميجابايت محفوظة على الموبايل. فتح أي ملف منهم تاني مش محتاج تنزيل.</string>
+    <string name="files_cache_clear">امسح الملفات المحفوظة</string>
+    <string name="files_cache_cleared">تم مسح الملفات المحفوظة</string>
+    <string name="widget_more">و%1$d كمان</string>
+    <string name="widget_refresh">تحديث</string>
+    <string name="widget_status_loading">بيحدّث…</string>
+    <string name="widget_status_stale">آخر تحديث %1$s</string>
+    <string name="widget_empty_hint">اضغط لإضافة موعد</string>
+    <string name="widget_config_title">إعدادات الودجت</string>
+    <string name="widget_mode_title">إيه اللي يظهر في الودجت ده؟</string>
+    <string name="widget_mode_all">كل المواعيد</string>
+    <string name="widget_mode_exams">الامتحانات بس</string>
+    <string name="widget_mode_nearest">أقرب موعد بس</string>
+    <string name="widget_config_hint">كل ودجت بيحتفظ باختياره، فتقدر تسيب واحد لكل المواعيد وواحد للامتحانات بس. اللانشر بيفتح الشاشة دي من إعدادات الودجت.</string>
+    <string name="widget_config_save">حفظ</string>
+    <string name="widget_all">عرض الكل ‹</string>
+    <string name="widget_notices">الإشعارات</string>
+    <string name="widget_menu">القائمة</string>
+    <string name="widget_primary">الصفحة الرئيسية</string>
+    <string name="widget_version_line">خدمات الطالب %1$s</string>
+    <string name="widget_settings_title">ويدجت الشاشة الرئيسية</string>
+    <string name="widget_settings_body">مواعيدك واختصاراتك على الشاشة الرئيسية، من غير ما تفتح التطبيق.</string>
+    <string name="widget_settings_add">أضف الويدجت</string>
+    <string name="widget_settings_manual">اللانشر ده مش بيدعم الإضافة من هنا. اضغط مطولاً على الشاشة الرئيسية، بعدين اختار Widgets، وبعدها بوابة الطالب.</string>
 </resources>

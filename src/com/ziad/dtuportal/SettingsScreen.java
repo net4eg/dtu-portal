@@ -27,6 +27,9 @@ final class SettingsScreen {
         final View root = LayoutInflater.from(host).inflate(R.layout.content_settings, null, false);
         final State state = new State();
         root.setTag(state);
+        if (PreviewCountdown.INCLUDED) {
+            PreviewCountdown.bind(host, root);
+        }
 
         TextView honesty = (TextView) root.findViewById(R.id.glass_desc);
         if (honesty != null) {
@@ -195,6 +198,29 @@ final class SettingsScreen {
             }
         });
 
+        View clearCache = root.findViewById(R.id.btn_clear_cache);
+        if (clearCache != null) {
+            clearCache.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    FileCache.clear(host);
+                    paintCache(host, root);
+                    Toast.makeText(host, R.string.files_cache_cleared, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        paintCache(host, root);
+
+        View addWidget = root.findViewById(R.id.btn_add_widget);
+        if (addWidget != null) {
+            addWidget.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    WidgetPinner.request(host, root);
+                }
+            });
+        }
+
         root.findViewById(R.id.btn_enable_exact).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -226,10 +252,28 @@ final class SettingsScreen {
         }
         paintExactAlarm(host, root);
         paintPermissions(host, root);
+        paintCache(host, root);
         TextView sessionStatus = (TextView) root.findViewById(R.id.session_status);
         if (sessionStatus != null) {
             sessionStatus.setText(SessionVault.anySaved(host)
                     ? R.string.session_status_saved : R.string.session_status_none);
+        }
+    }
+
+    /** How much room the file copies take, said in plain numbers. */
+    private static void paintCache(Activity host, View root) {
+        TextView size = (TextView) root.findViewById(R.id.files_cache_size);
+        if (size == null) {
+            return;
+        }
+        long bytes = FileCache.bytes(host);
+        if (bytes <= 0L) {
+            size.setText(R.string.files_cache_empty);
+        } else if (bytes < 1024L * 1024L) {
+            size.setText(host.getString(R.string.files_cache_size_kb, bytes / 1024L));
+        } else {
+            size.setText(host.getString(R.string.files_cache_size_mb,
+                    String.format(java.util.Locale.US, "%.1f", bytes / (1024.0 * 1024.0))));
         }
     }
 

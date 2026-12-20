@@ -37,6 +37,8 @@ public final class LocaleManager {
 
     public static void setLanguage(Context context, String language) {
         prefs(context).edit().putString(KEY_LANG, language).apply();
+        // The widget is drawn by the launcher, so it only follows a language change when told.
+        ExamWidget.refresh(context);
     }
 
     public static String getAppearance(Context context) {
@@ -45,6 +47,7 @@ public final class LocaleManager {
 
     public static void setAppearance(Context context, String appearance) {
         prefs(context).edit().putString(KEY_APPEARANCE, appearance).apply();
+        ExamWidget.refresh(context);
     }
 
     private static SharedPreferences prefs(Context context) {

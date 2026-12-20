@@ -109,7 +109,8 @@ public final class BlurBackdrop extends View {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (node == null || source == null || getWidth() == 0 || getHeight() == 0) {
+        if (node == null || !canvas.isHardwareAccelerated() || source == null
+                || getWidth() == 0 || getHeight() == 0) {
             return;
         }
         if (source.getWidth() == 0 || source.getHeight() == 0) {
