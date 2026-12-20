@@ -10,7 +10,7 @@
 <link rel="alternate" hreflang="en" href="https://net4eg.github.io/dtu-portal/en.html">
 <link rel="alternate" hreflang="x-default" href="https://net4eg.github.io/dtu-portal/">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#06101c">
+<meta name="theme-color" content="#050609">
 <meta name="application-name" content="Student Portal">
 <meta name="apple-mobile-web-app-title" content="Student Portal">
 
@@ -25,15 +25,21 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Student Portal app icon">
+<meta property="og:image:alt" content="Student Portal: an Android app for the university portals">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Student Portal: the university portals in one Android app">
+<meta name="twitter:description" content="The university platform and Ibn al-Haytham in one app. Free, direct download.">
 <meta name="twitter:image" content="https://net4eg.github.io/dtu-portal/og-en.jpg">
 
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -43,20 +49,20 @@
   "alternateName": ["بوابة الطالب"],
   "url": "https://net4eg.github.io/dtu-portal/en.html",
   "inLanguage": "en",
-  "publisher": { "@type": "Person", "name": "Ziad Mohamed" }
+  "publisher": { "@type": "Person", "name": "Ziad Mohamed" },
+  "about": { "@id": "https://net4eg.github.io/dtu-portal/#app" }
 }
 </script>
 </head>
 <body>
 
-<header class="site-head">
+<header class="top">
   <div class="wrap">
-    <a class="brand" href="en.html"><img src="icon.png" alt="Student Portal icon" width="30" height="30"> Student Portal</a>
+    <a class="brand" href="en.html"><img src="icon-32.png" alt="" width="26" height="26"> Student Portal</a>
     <nav class="nav">
-      <a href="#features">Features</a>
+      <a href="#app" class="hide-sm">The app</a>
       <a href="#install" class="hide-sm">Install</a>
       <a href="#faq" class="hide-sm">FAQ</a>
-      <a href="privacy.html">Privacy</a>
       <a href="./" class="lang" hreflang="ar" lang="ar">العربية</a>
     </nav>
   </div>
@@ -64,104 +70,146 @@
 
 <main>
 
-<section class="hero wrap">
-  <img class="icon" src="icon.png" alt="Student Portal app icon" width="104" height="104">
-  <p class="kicker">Free Android app for students</p>
-  <h1>Student Portal</h1>
-  <p class="sub" lang="ar" dir="rtl">بوابة الطالب</p>
-  <p class="lead">The university platform and Ibn al-Haytham in one app. Your login stays saved on your phone, files download properly, and dates come back to you as reminders.</p>
-  <div class="cta-row">
-    <a class="btn" href="https://github.com/net4eg/dtu-portal/releases/latest/download/dtu-portal-latest.apk" rel="noopener">Download the app</a>
-    <a class="btn ghost" href="#install">How to install</a>
-  </div>
-  <ul class="chips">
-    <li>Free</li>
-    <li>No ads</li>
-    <li>Android 6.0+</li>
-    <li>Arabic and English</li>
-  </ul>
-  <p class="note-small">The button downloads the latest APK directly. For the changelog, open the <a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">releases page</a>.</p>
-</section>
-
-<section id="features" class="wrap">
-  <div class="sec-head">
-    <h2>What is inside</h2>
-    <p>The things you open every day, in one place instead of hunting for links in a browser.</p>
-  </div>
-  <ul class="grid">
-    <li class="card"><h3>Both portals in one app</h3><p>The university platform and Ibn al-Haytham, each in its own screen.</p></li>
-    <li class="card"><h3>Saved login</h3><p>Sign in once and the app keeps your session. Your password is not stored on the phone.</p></li>
-    <li class="card"><h3>Updates from inside the app</h3><p>When a new version is out, the app tells you and downloads it. Updates are mandatory: you get 24 hours to install one, then the app will not open until you update.</p></li>
-    <li class="card"><h3>Reminders for dates and exams <span class="tag">experimental</span></h3><p>Reads dates from the pages and reminds you before them. You can turn it off.</p></li>
-    <li class="card"><h3>Course files</h3><p>Course files and sheets in one screen.</p></li>
-    <li class="card"><h3>Suggestions and problems</h3><p>Send a suggestion or a problem from inside the app, with a WhatsApp button when you need help faster.</p></li>
-    <li class="card"><h3>Dark mode</h3><p>Dark by default and easy on the eyes.</p></li>
-    <li class="card"><h3>Fingerprint or face lock</h3><p>Lock the app with your fingerprint or face, with the device PIN as fallback.</p></li>
-    <li class="card"><h3>Arabic and English</h3><p>Both languages are built in, and you can switch the language any time in Settings.</p></li>
-  </ul>
-</section>
-
-<section id="install" class="wrap">
-  <div class="sec-head">
-    <h2>How to install</h2>
-    <p>The app is not on Google Play, so you download it straight from here. Android will ask you to allow installing from the source you downloaded from (your browser or file manager). That is a routine permission for any app that is not from the Play Store, and it says nothing about the app being harmful.</p>
-  </div>
-  <ol class="steps">
-    <li>Tap <b>Download the app</b> above. The APK downloads straight to your phone's <b>Downloads</b> folder.</li>
-    <li>When the download finishes, open the file from the notification or from your phone's <b>Downloads</b> folder.</li>
-    <li>Android asks you to allow installing from this source (your browser or the <b>Files</b> app). Tap <b>Settings</b> and allow it, then go back.</li>
-    <li>Tap <b>Install</b>.</li>
-    <li>If Play Protect warns about or blocks the app, do not install it before you check the file as described below.</li>
-    <li>Open the app and sign in to both portals once. After that you go straight in.</li>
-  </ol>
-  <p class="note-small">If the button does not start the download, open the <a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">releases page</a> and download the latest APK from there.</p>
-
-  <div class="warn">
-    <h3>If Play Protect warns about the app</h3>
-    <p>Play Protect asks about apps whose source it does not recognise, and the warning on its own does not tell you whether the file is safe or not.</p>
-    <p>If it warns about or blocks the install, make sure the file came from the official link on this page or from the GitHub releases page, and that its size and SHA-256 match what the release lists. If Play Protect still blocks it, do not install it.</p>
-    <p>The app is open source: the code is on <a href="https://github.com/net4eg/dtu-portal" rel="noopener">GitHub</a>, and every release comes from that same account.</p>
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="kicker mono"><span class="dot"></span> Independent student app · Android</p>
+      <h1>
+        <span class="line">Both portals,</span>
+        <span class="line"><span class="accent">one app.</span></span>
+      </h1>
+      <p class="promise">The university platform and Ibn al-Haytham in one Android app. Sign in once, files download with their real names, dates come back as reminders. Free, no ads.</p>
+      <div class="cta">
+        <a class="pill" href="https://github.com/net4eg/dtu-portal/releases/latest/download/dtu-portal-latest.apk" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+          Download the app
+        </a>
+        <a class="alt" href="#install">How to install</a>
+      </div>
+      <p class="meta mono">
+        <span class="g">Version 1.5.7</span>
+        <span class="g"><bdi dir="ltr">3.8 MB</bdi></span>
+        <span class="g"><bdi dir="ltr">Android 6.0+</bdi></span>
+      </p>
+    </div>
+    <div class="portrait">
+      <span class="halo" aria-hidden="true"></span>
+      <div class="phone">
+        <img src="screens/1.jpg" alt="The home screen of the Student Portal app" width="760" height="1640" fetchpriority="high">
+      </div>
+    </div>
   </div>
 </section>
 
-<section id="faq" class="wrap">
-  <div class="sec-head">
-    <h2>FAQ</h2>
-    <p>If your question is not here, email the address below.</p>
-  </div>
-  <div class="faq">
-    <details><summary>Is it free?</summary><p>Yes, completely. No ads, no subscription, no paid version.</p></details>
-    <details><summary>Do I need an account?</summary><p>No. The app has no account of its own. You sign in with your university account inside each portal, and the app keeps the session on your phone.</p></details>
-    <details><summary>Does it collect data?</summary><p>It uses Firebase Analytics for usage numbers only: that the app opened, which screens, the app version and build number, and the Android version. The device model is not sent to analytics; it is only attached when you send a suggestion or a problem from the app. No advertising ID, and no data is sold. See the <a href="privacy.html">privacy page</a>.</p></details>
-    <details><summary>Which Android version?</summary><p>Android 6.0 (API 23) or newer.</p></details>
-    <details><summary>Is it an official university app?</summary><p>No. It is made by a student and is not affiliated with or endorsed by the university.</p></details>
-    <details><summary>How do updates work?</summary><p>The app checks GitHub for the latest release when it opens and in the background, then downloads a new version from inside the app. Updates are mandatory: you get 24 hours to install one, then the app will not open until you update. If there is no internet or GitHub cannot be reached, the app still opens.</p></details>
-    <details><summary>Does it work on iPhone?</summary><p>No. The app is Android only, Android 6.0 (API 23) or newer.</p></details>
+<hr class="hairline">
+
+<section id="app">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What's inside</h2>
+      <span class="mono">01 / Features</span>
+    </div>
+    <div class="feats">
+      <div class="feat">
+        <span class="n mono">01</span>
+        <h3>Both portals in one place</h3>
+        <p>The university platform and Ibn al-Haytham, each in its own screen inside the app, instead of hunting for the links in a browser.</p>
+      </div>
+      <div class="feat">
+        <span class="n mono">02</span>
+        <h3>A login that stays saved</h3>
+        <p>Sign in once and the app remembers your session. The password itself is never stored on the phone.</p>
+      </div>
+      <div class="feat">
+        <span class="n mono">03</span>
+        <h3>Files that download properly</h3>
+        <p>Course files arrive with their real names, with a notification showing size and progress, and a button that opens the file.</p>
+      </div>
+    </div>
+    <ul class="more">
+      <li><b>Date and exam reminders</b><span>Experimental, and you can switch it off in Settings</span></li>
+      <li><b>Updates from inside the app</b><span>It tells you about a new version and downloads it itself</span></li>
+      <li><b>Dark mode</b><span>The default, easy on the eyes at any hour</span></li>
+      <li><b>Fingerprint or face lock</b><span>With the device PIN as a fallback</span></li>
+      <li><b>Suggestion or problem</b><span>Sent from inside the app, with a WhatsApp button for faster help</span></li>
+      <li><b>Arabic and English</b><span>Switch language in Settings at any time</span></li>
+    </ul>
   </div>
 </section>
 
-<section id="screens" class="wrap">
-  <div class="sec-head">
-    <h2>Screens</h2>
-    <p>Real screens from the app on an Android phone.</p>
+<hr class="hairline">
+
+<section id="screens">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>See it running</h2>
+      <span class="mono">02 / From the app</span>
+    </div>
+    <ul class="shots">
+      <li><figure><a href="screens/2.jpg" target="_blank" rel="noopener"><img src="screens/2.jpg" alt="The side drawer: language, platform, Ibn al-Haytham, notifications, files, dates" loading="lazy" width="760" height="1640"></a><figcaption>Side drawer</figcaption></figure></li>
+      <li><figure><a href="screens/3.jpg" target="_blank" rel="noopener"><img src="screens/3.jpg" alt="The suggestions screen, suggestion tab" loading="lazy" width="760" height="1640"></a><figcaption>Suggestion</figcaption></figure></li>
+      <li><figure><a href="screens/4.jpg" target="_blank" rel="noopener"><img src="screens/4.jpg" alt="The suggestions screen, problem tab with the WhatsApp button" loading="lazy" width="760" height="1640"></a><figcaption>Problem</figcaption></figure></li>
+      <li><figure><a href="screens/5.jpg" target="_blank" rel="noopener"><img src="screens/5.jpg" alt="Settings: language, appearance, transparency, app lock" loading="lazy" width="760" height="1640"></a><figcaption>Settings</figcaption></figure></li>
+    </ul>
   </div>
-  <ul class="shots">
-    <li><figure><a href="screens/1.jpg" target="_blank" rel="noopener"><img src="screens/1.jpg" alt="Home screen: services and quick access" loading="lazy" width="760" height="1640"></a><figcaption>Home</figcaption></figure></li>
-    <li><figure><a href="screens/2.jpg" target="_blank" rel="noopener"><img src="screens/2.jpg" alt="Side drawer: language, platform, Ibn al-Haytham, notifications, files, dates" loading="lazy" width="760" height="1640"></a><figcaption>Drawer</figcaption></figure></li>
-    <li><figure><a href="screens/3.jpg" target="_blank" rel="noopener"><img src="screens/3.jpg" alt="Suggestions screen, suggestion tab" loading="lazy" width="760" height="1640"></a><figcaption>Suggestion</figcaption></figure></li>
-    <li><figure><a href="screens/4.jpg" target="_blank" rel="noopener"><img src="screens/4.jpg" alt="Suggestions screen, problem tab with a WhatsApp button" loading="lazy" width="760" height="1640"></a><figcaption>Problem</figcaption></figure></li>
-    <li><figure><a href="screens/5.jpg" target="_blank" rel="noopener"><img src="screens/5.jpg" alt="Settings: language, appearance, transparency, app lock" loading="lazy" width="760" height="1640"></a><figcaption>Settings</figcaption></figure></li>
-  </ul>
 </section>
 
-<section id="contact" class="wrap">
-  <div class="sec-head">
-    <h2>Contact</h2>
-    <p>Questions, suggestions or problems.</p>
+<hr class="hairline">
+
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Install in 3 steps</h2>
+      <span class="mono">03 / Download</span>
+    </div>
+    <ol class="steps">
+      <li>Tap <b>Download the app</b> above. The file arrives straight away, in the download notification or your <b>Downloads</b> folder.</li>
+      <li>Open the file. If Android asks you to allow installs from this source, tap <b>Settings</b>, allow it, come back and tap <b>Install</b>.</li>
+      <li>Open the app and sign in to both portals once. After that it opens straight in.</li>
+    </ol>
+    <div class="note">
+      <strong>If Play Protect warns about the app</strong>
+      <p>Play Protect asks about any app it doesn't recognise, and the warning on its own doesn't say whether the file is safe.</p>
+      <p>Check that the file came from the official link on this page or from the <a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">releases page</a>, and that its size and SHA-256 match the release page. If Play Protect still blocks the install, don't install it.</p>
+      <p>The app is open source: the code is on <a href="https://github.com/net4eg/dtu-portal" rel="noopener">GitHub</a>, and every release comes from the same account.</p>
+    </div>
   </div>
-  <div class="contact">
-    <div class="card"><h3>From inside the app</h3><p>The Suggestions screen has two tabs: a suggestion, or “I have a problem”. Every report carries the app version and device model so it can be fixed faster.</p></div>
-    <div class="card"><h3>By email</h3><p>Developer: <a class="email" href="mailto:7iad.mo@gmail.com">7iad.mo@gmail.com</a></p></div>
+</section>
+
+<hr class="hairline">
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Questions</h2>
+      <span class="mono">04 / Details</span>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Is it free?</summary>
+        <div class="a"><p>Yes, completely. No ads, no subscription, no paid tier.</p></div>
+      </details>
+      <details>
+        <summary>Do I need an account in the app?</summary>
+        <div class="a"><p>No. The app has no account of its own. You sign in with your university account inside each portal, and the app remembers the session on your phone.</p></div>
+      </details>
+      <details>
+        <summary>Is it an official university app?</summary>
+        <div class="a"><p>No. A student made it. It isn't run by the university or approved by it.</p></div>
+      </details>
+      <details>
+        <summary>Which Android version? Does it work on iPhone?</summary>
+        <div class="a"><p>Android 6.0 (API 23) or newer. iPhone: no, it's Android only.</p></div>
+      </details>
+      <details>
+        <summary>How do updates work?</summary>
+        <div class="a"><p>The app asks GitHub for the latest release when it opens and in the background, and when there's a new one it tells you and downloads it from inside the app. Updates are mandatory: you have 24 hours to update, after which the app won't open until you do. With no connection, or if GitHub is unreachable, the app still opens.</p></div>
+      </details>
+      <details>
+        <summary>Does it collect data?</summary>
+        <div class="a"><p>It uses Firebase Analytics for usage numbers only: that the app opened, the screens, the app version and build number, and the Android version. The device model isn't sent to analytics, and only arrives with a suggestion or problem report you send from the app. No advertising ID and no data selling. Details are on the <a href="privacy.html">privacy page</a>.</p></div>
+      </details>
+    </div>
   </div>
 </section>
 
@@ -169,13 +217,34 @@
 
 <footer>
   <div class="wrap">
-    <span>Student Portal · an independent student app, not affiliated with any university.</span>
-    <nav>
-      <a href="privacy.html">Privacy</a>
-      <a href="./" hreflang="ar" lang="ar">العربية</a>
-      <a href="https://github.com/net4eg/dtu-portal" rel="noopener">Source on GitHub</a>
-      <a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">All releases</a>
-    </nav>
+    <div class="foot-grid">
+      <div class="foot-brand-col">
+        <div class="foot-brand"><img src="icon.png" alt="" width="34" height="34"><b>Student Portal</b></div>
+        <p class="foot-note">An independent student app, not run by or approved by any university. Open source, no ads, no subscription.</p>
+      </div>
+      <div class="foot-col">
+        <h4 class="mono">Page</h4>
+        <ul>
+          <li><a href="#app">Features</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#faq">Questions</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4 class="mono">Links</h4>
+        <ul>
+          <li><a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">All releases</a></li>
+          <li><a href="https://github.com/net4eg/dtu-portal" rel="noopener">Code on GitHub</a></li>
+          <li><a href="mailto:7iad.mo@gmail.com" class="email">7iad.mo@gmail.com</a></li>
+          <li><a href="./" hreflang="ar" lang="ar">العربية</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-end">
+      <span class="mono">Student Portal · بوابة الطالب</span>
+      <span class="mono">Latest 1.5.7</span>
+    </div>
   </div>
 </footer>
 

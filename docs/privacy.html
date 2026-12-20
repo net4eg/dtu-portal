@@ -19,33 +19,29 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<link rel="stylesheet" href="styles.css?v=2">
-<style>
-  .policy{max-width:760px}
-  .policy h2{margin-top:38px}
-  .policy h3{margin:26px 0 6px;font-size:16.5px}
-  .policy p,.policy li{color:#cddcea;font-size:15.5px}
-  .policy ul{padding-inline-start:22px}
-  .policy li{margin-bottom:8px}
-  .policy .updated{color:var(--muted);font-size:14px}
-  .policy .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:22px 0}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+
 </head>
 <body>
 
-<header class="site-head">
+<header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="icon.png" alt="أيقونة بوابة الطالب" width="30" height="30"> بوابة الطالب</a>
+    <a class="brand" href="./"><img src="icon-32.png" alt="" width="26" height="26"> بوابة الطالب</a>
     <nav class="nav">
-      <a href="./">الرئيسية</a>
+      <a href="./" class="hide-sm">الرئيسية</a>
+      <a href="#app" class="hide-sm">التطبيق</a>
       <a href="en.html" class="lang" hreflang="en" lang="en">English</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap policy">
-  <section style="padding-top:44px">
-    <h1 style="font-size:clamp(1.7rem,4vw,2.3rem)">سياسة الخصوصية</h1>
+  <section>
+    <p class="mono" style="margin-bottom:14px">الخصوصية</p>
+    <h1>سياسة الخصوصية</h1>
     <p class="updated">آخر تحديث: 18 ديسمبر 2026</p>
 
     <div class="box">
@@ -113,12 +109,14 @@
 
 <footer>
   <div class="wrap">
-    <span>بوابة الطالب · تطبيق طالب مستقل، مش تابع لأي جامعة.</span>
-    <nav>
-      <a href="./">الرئيسية</a>
-      <a href="en.html" hreflang="en" lang="en">English</a>
-      <a href="https://github.com/net4eg/dtu-portal" rel="noopener">الكود على GitHub</a>
-    </nav>
+    <div class="foot-end" style="margin-top:0;border-top:0;padding-top:0">
+      <span class="mono">بوابة الطالب · تطبيق طالب مستقل، مش تابع لأي جامعة</span>
+      <nav class="nav" style="gap:18px">
+        <a href="./">الرئيسية</a>
+        <a href="en.html" hreflang="en" lang="en">English</a>
+        <a href="https://github.com/net4eg/dtu-portal" rel="noopener">GitHub</a>
+      </nav>
+    </div>
   </div>
 </footer>
 
