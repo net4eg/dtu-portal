@@ -1,5 +1,5 @@
-versionCode=58
-tag=1.6.0
-apk=dtu-portal-1.6.0-fcbb3635.apk
-SUMMARY_AR: ويدجت على الشاشة الرئيسية بأربع أحجام، وزرار في الإعدادات تضيفه على طول، والملفات بقت تفتح على طول من غير ما تحمل كل مرة.
-SUMMARY_EN: A home-screen widget in four sizes, a button in Settings to add it right away, and files that now open instantly instead of downloading every time.
+versionCode=59
+tag=1.6.1
+apk=dtu-portal-1.6.1-caa4e470.apk
+SUMMARY_AR: الإشعارات بقت تفتح الصفحة اللي بتتكلم عنها، والتطبيق بقى يفرق بين مشكلة في النت ومشكلة في المنصة، وزرار جديد يبعت التطبيق لصاحبك، وتقارير أعطال تلقائية تساعد في إصلاح المشاكل.
+SUMMARY_EN: Notifications now open the page they talk about, the app now tells a network problem apart from a portal problem, a new button sends the app to a friend, and automatic crash reports help fix problems.

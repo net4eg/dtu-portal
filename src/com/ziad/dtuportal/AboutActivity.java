@@ -77,6 +77,12 @@ public class AboutActivity extends Activity {
             }
         });
         findViewById(R.id.btn_contact).setOnClickListener(mail);
+        findViewById(R.id.btn_share).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                share();
+            }
+        });
     }
 
     private String versionName() {
@@ -95,5 +101,34 @@ public class AboutActivity extends Activity {
             return;
         }
         UpdateGate.enforce(this);
+    }
+
+    /**
+     * Sends the site link to a friend on WhatsApp, in one tap.
+     *
+     * <p>The message carries the site, not the APK: the site is the thing that stays right when a
+     * new version lands. WhatsApp is asked for directly; without it the phone's own share sheet
+     * takes over, and if neither exists he is told plainly instead of nothing happening.
+     */
+    private void share() {
+        String text = getString(R.string.share_text);
+        Intent whatsapp = new Intent(Intent.ACTION_VIEW,
+                android.net.Uri.parse("https://wa.me/?text=" + android.net.Uri.encode(text)));
+        whatsapp.setPackage("com.whatsapp");
+        try {
+            startActivity(whatsapp);
+            return;
+        } catch (ActivityNotFoundException ignored) {
+            // No WhatsApp on this phone; fall through to the system sheet.
+        } catch (Throwable ignored) {
+        }
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.share_chooser)));
+        } catch (Throwable ignored) {
+            Toast.makeText(this, R.string.share_missing, Toast.LENGTH_LONG).show();
+        }
     }
 }

@@ -7,6 +7,8 @@ plugins {
 def testBuild = System.getenv("DTU_TEST_BUILD") != null
 if (!testBuild) {
     apply plugin: 'com.google.gms.google-services'
+    // Crash reports need a Firebase config for this package, so they ride with google-services.
+    apply plugin: 'com.google.firebase.crashlytics'
 }
 
 def keystorePass = System.getenv("DTU_KEYSTORE_PASS")
@@ -20,8 +22,8 @@ android {
         applicationId testBuild ? "com.ziad.dtuportal.test" : "com.ziad.dtuportal"
         minSdk 23
         targetSdk 34
-        versionCode 58
-        versionName "1.6.0"
+        versionCode 59
+        versionName testBuild ? "1.6.1-test" : "1.6.1"
         manifestPlaceholders = [appLabel: testBuild ? "@string/app_name_test" : "@string/app_name"]
 
     }
@@ -74,4 +76,5 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.7.0')
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
 }

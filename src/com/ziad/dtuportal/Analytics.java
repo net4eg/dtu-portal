@@ -25,6 +25,8 @@ final class Analytics {
     /** A screen was opened: "home", "dates", "settings", "about", "files", "notices". */
     static void screen(Context context, String name) {
         send(context, "screen", "name", name);
+        // The same screen name rides along on a crash report, so it says where it happened.
+        Crash.screen(context, name);
     }
 
     /** A portal was opened: "site1" or "site2". */

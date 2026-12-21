@@ -125,6 +125,10 @@ public class LockActivity extends Activity {
     private void unlocked() {
         AppLock.markUnlocked();
         Intent next = new Intent(this, MainActivity.class);
+        String route = getIntent().getStringExtra(MainActivity.EXTRA_ROUTE);
+        if (route != null) {
+            next.putExtra(MainActivity.EXTRA_ROUTE, route);
+        }
         String site = getIntent().getStringExtra(MainActivity.EXTRA_SITE);
         if (site != null) {
             next.putExtra(MainActivity.EXTRA_SITE, site);

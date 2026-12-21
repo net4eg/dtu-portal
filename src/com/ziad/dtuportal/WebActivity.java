@@ -27,6 +27,7 @@ import android.webkit.SslErrorHandler;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.ValueCallback;
@@ -391,6 +392,18 @@ public class WebActivity extends Activity {
                 if (request.isForMainFrame()) {
                     failedUrl = request.getUrl() == null ? null : request.getUrl().toString();
                     showError(R.string.error_title, R.string.error_body);
+                    explainFailure(failedUrl);
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                            WebResourceResponse response) {
+                // The page answered, and the answer was "you are not signed in any more".
+                if (request.isForMainFrame() && response != null
+                        && (response.getStatusCode() == 401 || response.getStatusCode() == 403)) {
+                    failedUrl = request.getUrl() == null ? null : request.getUrl().toString();
+                    showError(R.string.err_session_title, R.string.err_session_body);
                 }
             }
 
@@ -839,6 +852,48 @@ public class WebActivity extends Activity {
         errorView.setVisibility(View.VISIBLE);
         webView.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);
+    }
+
+    /**
+     * Says which of the three things failed, instead of blaming his connection every time: no
+     * connection at all, a connection that is fine while the portal is not answering, or a portal
+     * that answers but no longer knows him. The check runs off the UI thread; the sentence is
+     * replaced when the answer arrives, and only if the error screen is still the one showing.
+     */
+    private void explainFailure(final String url) {
+        final String target = url != null && url.length() > 0 ? url : startUrl;
+        if (target == null || !(target.startsWith("http://") || target.startsWith("https://"))) {
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final boolean online = NetProbe.online(WebActivity.this);
+                final boolean reachable = online && NetProbe.reachable(target);
+                final String host = NetProbe.hostOf(target);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (errorView == null || errorView.getVisibility() != View.VISIBLE) {
+                            return;
+                        }
+                        if (!online) {
+                            errorTitle.setText(R.string.err_no_internet_title);
+                            errorBody.setText(R.string.err_no_internet_body);
+                        } else if (!reachable) {
+                            errorTitle.setText(R.string.err_portal_down_title);
+                            errorBody.setText(host.length() > 0
+                                    ? getString(R.string.err_portal_down_body, host)
+                                    : getString(R.string.err_portal_down_body,
+                                            getString(R.string.app_name)));
+                        } else {
+                            errorTitle.setText(R.string.err_session_title);
+                            errorBody.setText(R.string.err_session_body);
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     private void hideError() {

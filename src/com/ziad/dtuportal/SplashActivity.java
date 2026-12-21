@@ -40,6 +40,11 @@ public class SplashActivity extends Activity {
                 if (site != null) {
                     next.putExtra(MainActivity.EXTRA_SITE, site);
                 }
+                // A notification tap keeps its destination through the splash and the lock.
+                String route = getIntent().getStringExtra(MainActivity.EXTRA_ROUTE);
+                if (route != null) {
+                    next.putExtra(MainActivity.EXTRA_ROUTE, route);
+                }
                 startActivity(next);
                 overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
                 finish();

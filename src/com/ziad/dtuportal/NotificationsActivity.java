@@ -126,10 +126,9 @@ public class NotificationsActivity extends Activity {
             return;
         }
         if (NoticeLog.KIND_PUSH.equals(notice.kind)) {
-            // A pushed message is not a reminder and not an update: open the app itself.
-            Intent home = new Intent(this, MainActivity.class);
-            home.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(home);
+            // The message names the screen it is about; without one there is nothing to open,
+            // and the entry he is reading is the whole content.
+            Routes.open(this, notice.extra);
             return;
         }
         Intent intent = new Intent(this, MainActivity.class);

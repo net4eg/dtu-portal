@@ -102,6 +102,13 @@
                 android:textColor="@color/on_brand" android:textSize="14sp"
                 android:textAllCaps="false" android:text="@string/send_email" />
 
+            <Button android:id="@+id/btn_share"
+                android:layout_width="match_parent" android:layout_height="46dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_pill"
+                android:textColor="@color/text_primary" android:textSize="14sp"
+                android:textAllCaps="false" android:text="@string/share_button" />
+
             <TextView android:id="@+id/about_footer" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="20dp" android:gravity="center"
                 android:textColor="@color/text_secondary"

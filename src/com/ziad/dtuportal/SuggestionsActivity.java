@@ -62,6 +62,10 @@ public class SuggestionsActivity extends Activity {
     private static final int TIMEOUT_MS = 12000;
     private static final int DRAIN_LIMIT = 8192;
 
+    /** A push can ask for the problem tab: "problem" in this extra. */
+    public static final String EXTRA_MODE = "com.ziad.dtuportal.SUGGEST_MODE";
+    public static final String MODE_PROBLEM_KEY = "problem";
+
     private static final int MODE_SUGGESTION = 0;
     private static final int MODE_PROBLEM = 1;
 
@@ -127,6 +131,10 @@ public class SuggestionsActivity extends Activity {
                 finish();
             }
         });
+
+        if (MODE_PROBLEM_KEY.equals(getIntent().getStringExtra(EXTRA_MODE))) {
+            selectMode(MODE_PROBLEM);
+        }
 
         modeSuggestion.setOnClickListener(new View.OnClickListener() {
             @Override

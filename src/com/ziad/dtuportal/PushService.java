@@ -32,6 +32,10 @@ public class PushService extends FirebaseMessagingService {
     static final String OLD_CHANNEL_ID = "dtu_updates";
     static final String TOPIC = "all-users";
 
+    /** What a pushed message is about, so a tap can land on the right screen. */
+    static final String TYPE_ANNOUNCEMENT = "announcement";
+    static final String TYPE_UPDATE = "update";
+
     /** Called on every app start: the channel exists and this install is on the topic. */
     static void start(Context context) {
         if (context == null) {
@@ -95,16 +99,29 @@ public class PushService extends FirebaseMessagingService {
                 title = context.getString(R.string.app_name);
             }
             String text = body == null ? "" : body;
+            // What the message is about. An old push carries no marker, and an unknown one is
+            // treated as an announcement, so a tap always lands somewhere real.
+            String type = data == null ? null : data.get("type");
+            if (!TYPE_UPDATE.equals(type)) {
+                type = TYPE_ANNOUNCEMENT;
+            }
+            // Which screen the message points at. Only the app's own screens are allowed; a
+            // message that names nothing, or names something this build does not know, falls
+            // back exactly as before - an update to the update screen, anything else to the list.
+            String destination = data == null ? null : data.get("destination");
+            if (!Routes.known(destination)) {
+                destination = TYPE_UPDATE.equals(type) ? Routes.UPDATE : Routes.NOTICES;
+            }
             // The same message also goes into the app's own list, so it is still there
             // after the phone's notification is swiped away.
-            NoticeLog.add(context, NoticeLog.KIND_PUSH, title, text, 0L, "");
-            show(context, title, text);
+            NoticeLog.add(context, NoticeLog.KIND_PUSH, title, text, 0L, destination);
+            show(context, title, text, destination);
         } catch (Throwable ignored) {
             // A message that cannot be drawn must never take the app down with it.
         }
     }
 
-    private void show(Context context, String title, String body) {
+    private void show(Context context, String title, String body, String destination) {
         NotificationManager manager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) {
@@ -117,9 +134,12 @@ public class PushService extends FirebaseMessagingService {
         }
         createChannel(context);
         // The splash screen, not the main one: the app lock still asks for the fingerprint.
+        // The route rides along, so the tap lands on what the message is about.
         Intent open = new Intent(context, SplashActivity.class);
+        open.putExtra(MainActivity.EXTRA_ROUTE, destination);
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pending = PendingIntent.getActivity(context, 0, open,
+        PendingIntent pending = PendingIntent.getActivity(context,
+                (int) (System.currentTimeMillis() % 100000), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, CHANNEL_ID)

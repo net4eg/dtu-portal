@@ -30,6 +30,8 @@ public class MainActivity extends Activity {
     public static final String EXTRA_UPDATE = "com.ziad.dtuportal.UPDATE_PROMPT";
     /** Which section of the bar to open, when another screen asks for one. */
     public static final String EXTRA_TAB = "com.ziad.dtuportal.TAB";
+    /** Where a tapped notification wants the app to land: "update" or "notices". */
+    public static final String EXTRA_ROUTE = "com.ziad.dtuportal.ROUTE";
     /** A saved date to highlight on Dates, set from a reminder or the notices list. */
     public static final String EXTRA_FOCUS_DATE = "com.ziad.dtuportal.FOCUS_DATE";
 
@@ -236,6 +238,7 @@ public class MainActivity extends Activity {
             if (wanted != currentTab) {
                 showTab(wanted, false);
             }
+            routeFrom(getIntent());
         } else if (currentTab != Nav.TAB_HOME) {
             // Coming back from a relaunch (language or appearance change): reopen the same
             // section instead of dropping him on Home.
@@ -330,12 +333,43 @@ public class MainActivity extends Activity {
         } else if (focus != 0L) {
             showTab(Nav.TAB_DATES);
         }
+        routeFrom(intent);
         if (intent.getBooleanExtra(EXTRA_UPDATE, false)) {
             // The app was already running when the notification was tapped.
             intent.removeExtra(EXTRA_UPDATE);
             if (!UpdateGate.enforce(this)) {
                 UpdateChecker.showUpdateFlow(this);
             }
+        }
+    }
+
+    /**
+     * A tapped notification says what it was about, and the app opens that. A message with no
+     * marker, or one this build does not know, simply leaves the app on Home - a tap can never
+     * land on a blank screen.
+     */
+    private void routeFrom(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        String route = intent.getStringExtra(EXTRA_ROUTE);
+        if (route == null) {
+            return;
+        }
+        intent.removeExtra(EXTRA_ROUTE);
+        // Its own sections are switched in place; anything else is opened as its own screen.
+        if (Routes.PLATFORM.equals(route)) {
+            openSite(getString(R.string.site1_title), getString(R.string.site1_url), KEY_SITE1);
+        } else if (Routes.HAITHAM.equals(route)) {
+            openSite(getString(R.string.site2_title), getString(R.string.site2_url), KEY_SITE2);
+        } else if (Routes.DATES.equals(route)) {
+            showTab(Nav.TAB_DATES);
+        } else if (Routes.SETTINGS.equals(route)) {
+            showTab(Nav.TAB_SETTINGS);
+        } else if (Routes.HOME.equals(route)) {
+            showTab(Nav.TAB_HOME);
+        } else {
+            Routes.open(this, route);
         }
     }
 

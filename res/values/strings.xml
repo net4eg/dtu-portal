@@ -53,7 +53,7 @@
     <string name="contact">Contact</string>
     <string name="version_label">Version</string>
     <string name="built_for">Not published to any app store.</string>
-    <string name="privacy_note">Counts basic usage only: how many times the app is opened, which screen was opened, and which portal was opened. Those counts go to Google (Firebase Analytics) under a random app ID. No name, no email, no university data, no advertising ID, and no tracking of you in other apps. No ads.</string>
+    <string name="privacy_note">The app sends two things to Google (Firebase): simple usage counts - how many times it opened, which screen opened, which portal opened - and automatic crash reports when it closes unexpectedly, carrying the type of fault, the screen it happened on, the app version and the phone model. Both carry a random app ID. No name, no email, no university data, no page content, no advertising ID, and no tracking of you in other apps. No ads.</string>
     <string name="send_email">Send email</string>
     <string name="exact_title">Reminders arrive on time</string>
     <string name="exact_enabled_chip">Enabled</string>
@@ -424,4 +424,14 @@
     <string name="widget_settings_body">Your dates and shortcuts on the home screen, without opening the app.</string>
     <string name="widget_settings_add">Add the widget</string>
     <string name="widget_settings_manual">This launcher cannot add it from here. Long-press the home screen, choose Widgets, then Student portal.</string>
+    <string name="err_no_internet_title">No internet connection</string>
+    <string name="err_no_internet_body">Wi-Fi or mobile data is off. Connect to the internet and try again.</string>
+    <string name="err_portal_down_title">The platform is not responding</string>
+    <string name="err_portal_down_body">Your connection is fine, but %1$s is not answering right now. That is the platform side, not the app - try again in a while.</string>
+    <string name="err_session_title">You need to sign in again</string>
+    <string name="err_session_body">The platform answered, but the session has expired. Sign in again and continue.</string>
+    <string name="share_button">Send the app to a friend</string>
+    <string name="share_chooser">Send the app</string>
+    <string name="share_missing">No app on this phone can send the message.</string>
+    <string name="share_text">Try the Student Portal app: the platform, Ibn Al-Haytham, files and dates in one app.\nhttps://net4eg.github.io/dtu-portal/\nIf Android warns that the app is not from the store, that is normal - tap Install.</string>
 </resources>

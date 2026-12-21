@@ -47,7 +47,7 @@
     <string name="contact">التواصل</string>
     <string name="version_label">الإصدار</string>
     <string name="built_for">غير منشور على أي متجر تطبيقات.</string>
-    <string name="privacy_note">التطبيق بيعدّ استخدامات بسيطة بس: كام مرة اتفتح، وأنهي شاشة اتفتحت، وأنهي بوابة اتفتحت. الأرقام دي بتوصل لجوجل (Firebase Analytics) بمعرّف عشوائي للتطبيق. مفيش اسمك ولا إيميلك ولا أي بيانات جامعية، ومفيش معرّف إعلانات ولا تتبع ليك في تطبيقات تانية. ولا إعلانات.</string>
+    <string name="privacy_note">التطبيق بيبعت حاجتين لجوجل (Firebase): عدّ استخدامات بسيط — كام مرة اتفتح، وأنهي شاشة اتفتحت، وأنهي بوابة اتفتحت — وتقارير أعطال تلقائية لما التطبيق يقفل فجأة، فيها نوع العطل والشاشة اللي حصل فيها وإصدار التطبيق ونوع الموبايل. الاتنين بمعرّف عشوائي للتطبيق. مفيش اسمك ولا إيميلك ولا أي بيانات جامعية ولا محتوى الصفحات، ومفيش معرّف إعلانات ولا تتبع ليك في تطبيقات تانية. ولا إعلانات.</string>
     <string name="send_email">إرسال بريد</string>
     <string name="exact_title">التذكيرات تصل في وقتها</string>
     <string name="exact_enabled_chip">مفعّلة</string>
@@ -440,4 +440,14 @@
     <string name="widget_settings_body">مواعيدك واختصاراتك على الشاشة الرئيسية، من غير ما تفتح التطبيق.</string>
     <string name="widget_settings_add">أضف الويدجت</string>
     <string name="widget_settings_manual">اللانشر ده مش بيدعم الإضافة من هنا. اضغط مطولاً على الشاشة الرئيسية، بعدين اختار Widgets، وبعدها بوابة الطالب.</string>
+    <string name="err_no_internet_title">مفيش اتصال بالإنترنت</string>
+    <string name="err_no_internet_body">الواي فاي أو بيانات الموبايل مش شغالة. وصّل النت وجرب تاني.</string>
+    <string name="err_portal_down_title">المنصة مش بترد</string>
+    <string name="err_portal_down_body">اتصالك بالنت شغال، بس %1$s مش بيرد دلوقتي. المشكلة في المنصة نفسها مش في التطبيق، جرب تاني بعد شوية.</string>
+    <string name="err_session_title">محتاج تسجل دخول تاني</string>
+    <string name="err_session_body">المنصة ردّت، بس الجلسة انتهت. سجّل دخول من جديد وكمّل.</string>
+    <string name="share_button">ابعت التطبيق لصاحبك</string>
+    <string name="share_chooser">ابعت التطبيق</string>
+    <string name="share_missing">مفيش تطبيق يبعت الرسالة على الموبايل ده.</string>
+    <string name="share_text">جرّب تطبيق بوابة الطالب: المنصة وابن الهيثم والملفات والمواعيد في تطبيق واحد.\nhttps://net4eg.github.io/dtu-portal/\nلو ظهرلك تحذير إن التطبيق مش من المتجر، ده طبيعي — اضغط تثبيت.</string>
 </resources>
