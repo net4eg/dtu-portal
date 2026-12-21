@@ -21,6 +21,32 @@ on:
         required: false
         default: "all-users"
         type: string
+      type:
+        description: "announcement: an ordinary message. update: the update prompt."
+        required: false
+        default: "announcement"
+        type: choice
+        options:
+          - announcement
+          - update
+      destination:
+        description: "Screen the tap opens. none lets the app choose its own default."
+        required: false
+        default: "none"
+        type: choice
+        options:
+          - none
+          - home
+          - platform
+          - haitham
+          - files
+          - dates
+          - suggestions
+          - suggestions_problem
+          - settings
+          - about
+          - notices
+          - update
       dry_run:
         description: "Validate only, do not deliver"
         required: false
@@ -47,6 +73,8 @@ jobs:
           TITLE: ${{ inputs.title }}
           BODY: ${{ inputs.body }}
           TOPIC: ${{ inputs.topic }}
+          TYPE: ${{ inputs.type }}
+          DESTINATION: ${{ inputs.destination }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
@@ -54,19 +82,27 @@ jobs:
           # message to the app, which draws it in its own channel and also keeps
           # it in the in-app list. A notification block would be drawn by Android
           # itself while the app is closed, and the app would never see it.
+          # type and destination ride along only when they say something other than the
+          # app's own default, so a run that leaves both alone sends exactly the payload
+          # this workflow has always sent: {title, body} and nothing else.
           payload=$(jq -n \
             --arg topic "$TOPIC" \
             --arg title "$TITLE" \
             --arg body "$BODY" \
+            --arg type "$TYPE" \
+            --arg destination "$DESTINATION" \
             --argjson dry "$DRY_RUN" \
             '{
               validate_only: $dry,
               message: {
                 topic: $topic,
-                data: { title: $title, body: $body },
+                data: ({ title: $title, body: $body }
+                       + (if $type != "" and $type != "announcement" then { type: $type } else {} end)
+                       + (if $destination != "" and $destination != "none" then { destination: $destination } else {} end)),
                 android: { priority: "HIGH" }
               }
             }')
+          echo "Payload: $payload"
           code=$(curl -sS -o "$RUNNER_TEMP/fcm-response.json" -w '%{http_code}' \
             -X POST "https://fcm.googleapis.com/v1/projects/dtu-portal/messages:send" \
             -H "Authorization: Bearer $ACCESS_TOKEN" \
