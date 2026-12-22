@@ -4,9 +4,13 @@ name: Release alias
 # bytes as the versioned APK. The website's download button points at
 # /releases/latest/download/dtu-portal-latest.apk, so without this asset that button 404s.
 #
-# It also makes every published release mandatory: a release whose notes carry no force line
-# gets force=1 appended, so each phone gets the 24 hour grace and then has to update. A release
-# that should not be mandatory writes force=0 in its own notes and is left as written.
+# It also keeps two things right on every published release, so neither has to be remembered by
+# hand:
+#   - a numbered APK asset, dtu-portal-<tag>-<versionCode>.apk. The app reads its build number out
+#     of the asset name, so a release without one can never start the mandatory update.
+#   - force=1 in the notes, which is what makes a release mandatory: each phone gets 24 hours of
+#     grace from the first check that sees it, then has to update. A release that should not be
+#     mandatory writes force=0 in its own notes and is left as written.
 #
 # A re-run replaces the existing alias instead of failing. A release with no versioned APK is
 # warned about and left alone: the release is already published, and a missing alias must never
@@ -35,6 +39,43 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
+      - name: Make sure the APK asset carries the build number
+        if: github.event_name == 'release'
+        run: |
+          set -euo pipefail
+          echo "tag=$TAG"
+
+          # The app reads the build number out of the asset name: "dtu-portal-1.6.2-62.apk" is
+          # build 62, while "dtu-portal-1.6.2.apk" and a commit hash carry none. A release with no
+          # numbered asset can never trigger the mandatory update, so every release gets one.
+          assets=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[].name')
+          if echo "$assets" | grep -qiE -- '-[0-9]+\.apk$'; then
+            echo "A numbered APK asset already exists; nothing to do."
+            exit 0
+          fi
+          source=$(echo "$assets" | grep -iE '\.apk$' | grep -v '^dtu-portal-latest\.apk$' | head -n1 || true)
+          if [ -z "$source" ]; then
+            echo "::warning::No APK asset on release $TAG; nothing to number."
+            exit 0
+          fi
+          echo "Source asset: $source"
+
+          # The build number is the versionCode of the version.txt shipped with the same release.
+          code=""
+          if gh release download "$TAG" --pattern version.txt --dir "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            code=$(sed -n 's/^versionCode=\([0-9]\{1,\}\).*/\1/p' "$RUNNER_TEMP/version.txt" | head -n1)
+          fi
+          if [ -z "$code" ]; then
+            echo "::warning::No versionCode in version.txt on $TAG; leaving the asset name alone."
+            exit 0
+          fi
+
+          target="dtu-portal-${TAG}-${code}.apk"
+          gh release download "$TAG" --pattern "$source" --dir "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY"
+          cp "$RUNNER_TEMP/$source" "$RUNNER_TEMP/$target"
+          gh release upload "$TAG" "$RUNNER_TEMP/$target" --clobber -R "$GITHUB_REPOSITORY"
+          echo "Attached $target"
+
       - name: Make the release mandatory unless its notes say otherwise
         if: github.event_name == 'release'
         run: |
