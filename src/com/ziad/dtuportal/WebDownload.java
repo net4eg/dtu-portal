@@ -107,6 +107,23 @@ final class WebDownload {
     }
 
     /** Builds the request and gives it to the system downloader. False means nothing started. */
+    /** The folder a batch writes into, under Downloads. Null for an ordinary download. */
+    private static volatile String batchFolder;
+    /** A batch he asked to run on Wi-Fi only, applied to every file it starts. */
+    private static volatile boolean batchWifiOnly;
+
+    static void setFolder(String folder) {
+        batchFolder = folder == null || folder.trim().length() == 0 ? null : folder.trim();
+    }
+
+    static void clearFolder() {
+        batchFolder = null;
+    }
+
+    static void setWifiOnly(boolean wifiOnly) {
+        batchWifiOnly = wifiOnly;
+    }
+
     private static long enqueue(Context context, String url, String userAgent, String referer,
                                 String name, String mimeType) {
         return enqueue(context, url, userAgent, referer, name, mimeType, false);
@@ -157,7 +174,7 @@ final class WebDownload {
             // Android's channel cannot be made to sound or to carry an «افتح الملف» action. The
             // system's entry shows the same progress while it runs and is gone once it is done.
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-            if (wifiOnly) {
+            if (wifiOnly || batchWifiOnly) {
                 // The phone's own downloader waits for Wi-Fi by itself, even with the app closed.
                 request.setAllowedOverMetered(false);
                 request.setAllowedOverRoaming(false);
@@ -167,7 +184,14 @@ final class WebDownload {
                 // The phone's own Downloads folder, which needs no permission from Android 10 on.
                 // A second copy of the same lecture gets " (1)" instead of failing.
                 String unique = DownloadSaver.uniqueMediaName(context.getContentResolver(), name);
-                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, unique);
+                // A course batch keeps its files together in one folder named after the subject.
+                String folder = batchFolder;
+                if (folder != null) {
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                            folder + "/" + unique);
+                } else {
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, unique);
+                }
             } else {
                 // Older phones want a storage permission for the public folder; the app's own
                 // Download folder needs none, and the finished notification still opens the file.

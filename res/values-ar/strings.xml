@@ -475,4 +475,21 @@
     <string name="batch_retry">جرّب تاني</string>
     <string name="files_share_missing">مش قادر أشارك الملف ده</string>
     <string name="batch_question">فيه %1$d ملفات بحجم %2$s. تنزلهم دلوقتي على بيانات الموبايل؟</string>
+
+    <!-- نزّل ملفات المادة: the batch on a course page -->
+    <string name="bulk_action">نزّل ملفات المادة</string>
+    <string name="bulk_continue">كمّل الباقي</string>
+    <string name="bulk_stop">إيقاف</string>
+    <string name="bulk_ready">%1$d ملفات جاهزة</string>
+    <string name="bulk_ready_closed">%1$d ملفات جاهزة، و%2$d انتهى موعده</string>
+    <string name="bulk_folder_line">هتتحفظ جوه التحميلات، في مجلد اسمه: %1$s</string>
+    <string name="bulk_now">حمّلهم دلوقتي</string>
+    <string name="bulk_wifi">على الواي فاي بس</string>
+    <string name="bulk_running">بينزّل %1$d من %2$d…</string>
+    <string name="bulk_summary">خلص: %1$d نزلوا، %2$d فشل، %3$d انتهى موعده</string>
+    <string name="bulk_stopped">وقفنا عند %1$d من %2$d — اضغط «كمّل الباقي»</string>
+    <string name="bulk_stopped_page">وقفنا: الصفحة مش زي ما كانت. اضغط «كمّل الباقي» لما ترجع.</string>
+    <string name="bulk_stopped_by_him">وقفت التحميل. الباقي محفوظ.</string>
+    <string name="bulk_nothing">مفيش ملفات</string>
+    <string name="cancel">إلغاء</string>
 </resources>

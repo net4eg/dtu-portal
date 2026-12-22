@@ -369,6 +369,8 @@ public class WebActivity extends Activity {
                 injectDownloadHint();
                 paintDatesFeature();
                 trackSession(url);
+                // Course pages: does this one hold files, and is a batch waiting on it?
+                CourseFiles.pageReady(WebActivity.this, view);
                 // Pages that usually carry dates are read and filed automatically, once each.
                 if (looksLikeDatesPage(url)) {
                     autoAdd(url);
@@ -467,9 +469,22 @@ public class WebActivity extends Activity {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition,
                                         String mimeType, long contentLength) {
+                // A batch presses one row at a time and waits for exactly this call.
+                CourseFiles.downloadStarted();
                 startDownload(url, userAgent, contentDisposition, mimeType);
             }
         });
+
+        // The strip that offers «نزّل ملفات المادة» on a course page.
+        View bulk = findViewById(R.id.btn_bulk);
+        if (bulk != null) {
+            bulk.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    CourseFiles.confirm(WebActivity.this, webView);
+                }
+            });
+        }
     }
 
     /**
@@ -964,6 +979,8 @@ public class WebActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        // A running batch needs this screen: it stops here and keeps the rest for one more tap.
+        CourseFiles.detach();
         unwatchDownloads();
         CookieManager.getInstance().flush();
     }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «نزّل ملفات المادة»: what the page holds, where the files go, and the one choice that
+     matters before anything starts - now, or on Wi-Fi only. No sizes, because a size is not
+     known until a file begins. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:background="@drawable/bg_card" android:padding="22dp">
+    <TextView android:id="@+id/bulk_title"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/text_primary" android:textSize="17sp"
+        android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/bulk_body"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:textColor="@color/text_primary"
+        android:textSize="14sp" android:lineSpacingExtra="4dp" />
+    <TextView android:id="@+id/bulk_folder"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textColor="@color/text_secondary"
+        android:textSize="12sp" android:lineSpacingExtra="3dp" />
+    <TextView android:id="@+id/bulk_now"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="18dp" android:gravity="center"
+        android:background="@drawable/bg_pill_active"
+        android:paddingTop="13dp" android:paddingBottom="13dp"
+        android:text="@string/bulk_now" android:textColor="@color/on_brand"
+        android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/bulk_wifi"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:gravity="center"
+        android:background="@drawable/bg_pill"
+        android:paddingTop="13dp" android:paddingBottom="13dp"
+        android:text="@string/bulk_wifi" android:textColor="@color/text_primary"
+        android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/bulk_cancel"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:gravity="center"
+        android:paddingTop="11dp" android:paddingBottom="11dp"
+        android:text="@string/cancel" android:textColor="@color/text_secondary"
+        android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+</LinearLayout>

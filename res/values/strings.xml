@@ -459,4 +459,21 @@
     <string name="batch_retry">Try again</string>
     <string name="files_share_missing">Could not share this file</string>
     <string name="batch_question">That is %1$d files, %2$s. Download them now on mobile data?</string>
+
+    <!-- Batch download on a course page -->
+    <string name="bulk_action">Download the subject\'s files</string>
+    <string name="bulk_continue">Continue</string>
+    <string name="bulk_stop">Stop</string>
+    <string name="bulk_ready">%1$d files ready</string>
+    <string name="bulk_ready_closed">%1$d files ready, %2$d closed</string>
+    <string name="bulk_folder_line">They go into Downloads, in a folder named: %1$s</string>
+    <string name="bulk_now">Download them now</string>
+    <string name="bulk_wifi">On Wi-Fi only</string>
+    <string name="bulk_running">Downloading %1$d of %2$d…</string>
+    <string name="bulk_summary">Done: %1$d downloaded, %2$d failed, %3$d closed</string>
+    <string name="bulk_stopped">Stopped at %1$d of %2$d - tap Continue</string>
+    <string name="bulk_stopped_page">Stopped: the page is not what it was. Tap Continue when it is back.</string>
+    <string name="bulk_stopped_by_him">Stopped. The rest is kept.</string>
+    <string name="bulk_nothing">No files here</string>
+    <string name="cancel">Cancel</string>
 </resources>
