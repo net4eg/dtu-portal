@@ -37,6 +37,10 @@ public class MainActivity extends Activity {
 
     private static final String KEY_SITE1 = "site1";
     private static final String KEY_SITE2 = "site2";
+    /** The quick tiles keep their own zoom, mode and analytics, apart from the platform itself. */
+    private static final String KEY_FILES = "files";
+    private static final String KEY_EXAMS = "exams";
+    private static final String KEY_HOMEWORK = "homework";
 
     private static final String PREFS = "dtu_portal_prefs";
     private static final String STATE_TAB = "open_tab";
@@ -125,9 +129,9 @@ public class MainActivity extends Activity {
         });
 
         // 2. Quick access: the portal pages that are not the two portals above.
-        portalTile(R.id.qa_files, R.string.qa_files, R.string.url_files);
-        portalTile(R.id.qa_exams, R.string.qa_exams, R.string.url_exams);
-        portalTile(R.id.qa_homework, R.string.qa_homework, R.string.url_homework);
+        portalTile(R.id.qa_files, R.string.qa_files, R.string.url_files, KEY_FILES);
+        portalTile(R.id.qa_exams, R.string.qa_exams, R.string.url_exams, KEY_EXAMS);
+        portalTile(R.id.qa_homework, R.string.qa_homework, R.string.url_homework, KEY_HOMEWORK);
 
         findViewById(R.id.row_files).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -494,7 +498,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void portalTile(int id, final int titleRes, final int urlRes) {
+    private void portalTile(int id, final int titleRes, final int urlRes, final String key) {
         View tile = findViewById(id);
         if (tile == null) {
             return;
@@ -502,7 +506,7 @@ public class MainActivity extends Activity {
         tile.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openSite(getString(titleRes), getString(urlRes), KEY_SITE1);
+                openSite(getString(titleRes), getString(urlRes), key);
             }
         });
     }

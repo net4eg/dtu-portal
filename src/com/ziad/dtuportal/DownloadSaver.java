@@ -165,10 +165,19 @@ final class DownloadSaver {
     /** The download itself: called by the service on its own thread. */
     static void run(Context context, String url, String userAgent, String contentDisposition,
                     String mimeType, String referer, NameHint hint, Listener listener) {
+        run(context, url, userAgent, contentDisposition, mimeType, referer, hint, listener, null);
+    }
+
+    /**
+     * The same, into a folder under Downloads when a course batch asked for one, so a file the
+     * service takes over still lands with its subject instead of in the Downloads root.
+     */
+    static void run(Context context, String url, String userAgent, String contentDisposition,
+                    String mimeType, String referer, NameHint hint, Listener listener, String folder) {
         final String[] state = new String[]{""};
         try {
             Result result = fetch(context, url, userAgent, contentDisposition, mimeType, referer,
-                    hint == null ? NameHint.EMPTY : hint, listener, state);
+                    hint == null ? NameHint.EMPTY : hint, listener, state, folder);
             if (result == null) {
                 listener.onFailed(state[0]);
                 return;
@@ -295,7 +304,8 @@ final class DownloadSaver {
     /** One request that resolves the real headers, then one stream that writes the file. */
     private static Result fetch(Context context, String url, String userAgent,
                                 String contentDisposition, String mimeType, String referer,
-                                NameHint hint, Listener listener, String[] state) throws Exception {
+                                NameHint hint, Listener listener, String[] state, String folder)
+            throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(url).openConnection();
@@ -374,9 +384,9 @@ final class DownloadSaver {
                     state[0] = name;
                 }
                 if (Build.VERSION.SDK_INT >= 29) {
-                    return writeToMediaStore(context, in, name, type, listener, total, where);
+                    return writeToMediaStore(context, in, name, type, listener, total, where, folder);
                 }
-                return writeToFolder(context, in, name, type, listener, total, where);
+                return writeToFolder(context, in, name, type, listener, total, where, folder);
             } finally {
                 closeQuietly(in);
             }
@@ -389,14 +399,16 @@ final class DownloadSaver {
 
     /** Android 10 and later: a public Downloads entry of our own, no permission needed. */
     private static Result writeToMediaStore(Context context, InputStream in, String name, String type,
-                                            Listener listener, long total, String where)
+                                            Listener listener, long total, String where, String folder)
             throws Exception {
         ContentResolver resolver = context.getContentResolver();
         String unique = uniqueMediaName(resolver, name);
         ContentValues values = new ContentValues();
         values.put(MediaStore.Downloads.DISPLAY_NAME, unique);
         values.put(MediaStore.Downloads.MIME_TYPE, type);
-        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+        values.put(MediaStore.Downloads.RELATIVE_PATH, folder == null || folder.length() == 0
+                ? Environment.DIRECTORY_DOWNLOADS
+                : Environment.DIRECTORY_DOWNLOADS + "/" + folder);
         values.put(MediaStore.Downloads.IS_PENDING, 1);
         Uri item = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         if (item == null) {
@@ -428,9 +440,12 @@ final class DownloadSaver {
 
     /** Android 9 and older: the app's own Downloads folder, which needs no permission either. */
     private static Result writeToFolder(Context context, InputStream in, String name, String type,
-                                        Listener listener, long total, String where)
+                                        Listener listener, long total, String where, String folder)
             throws Exception {
         File dir = DownloadFileProvider.folder(context);
+        if (folder != null && folder.length() > 0) {
+            dir = new File(dir, folder);
+        }
         if (!dir.exists() && !dir.mkdirs()) {
             return null;
         }

@@ -33,6 +33,10 @@ public class DownloadService extends Service {
     private static final String EXTRA_CARD = "hint_card";
     private static final String EXTRA_BLOCK = "hint_block";
     private static final String EXTRA_PAGE = "hint_page";
+    /** The subject folder a course batch asked for, under Downloads. */
+    private static final String EXTRA_FOLDER = "batch_folder";
+    /** True when that batch must not spend mobile data. */
+    private static final String EXTRA_WIFI_ONLY = "batch_wifi_only";
 
     private static final AtomicInteger NEXT_ID = new AtomicInteger(7300);
 
@@ -44,6 +48,13 @@ public class DownloadService extends Service {
     /** Starts one download. The notification appears at once, before a single byte arrives. */
     static boolean start(Context context, String url, String userAgent, String contentDisposition,
                       String mimeType, String referer, DownloadSaver.NameHint hint) {
+        return start(context, url, userAgent, contentDisposition, mimeType, referer, hint, null, false);
+    }
+
+    /** The same, for a file a course batch asked for: its folder, and its Wi-Fi rule. */
+    static boolean start(Context context, String url, String userAgent, String contentDisposition,
+                      String mimeType, String referer, DownloadSaver.NameHint hint,
+                      String folder, boolean wifiOnly) {
         if (context == null || url == null || url.length() == 0) {
             return false;
         }
@@ -61,6 +72,8 @@ public class DownloadService extends Service {
         intent.putExtra(EXTRA_CARD, hint == null ? "" : hint.card);
         intent.putExtra(EXTRA_BLOCK, hint == null ? "" : hint.block);
         intent.putExtra(EXTRA_PAGE, hint == null ? "" : hint.page);
+        intent.putExtra(EXTRA_FOLDER, folder == null ? "" : folder);
+        intent.putExtra(EXTRA_WIFI_ONLY, wifiOnly);
         try {
             if (Build.VERSION.SDK_INT >= 26) {
                 context.startForegroundService(intent);
@@ -98,6 +111,13 @@ public class DownloadService extends Service {
                 intent.getStringExtra(EXTRA_LINK), intent.getStringExtra(EXTRA_CARD),
                 intent.getStringExtra(EXTRA_BLOCK), intent.getStringExtra(EXTRA_PAGE));
 
+        final String folder = intent.getStringExtra(EXTRA_FOLDER);
+        final boolean wifiOnly = intent.getBooleanExtra(EXTRA_WIFI_ONLY, false);
+        if (wifiOnly && NetProbe.metered(this)) {
+            // He asked for Wi-Fi only: the service does not spend his data behind his back.
+            stopIfIdle(startId);
+            return START_NOT_STICKY;
+        }
         final int id = NEXT_ID.incrementAndGet();
         String guess = DownloadSaver.resolveName(disposition, mime, url, url, hint);
         if (guess.endsWith(".bin")) {
@@ -147,7 +167,7 @@ public class DownloadService extends Service {
                             public void onFailed(String name) {
                                 finish(id, DownloadNotifier.failed(DownloadService.this, name));
                             }
-                        });
+                        }, folder);
             }
         }, "dtu-download-" + id).start();
         return START_NOT_STICKY;

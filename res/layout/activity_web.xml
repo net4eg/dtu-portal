@@ -92,7 +92,7 @@
         android:orientation="horizontal" android:gravity="center_vertical"
         android:background="@color/warn_bg" android:paddingStart="14dp" android:paddingEnd="6dp"
         android:paddingTop="9dp" android:paddingBottom="9dp" android:visibility="gone">
-        <TextView android:id="@+id/session_banner_text"
+        <TextView
             android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:text="@string/session_ended_banner"
             android:textColor="@color/warn_text" android:textSize="12sp"

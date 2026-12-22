@@ -3,14 +3,13 @@ package com.ziad.dtuportal;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.json.JSONArray;
@@ -27,15 +26,19 @@ import java.util.Set;
  *
  * <p>The page offers a button per row, not a link, so there is no list of URLs to hand to the
  * downloader. The app reads the table instead: it takes the rows that still have a download
- * button, keeps the ones whose window has closed out of the run, and then presses the rows in
- * order - one press, wait for the file to be intercepted, then re-read the page (a press is a
- * postback, so the page comes back reloaded) and press the next one. Nothing runs in parallel,
- * because two postbacks at once break each other.
+ * button, leaves out the ones whose window has closed, and then presses the rows in order - one
+ * press, wait for that file to finish, then re-read the page (a press is a postback, so the page
+ * comes back reloaded) and press the next one. Nothing runs in parallel, because two postbacks at
+ * once break each other.
+ *
+ * <p>A row is identified by a signature of its own cells plus which of the identical rows it is,
+ * so two rows that read the same are still two different files. A row is counted only when the
+ * phone's downloader says the file arrived, not when it was queued.
  *
  * <p>What it cannot promise, and does not pretend to: the size of a file is unknown until it
- * starts, so no total is shown; a row whose window closed is never pressed; and if the page
- * stops looking like itself (an expired session, a changed table) the run stops where it is and
- * says so, keeping the rest for one more tap.
+ * starts, so no total is shown; a row whose window closed is never pressed; and if the page stops
+ * looking like itself (an expired session, a changed table) the run stops where it is and says so,
+ * keeping the rest for one more tap.
  */
 final class CourseFiles {
 
@@ -43,42 +46,53 @@ final class CourseFiles {
         void onScan(Scan scan);
     }
 
-    interface PressCallback {
-        void onPressed(String result);
+    /** One file row as the page shows it. */
+    static final class Row {
+        String key = "";
+        String name = "";
+        boolean ready;
     }
 
     /** What one reading of the page found. */
     static final class Scan {
         String subject = "";
-        final List<String> ready = new ArrayList<String>();
+        final List<Row> rows = new ArrayList<Row>();
+        int ready;
         int closed;
 
         boolean empty() {
-            return ready.isEmpty() && closed == 0;
+            return rows.isEmpty();
         }
     }
 
     private static final String PREFS = "dtu_portal_prefs";
     private static final String KEY_DONE = "bulk_done_";
-    private static final String FALLBACK_FOLDER = "ملفات المادة";
     private static final long PRESS_TIMEOUT_MS = 25L * 1000L;
-    private static final long SETTLE_MS = 1500L;
+    private static final long PRESS_GUARD_MS = 12L * 1000L;
+    private static final long DOWNLOAD_WATCHDOG_MS = 10L * 60L * 1000L;
+    private static final long SETTLE_MS = 1200L;
 
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
     private static Activity host;
     private static WebView web;
     private static Scan current;
-    private static final List<String> queue = new ArrayList<String>();
+
+    private static final List<Row> queue = new ArrayList<Row>();
     private static int index;
     private static int done;
     private static int failed;
     private static int closed;
     private static boolean running;
-    private static boolean awaiting;
-    private static boolean pressing;
     private static boolean paused;
+    private static boolean finished;
+    /** A press has gone out and no file has been seen for it yet. */
+    private static boolean awaiting;
+    /** The file for this row is downloading right now. */
+    private static Row inFlight;
     private static String subject = "";
+    private static String pausedSubject = "";
+    private static boolean wifiOnly;
 
     private CourseFiles() {
     }
@@ -94,27 +108,39 @@ final class CourseFiles {
                     + "function nameOf(tr){var cells=tr.querySelectorAll('td,th'),best='';"
                     + "for(var i=0;i<cells.length;i++){var t=tx(cells[i]);if(!t){continue;}"
                     + "var n=norm(t);if(/^(تنزيل الملف|تحميل الملف|تنزيل|تحميل|download)$/i.test(n)){continue;}"
-                    + "if(t.length>best.length){best=t;}}return best;}";
+                    + "if(t.length>best.length){best=t;}}return best;}"
+                    // The row's own cells, in order: what makes it the same row on the next load.
+                    + "function sigOf(tr){var cells=tr.querySelectorAll('td,th'),s='';"
+                    + "for(var i=0;i<cells.length;i++){s+=norm(tx(cells[i]))+'|';}"
+                    + "var h=0;for(var k=0;k<s.length;k++){h=(h*31+s.charCodeAt(k))|0;}"
+                    + "return String(h);}";
 
     private static final String JS_SCAN =
             "(function(){" + HELPERS
-                    + "var subject='';var all=document.body?document.body.querySelectorAll('*'):[];"
-                    + "for(var i=0;i<all.length;i++){var t=tx(all[i]);"
-                    + "if(t&&t.length<200&&/المادة\\s*:/.test(t)){"
-                    + "var v=t.replace(/^[\\s\\S]*?المادة\\s*:\\s*/,'').trim();"
-                    + "if(v.length>1&&v.length<120){subject=v;break;}}}"
-                    + "var trs=document.querySelectorAll('tr'),rows=[],closed=0;"
-                    + "for(var r=0;r<trs.length;r++){var tr=trs[r];var c=ctrlOf(tr);var text=tx(tr);"
-                    + "if(!c){if(/انتهى موعد|انتهي موعد|منتهي|expired/i.test(text)){closed++;}continue;}"
-                    + "var name=nameOf(tr);if(!name){continue;}rows.push(name);}"
-                    + "return JSON.stringify({s:subject,r:rows,c:closed});})()";
+                    + "var subject='';"
+                    + "try{var body=document.body?document.body.innerText:'';"
+                    + "var m=body.match(/المادة\\s*:\\s*([^\\n\\r]{1,120})/);"
+                    + "if(m&&m[1]){subject=m[1].replace(/\\s+/g,' ').trim();}}catch(e){}"
+                    + "var trs=document.querySelectorAll('tr'),rows=[],seen={},ready=0,closed=0;"
+                    + "for(var r=0;r<trs.length;r++){var tr=trs[r];var text=tx(tr);"
+                    + "var expired=/انتهى موعد|انتهي موعد|منتهي|expired/i.test(text);"
+                    + "var c=ctrlOf(tr);"
+                    + "if(!c){if(expired){closed++;}continue;}"
+                    + "var name=nameOf(tr);if(!name){continue;}"
+                    + "var sig=sigOf(tr);var n=seen[sig]||0;seen[sig]=n+1;"
+                    + "var key=sig+'#'+n;"
+                    + "if(expired){closed++;rows.push({k:key,n:name,ok:0});continue;}"
+                    + "ready++;rows.push({k:key,n:name,ok:1});}"
+                    + "return JSON.stringify({s:subject,r:rows,ready:ready,closed:closed});})()";
 
     private static final String JS_PRESS =
             "(function(key){" + HELPERS
-                    + "var trs=document.querySelectorAll('tr');"
+                    + "var trs=document.querySelectorAll('tr'),seen={};"
                     + "for(var r=0;r<trs.length;r++){var tr=trs[r];"
-                    + "if(nameOf(tr)!==key){continue;}"
-                    + "var c=ctrlOf(tr);if(!c){return 'gone';}"
+                    + "var c=ctrlOf(tr);if(!c){continue;}"
+                    + "var name=nameOf(tr);if(!name){continue;}"
+                    + "var sig=sigOf(tr);var n=seen[sig]||0;seen[sig]=n+1;"
+                    + "if((sig+'#'+n)!==key){continue;}"
                     + "try{c.click();}catch(e){return 'gone';}"
                     + "return 'pressed';}"
                     + "return 'missing';})(__KEY__)";
@@ -145,13 +171,21 @@ final class CourseFiles {
             Object inner = new JSONTokener(value).nextValue();
             JSONObject o = new JSONObject(String.valueOf(inner));
             scan.subject = o.optString("s", "");
-            scan.closed = o.optInt("c", 0);
+            scan.ready = o.optInt("ready", 0);
+            scan.closed = o.optInt("closed", 0);
             JSONArray rows = o.optJSONArray("r");
             if (rows != null) {
                 for (int i = 0; i < rows.length(); i++) {
-                    String key = rows.optString(i, "");
-                    if (key != null && key.length() > 0) {
-                        scan.ready.add(key);
+                    JSONObject item = rows.optJSONObject(i);
+                    if (item == null) {
+                        continue;
+                    }
+                    Row row = new Row();
+                    row.key = item.optString("k", "");
+                    row.name = item.optString("n", "");
+                    row.ready = item.optInt("ok", 0) == 1;
+                    if (row.key.length() > 0) {
+                        scan.rows.add(row);
                     }
                 }
             }
@@ -172,73 +206,102 @@ final class CourseFiles {
         scan(view, new ScanCallback() {
             @Override
             public void onScan(Scan scan) {
-                current = scan;
                 if (running) {
                     afterReload(scan);
-                } else if (paused) {
-                    paintStrip(activity, scan);
                 } else {
-                    paintStrip(activity, scan);
+                    current = scan;
+                    paintStrip(activity);
                 }
             }
         });
     }
 
-    private static void paintStrip(Activity activity, Scan scan) {
-        View banner = activity.findViewById(R.id.files_banner);
-        TextView text = (TextView) activity.findViewById(R.id.files_banner_text);
-        TextView action = (TextView) activity.findViewById(R.id.btn_bulk);
+    private static void paintStrip(Activity activity) {
+        View banner = activity == null ? null : activity.findViewById(R.id.files_banner);
+        TextView text = activity == null ? null : (TextView) activity.findViewById(R.id.files_banner_text);
+        TextView action = activity == null ? null : (TextView) activity.findViewById(R.id.btn_bulk);
         if (banner == null || text == null || action == null) {
             return;
         }
         if (running) {
             banner.setVisibility(View.VISIBLE);
-            text.setText(activity.getString(R.string.bulk_running, done, queue.size()));
+            // Progress that moves: a row that fails still moves the count on.
+            text.setText(activity.getString(R.string.bulk_running, index, queue.size()));
             action.setText(R.string.bulk_stop);
             return;
         }
+        if (finished) {
+            banner.setVisibility(View.VISIBLE);
+            text.setText(summaryText(activity));
+            action.setText(R.string.bulk_action);
+            return;
+        }
+        Scan scan = current;
         if (scan == null || scan.empty()) {
             banner.setVisibility(View.GONE);
             return;
         }
         banner.setVisibility(View.VISIBLE);
-        if (scan.closed > 0) {
-            text.setText(activity.getString(R.string.bulk_ready_closed,
-                    scan.ready.size(), scan.closed));
-        } else {
-            text.setText(activity.getString(R.string.bulk_ready, scan.ready.size()));
-        }
+        text.setText(countsText(activity, scan.ready, scan.closed));
         action.setText(paused && index < queue.size()
                 ? R.string.bulk_continue : R.string.bulk_action);
     }
 
+    private static String countsText(Activity activity, int ready, int closedRows) {
+        String readyText = activity.getResources().getQuantityString(R.plurals.bulk_ready, ready, ready);
+        if (closedRows <= 0) {
+            return readyText;
+        }
+        return readyText + " \u00b7 " + activity.getResources()
+                .getQuantityString(R.plurals.bulk_closed, closedRows, closedRows);
+    }
+
+    private static String summaryText(Activity activity) {
+        String doneText = activity.getResources().getQuantityString(R.plurals.bulk_done, done, done);
+        String failedText = activity.getResources()
+                .getQuantityString(R.plurals.bulk_failed, failed, failed);
+        String out = doneText + " \u00b7 " + failedText;
+        if (closed > 0) {
+            out = out + " \u00b7 " + activity.getResources()
+                    .getQuantityString(R.plurals.bulk_closed, closed, closed);
+        }
+        return out;
+    }
+
     // ------------------------------------------------------------------ asking him
 
-    /** The action in the strip: a fresh run asks first, a stopped run simply carries on. */
+    /** The action in the strip: a fresh run asks first, a stopped run carries on. */
     static void confirm(final Activity activity, final WebView view) {
         if (running) {
             stop(activity, R.string.bulk_stopped_by_him);
             return;
         }
+        host = activity;
+        web = view;
         if (paused && index < queue.size()) {
-            running = true;
-            paused = false;
-            host = activity;
-            web = view;
-            paintStrip(activity, current);
-            next();
+            String pageSubject = folderFor(activity, current == null ? "" : current.subject);
+            if (pageSubject.equals(pausedSubject)) {
+                resume(activity);
+                return;
+            }
+            // A different course page: the paused queue belongs to another subject, so it is
+            // dropped rather than pressed onto this page and filed under the wrong folder.
+            android.widget.Toast.makeText(activity, R.string.bulk_other_page,
+                    android.widget.Toast.LENGTH_LONG).show();
+            resetRun();
+            paintStrip(activity);
             return;
         }
         Scan scan = current;
-        if (scan == null || scan.ready.isEmpty()) {
+        if (scan == null || scan.ready == 0) {
             android.widget.Toast.makeText(activity, R.string.bulk_nothing,
                     android.widget.Toast.LENGTH_LONG).show();
             return;
         }
-        String body = scan.closed > 0
-                ? activity.getString(R.string.bulk_ready_closed, scan.ready.size(), scan.closed)
-                : activity.getString(R.string.bulk_ready, scan.ready.size());
-        String folderLine = activity.getString(R.string.bulk_folder_line, folderFor(scan.subject));
+        String body = countsText(activity, scan.ready, scan.closed);
+        String folderLine = Build.VERSION.SDK_INT >= 29
+                ? activity.getString(R.string.bulk_folder_line, folderFor(activity, scan.subject))
+                : activity.getString(R.string.bulk_folder_plain);
         showDialog(activity, body, folderLine, new Runnable() {
             @Override
             public void run() {
@@ -287,77 +350,109 @@ final class CourseFiles {
 
     // ------------------------------------------------------------------ the run
 
-    private static void begin(Activity activity, WebView view, boolean wifiOnly) {
+    private static void begin(Activity activity, WebView view, boolean onWifiOnly) {
         Scan scan = current;
-        if (activity == null || view == null || scan == null || scan.ready.isEmpty()) {
+        if (activity == null || view == null || scan == null) {
             return;
         }
+        resetRun();
         host = activity;
         web = view;
         subject = scan.subject;
-        Set<String> already = completed(activity, folderFor(subject));
-        queue.clear();
-        for (String key : scan.ready) {
-            if (!already.contains(key)) {
-                queue.add(key);
+        wifiOnly = onWifiOnly;
+        Set<String> already = completed(activity, folderFor(activity, subject));
+        for (Row row : scan.rows) {
+            if (row.ready && !already.contains(row.key)) {
+                queue.add(row);
             }
         }
-        index = 0;
-        done = 0;
-        failed = 0;
         closed = scan.closed;
-        paused = false;
-        running = true;
-        WebDownload.setFolder(folderFor(subject));
-        if (wifiOnly) {
-            WebDownload.setWifiOnly(true);
-        }
-        paintStrip(activity, scan);
         if (queue.isEmpty()) {
-            finish(activity);
+            finished = true;
+            android.widget.Toast.makeText(activity, R.string.bulk_all_done,
+                    android.widget.Toast.LENGTH_LONG).show();
+            paintStrip(activity);
             return;
         }
+        running = true;
+        index = 0;
+        paintStrip(activity);
         next();
     }
 
+    private static void resume(Activity activity) {
+        running = true;
+        paused = false;
+        finished = false;
+        paintStrip(activity);
+        next();
+    }
+
+    private static void resetRun() {
+        handler.removeCallbacksAndMessages(null);
+        queue.clear();
+        index = 0;
+        done = 0;
+        failed = 0;
+        closed = 0;
+        awaiting = false;
+        inFlight = null;
+        running = false;
+        paused = false;
+        finished = false;
+        pausedSubject = "";
+    }
+
     private static void next() {
-        if (!running || web == null || awaiting || pressing) {
+        if (!running || web == null) {
             return;
         }
         if (index >= queue.size()) {
             finish(host);
             return;
         }
-        final String key = queue.get(index);
-        pressing = true;
+        if (awaiting || inFlight != null) {
+            return;
+        }
+        final Row row = queue.get(index);
+        // Optimistic: a download that starts before the JS answer comes back still counts.
+        awaiting = true;
+        handler.postDelayed(timeout, PRESS_TIMEOUT_MS);
+        handler.postDelayed(pressGuard, PRESS_GUARD_MS);
         try {
-            web.evaluateJavascript(JS_PRESS.replace("__KEY__", JSONObject.quote(key)),
+            web.evaluateJavascript(JS_PRESS.replace("__KEY__", JSONObject.quote(row.key)),
                     new ValueCallback<String>() {
                         @Override
                         public void onReceiveValue(String value) {
-                            pressing = false;
+                            handler.removeCallbacks(pressGuard);
                             if (!running) {
                                 return;
                             }
                             String result = unquote(value);
                             if ("pressed".equals(result)) {
-                                awaiting = true;
-                                handler.postDelayed(timeout, PRESS_TIMEOUT_MS);
-                            } else {
-                                // The row is not there any more: count it and move on.
-                                failed++;
-                                index++;
-                                paintStrip(host, current);
-                                handler.postDelayed(nextLater, 600L);
+                                return;
                             }
+                            // The row is gone from the page, or the press threw: nothing will
+                            // download for it, so it is counted and the run moves on.
+                            clearAwaiting();
+                            failed++;
+                            index++;
+                            paintStrip(host);
+                            handler.postDelayed(nextLater, 600L);
                         }
                     });
         } catch (Throwable t) {
-            pressing = false;
+            clearAwaiting();
             failed++;
             index++;
             handler.postDelayed(nextLater, 600L);
         }
+    }
+
+    private static void clearAwaiting() {
+        awaiting = false;
+        handler.removeCallbacks(timeout);
+        handler.removeCallbacks(pressGuard);
     }
 
     private static final Runnable nextLater = new Runnable() {
@@ -370,32 +465,77 @@ final class CourseFiles {
     private static final Runnable timeout = new Runnable() {
         @Override
         public void run() {
-            if (!running || !awaiting) {
+            if (!running || !awaiting || inFlight != null) {
                 return;
             }
-            // No file arrived for this row: say so and take the next one.
-            awaiting = false;
+            clearAwaiting();
             failed++;
             index++;
-            paintStrip(host, current);
+            paintStrip(host);
             handler.postDelayed(nextLater, 600L);
         }
     };
 
-    /** The download listener caught a file: this row worked, take the next one after a beat. */
+    /** The JS answer never came: the run must not wait on it forever. */
+    private static final Runnable pressGuard = new Runnable() {
+        @Override
+        public void run() {
+            if (!running || !awaiting || inFlight != null) {
+                return;
+            }
+            failed++;
+            index++;
+            awaiting = false;
+            handler.removeCallbacks(timeout);
+            paintStrip(host);
+            handler.postDelayed(nextLater, 600L);
+        }
+    };
+
+    private static final Runnable downloadWatchdog = new Runnable() {
+        @Override
+        public void run() {
+            if (!running || inFlight == null) {
+                return;
+            }
+            // The download never reported back: count it as not delivered and carry on.
+            inFlight = null;
+            failed++;
+            index++;
+            paintStrip(host);
+            handler.postDelayed(nextLater, 600L);
+        }
+    };
+
+    /** A file was handed to the downloader: the press worked, its fate is still unknown. */
     static void downloadStarted() {
-        if (!running || !awaiting) {
+        if (!running || inFlight != null || index >= queue.size()) {
             return;
         }
-        awaiting = false;
-        handler.removeCallbacks(timeout);
-        done++;
-        String key = index < queue.size() ? queue.get(index) : null;
-        if (key != null && host != null) {
-            markDone(host, folderFor(subject), key);
+        clearAwaiting();
+        inFlight = queue.get(index);
+        handler.postDelayed(downloadWatchdog, DOWNLOAD_WATCHDOG_MS);
+        paintStrip(host);
+    }
+
+    /** The downloader's verdict for the file this row produced. Called by DownloadMonitor. */
+    static void note(Context context, boolean success) {
+        if (!running || inFlight == null) {
+            return;
+        }
+        handler.removeCallbacks(downloadWatchdog);
+        Row row = inFlight;
+        inFlight = null;
+        if (success) {
+            done++;
+            if (context != null) {
+                markDone(context, folderFor(context, subject), row.key);
+            }
+        } else {
+            failed++;
         }
         index++;
-        paintStrip(host, current);
+        paintStrip(host);
         handler.postDelayed(nextLater, SETTLE_MS);
     }
 
@@ -404,56 +544,54 @@ final class CourseFiles {
         if (!running) {
             return;
         }
-        current = scan;
-        if (awaiting || pressing) {
-            return;
-        }
-        if (scan.empty()) {
-            // The page is not the course page it was: an expired session or a changed table.
+        String pageSubject = folderFor(host, scan.subject);
+        if (scan.empty() || !pageSubject.equals(folderFor(host, subject))) {
+            // The page is not the course page any more: an expired session or a changed table.
+            // Whatever is left stays in the queue, so one tap carries on.
             stop(host, R.string.bulk_stopped_page);
             return;
         }
-        paintStrip(host, scan);
+        current = scan;
+        if (awaiting || inFlight != null) {
+            return;
+        }
+        paintStrip(host);
         handler.postDelayed(nextLater, 800L);
     }
 
     private static void stop(Activity activity, int reason) {
-        running = false;
-        awaiting = false;
-        pressing = false;
-        handler.removeCallbacks(timeout);
+        clearAwaiting();
+        handler.removeCallbacks(downloadWatchdog);
         handler.removeCallbacks(nextLater);
-        WebDownload.clearFolder();
-        WebDownload.setWifiOnly(false);
+        running = false;
+        inFlight = null;
         paused = index < queue.size();
+        pausedSubject = folderFor(activity, subject);
         if (activity != null) {
             android.widget.Toast.makeText(activity, reason, android.widget.Toast.LENGTH_LONG).show();
-            paintStrip(activity, current);
+            paintStrip(activity);
             if (paused) {
                 TextView text = (TextView) activity.findViewById(R.id.files_banner_text);
                 if (text != null) {
-                    text.setText(activity.getString(R.string.bulk_stopped,
-                            index, queue.size()));
+                    text.setText(activity.getString(R.string.bulk_stopped, index, queue.size()));
                 }
             }
         }
     }
 
     private static void finish(Activity activity) {
+        clearAwaiting();
+        handler.removeCallbacks(downloadWatchdog);
         running = false;
-        awaiting = false;
-        pressing = false;
+        inFlight = null;
         paused = false;
-        handler.removeCallbacks(timeout);
-        handler.removeCallbacks(nextLater);
-        WebDownload.clearFolder();
-        WebDownload.setWifiOnly(false);
+        finished = true;
         if (activity == null) {
             return;
         }
         TextView text = (TextView) activity.findViewById(R.id.files_banner_text);
         if (text != null) {
-            text.setText(activity.getString(R.string.bulk_summary, done, failed, closed));
+            text.setText(summaryText(activity));
         }
         TextView action = (TextView) activity.findViewById(R.id.btn_bulk);
         if (action != null) {
@@ -461,12 +599,24 @@ final class CourseFiles {
         }
     }
 
-    /** Called when the screen goes away: the queue is kept, so the next tap carries on. */
+    /** The screen is going away: the queue is kept, so the next tap carries on. */
     static void detach() {
         web = null;
         if (running) {
-            stop(host, R.string.bulk_stopped_page);
+            stop(host, R.string.bulk_stopped_left);
         }
+    }
+
+    // ------------------------------------------------------------------ what the download uses
+
+    /** The folder this batch writes into, or null when no batch is running. */
+    static String folder() {
+        return running ? folderFor(host, subject) : null;
+    }
+
+    /** True while a batch is running, so its own files wait for Wi-Fi when he asked for that. */
+    static boolean wifiOnly() {
+        return running && wifiOnly;
     }
 
     // ------------------------------------------------------------------ names and memory
@@ -475,14 +625,14 @@ final class CourseFiles {
      * The folder the files land in: the page's own «المادة:» line, with the characters a file name
      * cannot hold removed. An unnamed page falls back to a plain label rather than a broken name.
      */
-    static String folderFor(String raw) {
+    static String folderFor(Context context, String raw) {
         String name = raw == null ? "" : raw.trim();
         name = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").replaceAll("\\s+", " ").trim();
         if (name.length() > 60) {
             name = name.substring(0, 60).trim();
         }
         if (name.length() == 0) {
-            name = FALLBACK_FOLDER;
+            name = context == null ? "" : context.getString(R.string.bulk_default_folder);
         }
         return name;
     }

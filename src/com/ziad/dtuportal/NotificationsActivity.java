@@ -74,7 +74,7 @@ public class NotificationsActivity extends Activity {
                         render();
                     }
                 },
-                getString(R.string.notices_cancel), null);
+                getString(R.string.cancel), null);
     }
 
     private void render() {

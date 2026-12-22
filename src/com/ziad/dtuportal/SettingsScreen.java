@@ -196,7 +196,7 @@ final class SettingsScreen {
                                     Toast.makeText(host, R.string.session_cleared,
                                             Toast.LENGTH_SHORT).show();
                                 }
-                            }, host.getString(R.string.notices_cancel), null);
+                            }, host.getString(R.string.cancel), null);
                 }
             });
         }
@@ -411,8 +411,7 @@ final class SettingsScreen {
     }
 
     private static void paintLanguageSwitch(Activity host, View root) {
-        String stored = host.getSharedPreferences("dtu_portal_prefs", Activity.MODE_PRIVATE)
-                .getString("app_language", LocaleManager.AR);
+        String stored = LocaleManager.getLanguage(host);
         TextView langEn = (TextView) root.findViewById(R.id.lang_en);
         TextView langAr = (TextView) root.findViewById(R.id.lang_ar);
         TextView selected = LocaleManager.EN.equals(stored) ? langEn : langAr;

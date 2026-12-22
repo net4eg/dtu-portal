@@ -400,7 +400,7 @@ public class FilesActivity extends Activity {
                             BulkDownloads.start(FilesActivity.this, files, true);
                         }
                     })
-                    .setNegativeButton(R.string.download_cancel, null)
+                    .setNegativeButton(R.string.cancel, null)
                     .show();
             return;
         }

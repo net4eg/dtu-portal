@@ -48,6 +48,15 @@ final class WebDownload {
     static void start(final Context context, final String url, final String userAgent,
                       final String contentDisposition, final String mimeType, final String referer,
                       final DownloadSaver.NameHint hint, final Listener listener) {
+        start(context, url, userAgent, contentDisposition, mimeType, referer, hint, listener,
+                null, false);
+    }
+
+    /** The same, for a file a course batch asked for: its folder, and its Wi-Fi rule. */
+    static void start(final Context context, final String url, final String userAgent,
+                      final String contentDisposition, final String mimeType, final String referer,
+                      final DownloadSaver.NameHint hint, final Listener listener,
+                      final String folder, final boolean wifiOnly) {
         if (context == null || url == null
                 || !(url.startsWith("http://") || url.startsWith("https://"))) {
             fail(listener);
@@ -75,7 +84,7 @@ final class WebDownload {
                 // its own, so the file is still worth queueing.
                 String name = probe != null ? probe.name : guess;
                 String type = probe != null ? probe.mime : mimeType;
-                long id = enqueue(app, url, userAgent, referer, name, type);
+                long id = enqueue(app, url, userAgent, referer, name, type, wifiOnly, folder);
                 if (id < 0L) {
                     fail(listener);
                     return;
@@ -88,7 +97,7 @@ final class WebDownload {
                         // Android's downloader never started: stream the file the app's own way
                         // rather than leave him with a tap and no file.
                         DownloadService.start(app, url, userAgent, contentDisposition, mimeType,
-                                referer, hint);
+                                referer, hint, folder, wifiOnly);
                     }
                 };
                 DownloadMonitor.watch(app, id, name, fallback);
@@ -106,32 +115,18 @@ final class WebDownload {
         }, "dtu-download").start();
     }
 
-    /** Builds the request and gives it to the system downloader. False means nothing started. */
-    /** The folder a batch writes into, under Downloads. Null for an ordinary download. */
-    private static volatile String batchFolder;
-    /** A batch he asked to run on Wi-Fi only, applied to every file it starts. */
-    private static volatile boolean batchWifiOnly;
-
-    static void setFolder(String folder) {
-        batchFolder = folder == null || folder.trim().length() == 0 ? null : folder.trim();
-    }
-
-    static void clearFolder() {
-        batchFolder = null;
-    }
-
-    static void setWifiOnly(boolean wifiOnly) {
-        batchWifiOnly = wifiOnly;
-    }
-
     private static long enqueue(Context context, String url, String userAgent, String referer,
                                 String name, String mimeType) {
-        return enqueue(context, url, userAgent, referer, name, mimeType, false);
+        return enqueue(context, url, userAgent, referer, name, mimeType, false, null);
     }
 
-    /** The same, told to wait for Wi-Fi when he asked for that. */
+    /**
+     * Builds the request and gives it to the system downloader. False means nothing started.
+     * The folder and the Wi-Fi rule are passed in, so only the batch that asked for them gets
+     * them: an ordinary download or a Files-screen file is unaffected while a batch runs.
+     */
     private static long enqueue(Context context, String url, String userAgent, String referer,
-                                String name, String mimeType, boolean wifiOnly) {
+                                String name, String mimeType, boolean wifiOnly, String folder) {
         try {
             DownloadManager manager =
                     (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
@@ -174,7 +169,7 @@ final class WebDownload {
             // Android's channel cannot be made to sound or to carry an «افتح الملف» action. The
             // system's entry shows the same progress while it runs and is gone once it is done.
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-            if (wifiOnly || batchWifiOnly) {
+            if (wifiOnly) {
                 // The phone's own downloader waits for Wi-Fi by itself, even with the app closed.
                 request.setAllowedOverMetered(false);
                 request.setAllowedOverRoaming(false);
@@ -185,8 +180,7 @@ final class WebDownload {
                 // A second copy of the same lecture gets " (1)" instead of failing.
                 String unique = DownloadSaver.uniqueMediaName(context.getContentResolver(), name);
                 // A course batch keeps its files together in one folder named after the subject.
-                String folder = batchFolder;
-                if (folder != null) {
+                if (folder != null && folder.length() > 0) {
                     request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
                             folder + "/" + unique);
                 } else {
@@ -215,7 +209,7 @@ final class WebDownload {
         try {
             Context app = context.getApplicationContext() == null
                     ? context : context.getApplicationContext();
-            long id = enqueue(app, url, null, null, name, mimeType, wifiOnly);
+            long id = enqueue(app, url, null, null, name, mimeType, wifiOnly, null);
             if (id >= 0L) {
                 DownloadMonitor.watchBatch(app, id, name);
             }

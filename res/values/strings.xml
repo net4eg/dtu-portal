@@ -4,20 +4,12 @@
     <string name="app_name_test">Student Portal - Test</string>
     <string name="app_subtitle">Student services</string>
     <string name="splash_tagline">Student services in one place</string>
-    <string name="services_title">Services</string>
     <string name="site1_title">The Platform</string>
     <string name="site1_desc">Courses, quizzes and tasks</string>
     <string name="site1_url">https://dtu.deltateach.com/Account/Login?ReturnUrl=%2FStudent%2FIndex</string>
     <string name="site2_title">Ibn al-Haytham</string>
     <string name="site2_desc">Grades and your schedule</string>
     <string name="site2_url">https://technostda.mans.edu.eg/?num=3543</string>
-    <string name="quick_links">Quick links</string>
-    <string name="ql_dashboard">Dashboard</string>
-    <string name="ql_registered">Registered courses</string>
-    <string name="ql_courses">Courses</string>
-    <string name="url_dashboard">https://dtu.deltateach.com/Student/Index</string>
-    <string name="url_registered">https://dtu.deltateach.com/Student/RegisteredCourses</string>
-    <string name="url_courses">https://dtu.deltateach.com/Course/Index</string>
     <string name="settings">Settings</string>
     <string name="appearance">Appearance</string>
     <string name="app_system">System</string>
@@ -40,7 +32,6 @@
     <string name="text_size_toast">Text size %1$d%%</string>
     <string name="mode_mobile">Mobile</string>
     <string name="mode_desktop">Desktop</string>
-    <string name="view_mode">View</string>
     <string name="error_title">Cannot reach this service</string>
     <string name="error_body">Check your internet connection and try again.</string>
     <string name="ssl_title">Secure connection failed</string>
@@ -51,7 +42,6 @@
     <string name="dev_name">Ziad Mohamed</string>
     <string name="dev_email">7iad.mo@gmail.com</string>
     <string name="contact">Contact</string>
-    <string name="version_label">Version</string>
     <string name="built_for">Not published to any app store.</string>
     <string name="privacy_note">The app sends two things to Google (Firebase): simple usage counts - how many times it opened, which screen opened, which portal opened - and automatic crash reports when it closes unexpectedly, carrying the type of fault, the screen it happened on, the app version and the phone model. Both carry a random app ID. No name, no email, no university data, no page content, no advertising ID, and no tracking of you in other apps. No ads.</string>
     <string name="send_email">Send email</string>
@@ -65,7 +55,6 @@
     <string name="lang_en">EN</string>
     <string name="lang_ar">&#1593;&#1585;&#1576;&#1610;</string>
     <string name="language">Language</string>
-    <string name="file_handoff">Opening this file in your browser</string>
     <string name="file_unsupported">This file cannot be opened from the app</string>
     <string name="link_blocked">This link cannot be opened from the app</string>
     <string name="file_pick_failed">No file picker on this phone, so the file cannot be chosen.</string>
@@ -86,7 +75,6 @@
     <string name="download_session_body">The site answered with a page instead of the file, most likely because the session ended. Sign in again and try the download.</string>
     <string name="download_failed_body">%1$s could not be downloaded. Open the site in Chrome and try again.</string>
     <string name="download_failed_body_generic">The file could not be downloaded. Open the site in Chrome and try again.</string>
-    <string name="download_saved">Saved %1$s to Downloads.</string>
     <string name="shortcut_short_1">The Platform</string>
     <string name="shortcut_long_1">Open The Platform</string>
     <string name="shortcut_short_2">Ibn al-Haytham</string>
@@ -109,12 +97,8 @@
     <string name="update_install_permission">Android needs one permission first: on the next screen allow installs from Student Portal, then come back. The update carries on by itself.</string>
     <string name="update_failed">The update could not be downloaded. Try again later.</string>
     <string name="update_install_blocked">Android blocked the installer. Allow installs from Student Portal in Settings, then try again.</string>
-    <string name="update_uptodate">This is the latest version.</string>
-    <string name="update_check_failed">Could not check for updates.</string>
     <string name="check_updates">Check for updates</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_desc">Language, appearance, app lock, updates</string>
-    <string name="section_language">LANGUAGE</string>
     <string name="language_title">App language</string>
     <string name="section_security">SECURITY</string>
     <string name="section_updates">UPDATES</string>
@@ -127,9 +111,7 @@
     <string name="update_status_available">Version %1$s is available.</string>
     <string name="update_status_failed">Could not check for updates.</string>
     <string name="update_status_disabled">Update checks are not configured in this build.</string>
-    <string name="more_section">MORE</string>
     <string name="suggest_row">Suggestions</string>
-    <string name="suggest_row_desc">Send a suggestion for the app</string>
     <string name="suggestions_title">Suggestions</string>
     <string name="suggest_intro">An idea, a fix, something missing? Write it here and it goes straight to the developer.</string>
     <string name="suggest_name_label">Your name (optional)</string>
@@ -149,7 +131,6 @@
     <string name="notif_body">Tap to see the update.</string>
     <string name="push_channel">Updates and announcements</string>
     <string name="push_channel_desc">Messages from Student Portal: announcements and important updates</string>
-    <string name="section_permissions">PERMISSIONS</string>
     <string name="perm_notif_title">Notifications</string>
     <string name="perm_notif_on">On. Update notices and date reminders can reach you.</string>
     <string name="perm_notif_off">Off. Tap to turn them on in Android settings.</string>
@@ -168,11 +149,9 @@
     <string name="perm_later">Not now</string>
     <string name="perm_battery_unavailable">The battery settings did not open. You can find them in Android settings.</string>
     <string name="dates_row">Dates</string>
-    <string name="dates_row_desc">Reminders for quizzes and submissions &#183; experimental</string>
     <string name="dates_title">Dates</string>
-    <string name="section_dates">DATES &amp; DEADLINES</string>
     <string name="dates_setting_title">Dates</string>
-    <string name="dates_setting_desc">Reads quiz and task dates from the portal and reminds you. Experimental: turn it off to stop the scan and pause every reminder; nothing is deleted.</string>
+    <string name="dates_setting_desc">Reads quiz and task dates from the portal and reminds you. Turn it off to stop the scan and pause every reminder; nothing is deleted.</string>
     <string name="dates_empty">No reminders yet. Add a deadline here and the app will remind you before it, even with no internet.</string>
     <string name="dates_add">Add a date</string>
     <string name="dates_new">New reminder</string>
@@ -208,7 +187,6 @@
     <string name="reminder_channel_desc">Quiz and deadline reminders you set</string>
     <string name="reminder_body">Due %1$s</string>
     <string name="notices_row">Notifications</string>
-    <string name="notices_row_empty">Nothing yet</string>
     <string name="notices_title">Notifications</string>
     <string name="notices_empty">Nothing yet. Reminders and update notices are kept here, so you can read them again even after you swipe them away.</string>
     <string name="notices_note">This list lives on this phone only. Clearing it does not remove a reminder or change any setting.</string>
@@ -216,7 +194,6 @@
     <string name="notices_clear_title">Clear the list?</string>
     <string name="notices_clear_body">This empties the list in the app only. Your reminders stay set and the phone\'s notifications are not touched.</string>
     <string name="notices_clear_yes">Clear</string>
-    <string name="notices_cancel">Cancel</string>
     <string name="notices_kind_reminder">Reminder</string>
     <string name="notices_kind_update">Update</string>
     <string name="notices_kind_push">Announcement</string>
@@ -225,8 +202,6 @@
     <string name="notices_update_failed">Could not check for updates right now.</string>
     <string name="notices_unread">%1$d</string>
     <string name="nav_home">Home</string>
-    <string name="nav_files">Course files</string>
-    <string name="nav_exams">Course exams</string>
     <string name="url_files">https://dtu.deltateach.com/StudentCourses/CourseMaterial</string>
     <string name="url_exams">https://dtu.deltateach.com/CourseExam/Index</string>
     <string name="menu">Menu</string>
@@ -235,18 +210,9 @@
     <string name="nav_dates">Dates</string>
     <string name="nav_settings">Settings</string>
     <string name="quick_access">QUICK ACCESS</string>
-    <string name="qa_platform">The Platform</string>
     <string name="qa_files">Course files</string>
-    <string name="qa_files_desc">Files for your courses</string>
     <string name="qa_exams">Course exams</string>
-    <string name="qa_exams_desc">Quizzes and exams</string>
-    <string name="qa_registered">Registered courses</string>
-    <string name="qa_registered_desc">What you are enrolled in</string>
     <string name="section_services">SERVICES</string>
-    <string name="section_important">IMPORTANT FILES</string>
-    <string name="coming_soon">Coming soon</string>
-    <string name="soon_desc">Your important files will live here, in one place. Not built yet.</string>
-    <string name="section_glass">TRANSPARENCY</string>
     <string name="glass_title">Glass translucency</string>
     <string name="glass_desc_blur">Real blur: what sits behind the bar is blurred and moves with the scroll.</string>
     <string name="glass_desc_frost">This phone cannot blur live, so the bar uses a frosted fill with the same shape and border.</string>
@@ -255,7 +221,6 @@
     <string name="glass_light">Light</string>
     <string name="glass_full">Full glass</string>
     <string name="section_appointments">DATES &amp; SUGGESTIONS</string>
-    <string name="files_desc">This is the files section: name sheets, the schedule, and other files like them.</string>
     <string name="row_files">Files</string>
     <string name="files_row_desc">Sheets, timetables and course files</string>
     <string name="glass_unsupported">This device does not support the glass effect, so the surfaces stay plain.</string>
@@ -278,7 +243,6 @@
     <string name="force_whats_new">What\'s new: %1$s</string>
     <string name="force_versions">On this phone: %1$s\nRequired: %2$s</string>
     <string name="force_action">Update now</string>
-    <string name="force_continue">Carry on with the version I have</string>
     <string name="force_note">The update downloads inside the app, then Android asks you to confirm the install.</string>
     <string name="force_checking">Checking for the new version...</string>
     <string name="force_action_wait">Downloading...</string>
@@ -299,7 +263,6 @@
         <item quantity="other">%1$d minutes</item>
     </plurals>
     <string name="update_chip">%1$s left</string>
-    <string name="section_login">Sign-in</string>
     <string name="login_title">Open without typing</string>
     <string name="login_desc">The app keeps the session the portal gives it, so the portal opens straight away. Your password is never stored in the app.</string>
     <string name="session_status_saved">Session saved on this phone</string>
@@ -404,7 +367,6 @@
     <string name="files_cache_size_mb">%1$s MB saved on the phone. Opening one of these files again needs no download.</string>
     <string name="files_cache_clear">Delete saved files</string>
     <string name="files_cache_cleared">Saved files deleted</string>
-    <string name="widget_more">and %1$d more</string>
     <string name="widget_refresh">Refresh</string>
     <string name="widget_status_loading">Refreshing…</string>
     <string name="widget_status_stale">Last updated %1$s</string>
@@ -443,13 +405,9 @@
     <string name="data_reset">Reset the counter</string>
     <string name="data_reset_done">Counter reset</string>
     <string name="download_large_title">This file is large</string>
-    <string name="download_large_body">“%1$s” is %2$s. Download it now on mobile data?</string>
     <string name="download_now">Download now</string>
     <string name="download_wifi_only">Wi-Fi only</string>
-    <string name="download_cancel">Cancel</string>
     <string name="files_download_all">Download all files</string>
-    <string name="files_download_all_count">%1$d files</string>
-    <string name="files_download_all_count_size">%1$d files — %2$s</string>
     <string name="files_no_files">There are no files in this folder</string>
     <string name="space_not_enough">There is not enough space on the phone for these files</string>
     <string name="batch_title">Downloaded %1$d of %2$d</string>
@@ -464,16 +422,34 @@
     <string name="bulk_action">Download the subject\'s files</string>
     <string name="bulk_continue">Continue</string>
     <string name="bulk_stop">Stop</string>
-    <string name="bulk_ready">%1$d files ready</string>
-    <string name="bulk_ready_closed">%1$d files ready, %2$d closed</string>
     <string name="bulk_folder_line">They go into Downloads, in a folder named: %1$s</string>
+    <string name="bulk_folder_plain">They go into your Downloads folder.</string>
+    <string name="bulk_default_folder">Subject files</string>
     <string name="bulk_now">Download them now</string>
     <string name="bulk_wifi">On Wi-Fi only</string>
     <string name="bulk_running">Downloading %1$d of %2$d…</string>
-    <string name="bulk_summary">Done: %1$d downloaded, %2$d failed, %3$d closed</string>
     <string name="bulk_stopped">Stopped at %1$d of %2$d - tap Continue</string>
     <string name="bulk_stopped_page">Stopped: the page is not what it was. Tap Continue when it is back.</string>
+    <string name="bulk_stopped_left">Stopped when you left the page. The rest is kept.</string>
     <string name="bulk_stopped_by_him">Stopped. The rest is kept.</string>
+    <string name="bulk_other_page">This is another subject\'s page, so the paused batch is not its own. Starting fresh.</string>
+    <string name="bulk_all_done">Every file in this subject is already downloaded.</string>
     <string name="bulk_nothing">No files here</string>
     <string name="cancel">Cancel</string>
+    <plurals name="bulk_ready">
+        <item quantity="one">%d file ready</item>
+        <item quantity="other">%d files ready</item>
+    </plurals>
+    <plurals name="bulk_closed">
+        <item quantity="one">%d closed</item>
+        <item quantity="other">%d closed</item>
+    </plurals>
+    <plurals name="bulk_done">
+        <item quantity="one">%d downloaded</item>
+        <item quantity="other">%d downloaded</item>
+    </plurals>
+    <plurals name="bulk_failed">
+        <item quantity="one">%d failed</item>
+        <item quantity="other">%d failed</item>
+    </plurals>
 </resources>

@@ -503,7 +503,8 @@ public class WebActivity extends Activity {
         final WebView view = webView;
         if (view == null) {
             WebDownload.start(this, url, userAgent, contentDisposition, mimeType, referer,
-                    DownloadSaver.NameHint.EMPTY, downloadRefused);
+                    DownloadSaver.NameHint.EMPTY, downloadRefused, CourseFiles.folder(),
+                    CourseFiles.wifiOnly());
             return;
         }
         // The hint is read from the page in one quick pass. If the page does not answer in time the
@@ -517,7 +518,8 @@ public class WebActivity extends Activity {
                 }
                 started[0] = true;
                 WebDownload.start(WebActivity.this, url, userAgent, contentDisposition, mimeType,
-                        referer, DownloadSaver.NameHint.EMPTY, downloadRefused);
+                        referer, DownloadSaver.NameHint.EMPTY, downloadRefused,
+                        CourseFiles.folder(), CourseFiles.wifiOnly());
             }
         };
         try {
@@ -530,7 +532,8 @@ public class WebActivity extends Activity {
                     }
                     started[0] = true;
                     WebDownload.start(WebActivity.this, url, userAgent, contentDisposition,
-                            mimeType, referer, hintFrom(value), downloadRefused);
+                            mimeType, referer, hintFrom(value), downloadRefused,
+                            CourseFiles.folder(), CourseFiles.wifiOnly());
                 }
             });
             view.postDelayed(fallback, 1500);

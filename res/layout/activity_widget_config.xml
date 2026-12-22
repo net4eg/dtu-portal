@@ -45,5 +45,5 @@
         android:layout_width="match_parent" android:layout_height="44dp"
         android:layout_marginTop="8dp" android:background="@drawable/bg_pill"
         android:textColor="@color/text_primary" android:textSize="14sp"
-        android:textAllCaps="false" android:text="@string/notices_cancel" />
+        android:textAllCaps="false" android:text="@string/cancel" />
 </LinearLayout>
