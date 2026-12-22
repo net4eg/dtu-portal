@@ -4,6 +4,10 @@ name: Release alias
 # bytes as the versioned APK. The website's download button points at
 # /releases/latest/download/dtu-portal-latest.apk, so without this asset that button 404s.
 #
+# It also makes every published release mandatory: a release whose notes carry no force line
+# gets force=1 appended, so each phone gets the 24 hour grace and then has to update. A release
+# that should not be mandatory writes force=0 in its own notes and is left as written.
+#
 # A re-run replaces the existing alias instead of failing. A release with no versioned APK is
 # warned about and left alone: the release is already published, and a missing alias must never
 # turn into a failed release.
@@ -31,6 +35,23 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
+      - name: Make the release mandatory unless its notes say otherwise
+        if: github.event_name == 'release'
+        run: |
+          set -euo pipefail
+          # Every release is mandatory by default. The app reads this line at every check: the
+          # first check that sees it starts a 24 hour grace period on that phone, and after it
+          # the app stops opening until it is updated. A release that should not be mandatory
+          # carries its own force=0 line and is left untouched here.
+          body=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.body // ""')
+          if printf '%s\n' "$body" | grep -qiE '^[[:space:]]*force[=:]'; then
+            echo "The notes already carry a force line; leaving the release as written."
+            exit 0
+          fi
+          printf '%s\n\nforce=1\n' "$body" > "$RUNNER_TEMP/notes.md"
+          gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md" -R "$GITHUB_REPOSITORY"
+          echo "Marked $TAG mandatory: 24 hours of grace per phone, then it must update."
+
       - name: Copy the versioned APK to dtu-portal-latest.apk
         run: |
           set -euo pipefail
