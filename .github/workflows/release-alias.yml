@@ -61,9 +61,13 @@ jobs:
           echo "Source asset: $source"
 
           # The build number is the versionCode of the version.txt shipped with the same release.
+          # Its own directory: the alias step below downloads the APK into $RUNNER_TEMP, and a
+          # file already sitting there makes that download fail.
+          work="$RUNNER_TEMP/numbered"
+          mkdir -p "$work"
           code=""
-          if gh release download "$TAG" --pattern version.txt --dir "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            code=$(sed -n 's/^versionCode=\([0-9]\{1,\}\).*/\1/p' "$RUNNER_TEMP/version.txt" | head -n1)
+          if gh release download "$TAG" --pattern version.txt --dir "$work" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            code=$(sed -n 's/^versionCode=\([0-9]\{1,\}\).*/\1/p' "$work/version.txt" | head -n1)
           fi
           if [ -z "$code" ]; then
             echo "::warning::No versionCode in version.txt on $TAG; leaving the asset name alone."
@@ -71,9 +75,9 @@ jobs:
           fi
 
           target="dtu-portal-${TAG}-${code}.apk"
-          gh release download "$TAG" --pattern "$source" --dir "$RUNNER_TEMP" -R "$GITHUB_REPOSITORY"
-          cp "$RUNNER_TEMP/$source" "$RUNNER_TEMP/$target"
-          gh release upload "$TAG" "$RUNNER_TEMP/$target" --clobber -R "$GITHUB_REPOSITORY"
+          gh release download "$TAG" --pattern "$source" --dir "$work" -R "$GITHUB_REPOSITORY"
+          cp "$work/$source" "$work/$target"
+          gh release upload "$TAG" "$work/$target" --clobber -R "$GITHUB_REPOSITORY"
           echo "Attached $target"
 
       - name: Make the release mandatory unless its notes say otherwise
