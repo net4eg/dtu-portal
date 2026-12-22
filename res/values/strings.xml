@@ -257,6 +257,7 @@
     <string name="section_appointments">DATES &amp; SUGGESTIONS</string>
     <string name="files_desc">This is the files section: name sheets, the schedule, and other files like them.</string>
     <string name="row_files">Files</string>
+    <string name="files_row_desc">Sheets, timetables and course files</string>
     <string name="glass_unsupported">This device does not support the glass effect, so the surfaces stay plain.</string>
     <string name="qa_homework">Upload assignment solutions</string>
     <string name="url_homework">https://dtu.deltateach.com/StudentCourses/UploadCourseHomework</string>
@@ -434,4 +435,28 @@
     <string name="share_chooser">Send the app</string>
     <string name="share_missing">No app on this phone can send the message.</string>
     <string name="share_text">Try the Student Portal app: the platform, Ibn Al-Haytham, files and dates in one app.\nhttps://net4eg.github.io/dtu-portal/\nIf Android warns that the app is not from the store, that is normal - tap Install.</string>
+    <string name="share_file">Share</string>
+    <string name="share_file_chooser">Send the file to</string>
+    <string name="data_card_title">Data</string>
+    <string name="data_total">Downloaded this month: %1$s</string>
+    <string name="data_split">Files %1$s, updates %2$s</string>
+    <string name="data_reset">Reset the counter</string>
+    <string name="data_reset_done">Counter reset</string>
+    <string name="download_large_title">This file is large</string>
+    <string name="download_large_body">“%1$s” is %2$s. Download it now on mobile data?</string>
+    <string name="download_now">Download now</string>
+    <string name="download_wifi_only">Wi-Fi only</string>
+    <string name="download_cancel">Cancel</string>
+    <string name="files_download_all">Download all files</string>
+    <string name="files_download_all_count">%1$d files</string>
+    <string name="files_download_all_count_size">%1$d files — %2$s</string>
+    <string name="files_no_files">There are no files in this folder</string>
+    <string name="space_not_enough">There is not enough space on the phone for these files</string>
+    <string name="batch_title">Downloaded %1$d of %2$d</string>
+    <string name="batch_running">Downloading in the background</string>
+    <string name="batch_done">All files arrived</string>
+    <string name="batch_failed">Finished, but %1$d files did not arrive</string>
+    <string name="batch_retry">Try again</string>
+    <string name="files_share_missing">Could not share this file</string>
+    <string name="batch_question">That is %1$d files, %2$s. Download them now on mobile data?</string>
 </resources>

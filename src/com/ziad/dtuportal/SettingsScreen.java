@@ -32,9 +32,14 @@ final class SettingsScreen {
         }
 
         TextView honesty = (TextView) root.findViewById(R.id.glass_desc);
+        boolean glassSupported = Glass.deviceSupports(host);
         if (honesty != null) {
-            honesty.setText(Glass.isBlurAvailable()
-                    ? R.string.glass_desc_blur : R.string.glass_desc_frost);
+            if (!glassSupported) {
+                honesty.setText(R.string.glass_unsupported);
+            } else {
+                honesty.setText(Glass.isBlurAvailable()
+                        ? R.string.glass_desc_blur : R.string.glass_desc_frost);
+            }
         }
 
         final TextView langEn = (TextView) root.findViewById(R.id.lang_en);
@@ -46,6 +51,13 @@ final class SettingsScreen {
         final TextView glassLight = (TextView) root.findViewById(R.id.glass_light);
         final TextView glassFull = (TextView) root.findViewById(R.id.glass_full);
 
+        if (!glassSupported) {
+            // No choice to offer: the phone keeps the plain surface, and the line above says why.
+            View choices = root.findViewById(R.id.glass_choices);
+            if (choices != null) {
+                choices.setVisibility(View.GONE);
+            }
+        }
         glassSolid.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -211,6 +223,19 @@ final class SettingsScreen {
         }
         paintCache(host, root);
 
+        View resetData = root.findViewById(R.id.btn_reset_data);
+        if (resetData != null) {
+            resetData.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    DataUsage.reset(host);
+                    paintData(host, root);
+                    Toast.makeText(host, R.string.data_reset_done, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        paintData(host, root);
+
         View addWidget = root.findViewById(R.id.btn_add_widget);
         if (addWidget != null) {
             addWidget.setOnClickListener(new View.OnClickListener() {
@@ -258,6 +283,22 @@ final class SettingsScreen {
             sessionStatus.setText(SessionVault.anySaved(host)
                     ? R.string.session_status_saved : R.string.session_status_none);
         }
+    }
+
+    /** What the app itself downloaded this month, and what it was. */
+    private static void paintData(Activity host, View root) {
+        TextView total = (TextView) root.findViewById(R.id.data_total);
+        TextView split = (TextView) root.findViewById(R.id.data_split);
+        if (total == null || split == null) {
+            return;
+        }
+        long files = DataUsage.files(host);
+        long updates = DataUsage.updates(host);
+        total.setText(host.getString(R.string.data_total,
+                android.text.format.Formatter.formatShortFileSize(host, files + updates)));
+        split.setText(host.getString(R.string.data_split,
+                android.text.format.Formatter.formatShortFileSize(host, files),
+                android.text.format.Formatter.formatShortFileSize(host, updates)));
     }
 
     /** How much room the file copies take, said in plain numbers. */

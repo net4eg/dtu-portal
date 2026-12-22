@@ -51,7 +51,7 @@
                     </FrameLayout>
                 </LinearLayout>
 
-                <!-- 1. Services: the two portals, then the files card that is not built yet -->
+                <!-- 1. Services: the two portals, then the app's own files section -->
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginTop="28dp" android:layout_marginBottom="12dp"
                     android:text="@string/section_services" android:textColor="@color/text_secondary"
@@ -70,10 +70,17 @@
                             android:layout_gravity="center" android:src="@drawable/ic_portal"
                             android:contentDescription="@null" />
                     </FrameLayout>
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_weight="1" android:layout_marginStart="12dp"
-                        android:text="@string/site1_title" android:textColor="@color/text_primary"
-                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                        android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="@string/site1_title" android:textColor="@color/text_primary"
+                            android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/site1_desc" android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
                     <ImageView android:layout_width="20dp" android:layout_height="20dp"
                         android:src="@drawable/ic_chevron" android:contentDescription="@null" />
                 </LinearLayout>
@@ -91,15 +98,22 @@
                             android:layout_gravity="center" android:src="@drawable/ic_desktop"
                             android:contentDescription="@null" />
                     </FrameLayout>
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_weight="1" android:layout_marginStart="12dp"
-                        android:text="@string/site2_title" android:textColor="@color/text_primary"
-                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                        android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="@string/site2_title" android:textColor="@color/text_primary"
+                            android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/site2_desc" android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
                     <ImageView android:layout_width="20dp" android:layout_height="20dp"
                         android:src="@drawable/ic_chevron" android:contentDescription="@null" />
                 </LinearLayout>
 
-                <LinearLayout android:id="@+id/row_files_soon"
+                <LinearLayout android:id="@+id/row_files"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="horizontal" android:gravity="center_vertical"
                     android:background="@drawable/bg_card" android:tag="glass_card" android:padding="14dp"
@@ -112,10 +126,17 @@
                             android:layout_gravity="center" android:src="@drawable/ic_star"
                             android:contentDescription="@null" />
                     </FrameLayout>
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                         android:layout_weight="1" android:layout_marginStart="12dp"
-                        android:text="@string/row_files" android:textColor="@color/text_primary"
-                        android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                        android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="@string/row_files" android:textColor="@color/text_primary"
+                            android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/files_row_desc" android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
                     <ImageView android:layout_width="20dp" android:layout_height="20dp"
                         android:src="@drawable/ic_chevron" android:contentDescription="@null" />
                 </LinearLayout>

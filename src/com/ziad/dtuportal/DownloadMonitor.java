@@ -38,6 +38,18 @@ final class DownloadMonitor {
     private DownloadMonitor() {
     }
 
+    /** Follows one file of a batch: no per-file notice and no takeover fallback. */
+    static void watchBatch(Context context, long id, String name) {
+        if (context == null || id < 0L) {
+            return;
+        }
+        synchronized (names) {
+            names.put(id, name == null ? "" : name);
+            queuedAt.put(id, SystemClock.elapsedRealtime());
+        }
+        poll(context);
+    }
+
     /** Starts following one download the app just queued. */
     static void watch(Context context, long id, String name) {
         watch(context, id, name, null);
@@ -160,6 +172,13 @@ final class DownloadMonitor {
             String label = title == null || title.length() == 0 ? "" : title;
             if (status == DownloadManager.STATUS_SUCCESSFUL) {
                 Uri file = manager.getUriForDownloadedFile(id);
+                // What the app itself downloaded this month, counted on the phone only.
+                DataUsage.add(context, total > 0L ? total : done, false);
+                if (BulkDownloads.owns(id)) {
+                    BulkDownloads.note(context, id, true);
+                    forget(id);
+                    return false;
+                }
                 if (file != null) {
                     DownloadNotifier.show(context, notificationId(id), DownloadNotifier.done(context,
                             label, file, type, context.getString(R.string.download_where_downloads)));
@@ -168,6 +187,11 @@ final class DownloadMonitor {
                 return false;
             }
             if (status == DownloadManager.STATUS_FAILED) {
+                if (BulkDownloads.owns(id)) {
+                    BulkDownloads.note(context, id, false);
+                    forget(id);
+                    return false;
+                }
                 DownloadNotifier.show(context, notificationId(id),
                         DownloadNotifier.failed(context, label, reasonText(reason)));
                 forget(id);
@@ -180,8 +204,12 @@ final class DownloadMonitor {
                 Long at = queuedAt.get(id);
                 waited = at == null ? 0L : SystemClock.elapsedRealtime() - at;
             }
+            // A download waiting for Wi-Fi is waiting on purpose, not stalled: never take it over.
+            boolean waitingForNetwork = reason == DownloadManager.PAUSED_QUEUED_FOR_WIFI
+                    || reason == DownloadManager.PAUSED_WAITING_FOR_NETWORK
+                    || reason == DownloadManager.PAUSED_WAITING_TO_RETRY;
             if (fallback != null && status == DownloadManager.STATUS_PENDING && done <= 0L
-                    && waited >= START_GRACE_MS) {
+                    && waited >= START_GRACE_MS && !waitingForNetwork) {
                 // Accepted and never started. Drop it and let the app's own downloader take over,
                 // so the file arrives instead of the app waiting on a downloader that is not there.
                 try {

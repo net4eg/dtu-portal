@@ -146,7 +146,7 @@ final class Dates {
         return t + "|" + at;
     }
 
-    private static java.util.Set<String> dismissed(Context context) {
+    static java.util.Set<String> dismissed(Context context) {
         java.util.Set<String> out = new java.util.HashSet<String>();
         try {
             String raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

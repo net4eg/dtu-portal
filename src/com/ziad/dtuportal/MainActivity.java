@@ -110,8 +110,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        // 1. Services: the two portals. The files row is planned, not built, so it has no
-        // listener on purpose: it cannot look broken because nothing is wired to it.
+        // 1. Services: the two portals, then the app's own files section.
         card(R.id.row_platform, new Runnable() {
             @Override
             public void run() {
@@ -130,7 +129,7 @@ public class MainActivity extends Activity {
         portalTile(R.id.qa_exams, R.string.qa_exams, R.string.url_exams);
         portalTile(R.id.qa_homework, R.string.qa_homework, R.string.url_homework);
 
-        findViewById(R.id.row_files_soon).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.row_files).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, FilesActivity.class));

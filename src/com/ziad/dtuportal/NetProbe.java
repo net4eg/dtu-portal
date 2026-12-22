@@ -46,6 +46,29 @@ final class NetProbe {
         }
     }
 
+    /** True when the connection in use is metered: mobile data, not Wi-Fi. */
+    static boolean metered(Context context) {
+        try {
+            ConnectivityManager manager =
+                    (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (manager == null) {
+                return false;
+            }
+            Network network = manager.getActiveNetwork();
+            if (network == null) {
+                return false;
+            }
+            NetworkCapabilities caps = manager.getNetworkCapabilities(network);
+            if (caps == null) {
+                return false;
+            }
+            return caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+                    && !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     /** The host of a page URL, so the message can name the thing that is not answering. */
     static String hostOf(String url) {
         try {

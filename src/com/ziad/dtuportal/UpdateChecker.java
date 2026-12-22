@@ -634,6 +634,8 @@ public final class UpdateChecker {
                     if (!part.renameTo(out) || !looksComplete(out)) {
                         throw new IOException("the download did not arrive whole");
                     }
+                    // The update package counts towards this month's data, like any other download.
+                    DataUsage.add(target, out.length(), true);
                     part = null;
                     hand(target, out, from, wanted, reporter);
                 } catch (Throwable t) {

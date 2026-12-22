@@ -1,35 +1,34 @@
 package com.ziad.dtuportal;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import java.util.Calendar;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
- * The ten exam dates he confirmed, written into the list once, as if he had typed them himself.
+ * The six final exam dates from his own sheet, built into the app for every user.
  *
- * This exists because the timetable the faculty uploaded is a scan that no offline reader can
- * turn into dates reliably, and a wrong exam date is worse than none. The list below is his own
- * confirmed schedule, so nothing here is guessed; each entry is an ordinary reminder he can edit
- * or delete, and the widget shows them exactly like the ones he types.
+ * The sheet is a scan no reader can turn into dates reliably, and a wrong exam date is worse than
+ * none, so the six dates below are written here by hand from it. Each one is an ordinary reminder:
+ * it shows in the list and in the widget exactly like a date he types, and he can edit it or
+ * delete it like any other.
  *
- * Three rules are built in:
- *  - It runs once. The flag is stored with the app's other settings, so a restart, a re-read or
- *    an update over the top never adds a deleted entry back.
- *  - Running it twice cannot duplicate anything. Every seeded entry's id is worked out from its
- *    own moment, and an id already on the list is skipped, so a process killed halfway through
- *    simply finishes the job on the next start.
- *  - It refuses to run in the production app at all. The seeding is tied to the Test package
- *    name, so a release build carries the class and never uses it.
+ * Four rules are built in:
+ *  - It merges, it does not insert once. Every launch checks the six and adds only the ones that
+ *    are missing, so an update over the top, a fresh install or a cleared app all end up with the
+ *    same list, and nothing is ever added twice.
+ *  - A date he deleted stays deleted. Removing a row records its identity, and the merge skips it
+ *    for good instead of putting it back on the next launch.
+ *  - His own entry wins. If anything already sits at the same day and hour - whether he typed it,
+ *    or edited the built-in one and moved it - nothing is added.
+ *  - A date that has already gone is skipped. It could not fire, and it would only clutter the
+ *    list and the widget.
  */
 final class SeedDates {
 
-    private static final String PREFS = "dtu_portal_prefs";
-    private static final String KEY_SEEDED = "schedule_seed_v1";
-    private static final String TEST_SUFFIX = ".test";
-    private static final String SOURCE = "schedule";
+    private static final String SOURCE = "builtin";
 
     /** The finals: same hall, 1-3 PM, in the order the sheet lists them. */
     private static final Object[][] FINALS = {
@@ -41,14 +40,6 @@ final class SeedDates {
             {2027, 1, 16, "Computer Graphics"},
     };
 
-    /** The practicals: the sheet gives a 9 AM - 3 PM window, so the entry sits at its start. */
-    private static final Object[][] PRACTICALS = {
-            {2026, 12, 19, "Advanced C"},
-            {2026, 12, 20, "Java"},
-            {2026, 12, 21, "Graphics"},
-            {2026, 12, 23, "Microprocessor"},
-    };
-
     private SeedDates() {
     }
 
@@ -56,24 +47,19 @@ final class SeedDates {
         if (context == null) {
             return;
         }
-        // Test builds only: the production app must never gain entries he did not type.
-        if (!BuildConfig.APPLICATION_ID.endsWith(TEST_SUFFIX)) {
-            return;
+        List<Dates.Entry> all = Dates.load(context);
+        Set<Long> ids = new HashSet<Long>();
+        Set<String> slots = new HashSet<String>();
+        for (Dates.Entry entry : all) {
+            ids.add(entry.id);
+            slots.add(slotOf(entry.at));
         }
-        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (prefs.getBoolean(KEY_SEEDED, false)) {
-            return;
-        }
-        Set<Long> existing = new HashSet<Long>();
-        for (Dates.Entry entry : Dates.load(context)) {
-            existing.add(entry.id);
-        }
-        add(context, existing, FINALS, context.getString(R.string.sched_seed_exam), 13, 0);
-        add(context, existing, PRACTICALS, context.getString(R.string.sched_seed_practical), 9, 0);
-        prefs.edit().putBoolean(KEY_SEEDED, true).apply();
+        add(context, ids, slots, Dates.dismissed(context), FINALS,
+                context.getString(R.string.sched_seed_exam), 13, 0);
     }
 
-    private static void add(Context context, Set<Long> existing, Object[][] rows, String kind,
+    private static void add(Context context, Set<Long> ids, Set<String> slots,
+                            Set<String> dismissed, Object[][] rows, String kind,
                             int hour, int minute) {
         long now = System.currentTimeMillis();
         for (Object[] row : rows) {
@@ -86,17 +72,36 @@ final class SeedDates {
             if (at <= now) {
                 continue;
             }
+            // The id is worked out from the date itself, so the same entry is always the same id.
             long id = at + (hour == 13 ? 1L : 2L);
-            if (!existing.add(id)) {
+            if (ids.contains(id)) {
+                continue;
+            }
+            String slot = slotOf(at);
+            if (slots.contains(slot)) {
+                continue;
+            }
+            String title = kind + " \u2014 " + row[3];
+            if (dismissed.contains(Dates.keyOf(title, at))) {
                 continue;
             }
             Dates.Entry entry = new Dates.Entry();
             entry.id = id;
-            entry.title = kind + " \u2014 " + row[3];
+            entry.title = title;
             entry.at = at;
             entry.leadMinutes = 1440;
             entry.source = SOURCE;
             Dates.add(context, entry);
+            ids.add(id);
+            slots.add(slot);
         }
+    }
+
+    /** One reminder per day and hour: what tells a built-in apart from one already listed. */
+    private static String slotOf(long at) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(at);
+        return calendar.get(Calendar.YEAR) + "-" + calendar.get(Calendar.DAY_OF_YEAR)
+                + "-" + calendar.get(Calendar.HOUR_OF_DAY);
     }
 }

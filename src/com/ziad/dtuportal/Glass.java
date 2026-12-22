@@ -1,6 +1,7 @@
 package com.ziad.dtuportal;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -19,8 +20,10 @@ import android.view.ViewGroup;
  * (the bar, the drawer). The backdrop is re-drawn from the content every frame by BlurBackdrop, so
  * it cannot drift and it follows a scroll.
  *
- * A phone below Android 12 cannot blur a view, so those surfaces fall back to the frosted fill with
- * the same shape, gloss and border, and Settings says which one the phone is getting.
+ * One rule decides whether a phone gets glass at all, and it lives here: it needs Android 12, which
+ * is the first version that can blur a live view, and at least 4 GB of RAM, because the backdrop is
+ * redrawn every frame. When either fails the whole app uses the solid surface and Settings says the
+ * phone does not support glass, rather than offering a setting that cannot take effect.
  */
 final class Glass {
 
@@ -30,6 +33,9 @@ final class Glass {
 
     private static final String PREFS = "dtu_portal_prefs";
     private static final String KEY_LEVEL = "glass_level";
+
+    /** Below this much RAM the per-frame backdrop costs more than the look is worth. */
+    private static final long MIN_RAM_BYTES = 4L * 1024L * 1024L * 1024L;
 
     private static final int[] CARD_FILL = {
             R.color.glass_card_solid, R.color.glass_card_light, R.color.glass_card_full};
@@ -55,10 +61,39 @@ final class Glass {
         if (value < SOLID || value > FULL) {
             value = FULL;
         }
+        // A phone that cannot draw glass keeps the plain surface, whatever the stored choice says.
+        if (!deviceSupports(context)) {
+            return SOLID;
+        }
         return value;
     }
 
+    /**
+     * The one test for glass on this phone: Android 12 or newer, and at least 4 GB of RAM. A phone
+     * whose memory cannot be read keeps the glass it would otherwise have had.
+     */
+    static boolean deviceSupports(Context context) {
+        if (context == null || !BlurBackdrop.supported()) {
+            return false;
+        }
+        try {
+            ActivityManager manager =
+                    (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            if (manager == null) {
+                return true;
+            }
+            ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+            manager.getMemoryInfo(info);
+            return info.totalMem >= MIN_RAM_BYTES;
+        } catch (Throwable ignored) {
+            return true;
+        }
+    }
+
     static void set(Context context, int level) {
+        if (!deviceSupports(context)) {
+            return;
+        }
         prefs(context).edit().putInt(KEY_LEVEL, level).apply();
     }
 

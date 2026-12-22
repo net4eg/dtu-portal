@@ -1,5 +1,5 @@
-versionCode=59
-tag=1.6.1
-apk=dtu-portal-1.6.1-caa4e470.apk
-SUMMARY_AR: الإشعارات بقت تفتح الصفحة اللي بتتكلم عنها، والتطبيق بقى يفرق بين مشكلة في النت ومشكلة في المنصة، وزرار جديد يبعت التطبيق لصاحبك، وتقارير أعطال تلقائية تساعد في إصلاح المشاكل.
-SUMMARY_EN: Notifications now open the page they talk about, the app now tells a network problem apart from a portal problem, a new button sends the app to a friend, and automatic crash reports help fix problems.
+versionCode=62
+tag=1.6.2
+apk=dtu-portal-1.6.2.apk
+SUMMARY_AR: مواعيد الامتحانات النهائية بقت جوه التطبيق لكل المستخدمين، وسطر وصف تحت كل صف في الرئيسية، والزجاج بيتقفل لوحده على الأجهزة اللي مش بتدعمه.
+SUMMARY_EN: The finals are built in for every user, each home row has a description, and glass turns itself off on phones that cannot draw it.

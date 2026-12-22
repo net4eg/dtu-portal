@@ -38,7 +38,8 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/language_title" android:textColor="@color/text_primary"
                 android:textSize="16sp" android:fontFamily="sans-serif-medium" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            <LinearLayout android:id="@+id/glass_choices"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:orientation="horizontal"
                 android:background="@drawable/bg_pill" android:padding="3dp">
                 <TextView android:id="@+id/lang_en"
@@ -62,7 +63,8 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:text="@string/appearance_title" android:textColor="@color/text_primary"
                 android:textSize="16sp" android:fontFamily="sans-serif-medium" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            <LinearLayout android:id="@+id/glass_choices"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:orientation="horizontal"
                 android:background="@drawable/bg_pill" android:padding="3dp">
                 <TextView android:id="@+id/app_system"
@@ -99,7 +101,8 @@
                 android:textColor="@color/text_secondary" android:textSize="12sp"
                 android:lineSpacingExtra="2dp" />
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            <LinearLayout android:id="@+id/glass_choices"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:orientation="horizontal"
                 android:background="@drawable/bg_pill" android:padding="3dp">
                 <TextView android:id="@+id/glass_solid"
@@ -319,6 +322,27 @@
                 android:layout_marginTop="12dp" android:background="@drawable/bg_pill"
                 android:textColor="@color/text_primary" android:textSize="14sp"
                 android:textAllCaps="false" android:text="@string/files_cache_clear" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:orientation="vertical"
+            android:background="@drawable/bg_card" android:tag="glass_card" android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/data_card_title" android:textColor="@color/text_primary"
+                android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/data_total"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+            <TextView android:id="@+id/data_split"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" android:textColor="@color/text_secondary"
+                android:textSize="12sp" android:lineSpacingExtra="2dp" />
+            <Button android:id="@+id/btn_reset_data"
+                android:layout_width="match_parent" android:layout_height="44dp"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_pill"
+                android:textColor="@color/text_primary" android:textSize="14sp"
+                android:textAllCaps="false" android:text="@string/data_reset" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"

@@ -21,6 +21,10 @@ import android.os.Build;
 final class DownloadNotifier {
 
     static final String CHANNEL_ID = "dtu_downloads_v2";
+    /** One notification carries a whole batch of files, so eight files are not eight notices. */
+    static final int BATCH_ID = 7711;
+    /** The last context a notice was drawn from, so a batch can clear its own notice. */
+    private static Context lastContext;
     /** The channel 1.5.2 made as a silent one; Android never raises an existing channel. */
     static final String OLD_CHANNEL_ID = "dtu_downloads";
 
@@ -100,6 +104,11 @@ final class DownloadNotifier {
                     android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_download),
                     context.getString(R.string.download_open), open).build());
         }
+        // The same file, handed straight to WhatsApp or Telegram, without hunting for it.
+        builder.addAction(new Notification.Action.Builder(
+                android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_upload),
+                context.getString(R.string.share_file),
+                ShareReceiver.intentFor(context, uri, mime, name)).build());
         return builder.build();
     }
 
@@ -125,6 +134,52 @@ final class DownloadNotifier {
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true);
         return builder.build();
+    }
+
+    /** The whole batch in one notice: how far it got, and what to do about the ones that failed. */
+    static void showBatch(Context context, int done, int total, int failed, boolean running,
+                          boolean canRetry) {
+        if (context == null) {
+            return;
+        }
+        lastContext = context.getApplicationContext() == null
+                ? context : context.getApplicationContext();
+        ensureChannel(context);
+        Notification.Builder builder = builder(context);
+        String title = context.getString(R.string.batch_title, done, total);
+        String body = running ? context.getString(R.string.batch_running)
+                : (failed > 0 ? context.getString(R.string.batch_failed, failed)
+                        : context.getString(R.string.batch_done));
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setOnlyAlertOnce(true)
+                .setOngoing(running)
+                .setAutoCancel(!running);
+        Intent files = new Intent(context, FilesActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        builder.setContentIntent(PendingIntent.getActivity(context, 7712, files,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        if (canRetry) {
+            Intent retry = new Intent(context, BulkReceiver.class)
+                    .setAction(BulkReceiver.ACTION_RETRY);
+            PendingIntent again = PendingIntent.getBroadcast(context, 7713, retry,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            builder.addAction(new Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_reload),
+                    context.getString(R.string.batch_retry), again).build());
+        }
+        show(context, BATCH_ID, builder.build());
+    }
+
+    /** Takes the batch notice away when a new batch starts. */
+    static void cancelBatch() {
+        Context context = lastContext;
+        if (context != null) {
+            cancel(context, BATCH_ID);
+        }
     }
 
     static void show(Context context, int id, Notification notification) {

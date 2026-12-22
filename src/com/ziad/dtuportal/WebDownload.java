@@ -109,6 +109,12 @@ final class WebDownload {
     /** Builds the request and gives it to the system downloader. False means nothing started. */
     private static long enqueue(Context context, String url, String userAgent, String referer,
                                 String name, String mimeType) {
+        return enqueue(context, url, userAgent, referer, name, mimeType, false);
+    }
+
+    /** The same, told to wait for Wi-Fi when he asked for that. */
+    private static long enqueue(Context context, String url, String userAgent, String referer,
+                                String name, String mimeType, boolean wifiOnly) {
         try {
             DownloadManager manager =
                     (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
@@ -151,6 +157,11 @@ final class WebDownload {
             // Android's channel cannot be made to sound or to carry an «افتح الملف» action. The
             // system's entry shows the same progress while it runs and is gone once it is done.
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+            if (wifiOnly) {
+                // The phone's own downloader waits for Wi-Fi by itself, even with the app closed.
+                request.setAllowedOverMetered(false);
+                request.setAllowedOverRoaming(false);
+            }
 
             if (Build.VERSION.SDK_INT >= 29) {
                 // The phone's own Downloads folder, which needs no permission from Android 10 on.
@@ -165,6 +176,26 @@ final class WebDownload {
             }
             long id = manager.enqueue(request);
             return id < 0L ? -1L : id;
+        } catch (Throwable t) {
+            return -1L;
+        }
+    }
+
+    /**
+     * One file of a batch: queued with the phone's downloader, counted by the batch instead of
+     * getting a notification of its own. No takeover fallback here - a file waiting its turn
+     * behind others, or waiting for Wi-Fi, is not a downloader that failed to start.
+     */
+    static long enqueueBatch(Context context, String url, String mimeType, String name,
+                             boolean wifiOnly) {
+        try {
+            Context app = context.getApplicationContext() == null
+                    ? context : context.getApplicationContext();
+            long id = enqueue(app, url, null, null, name, mimeType, wifiOnly);
+            if (id >= 0L) {
+                DownloadMonitor.watchBatch(app, id, name);
+            }
+            return id;
         } catch (Throwable t) {
             return -1L;
         }

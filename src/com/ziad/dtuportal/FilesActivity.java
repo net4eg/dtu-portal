@@ -28,6 +28,11 @@ import java.util.Locale;
  */
 public class FilesActivity extends Activity {
 
+    /** The listing on screen, so «نزّل كل الملفات» acts on exactly what he is looking at. */
+    private FilesStore.Listing shown;
+    /** Big enough to be worth asking about before spending his data. */
+    private static final long LARGE_BYTES = 20L * 1024L * 1024L;
+
     private final ArrayList<String> folderIds = new ArrayList<String>();
     private final ArrayList<String> folderNames = new ArrayList<String>();
 
@@ -64,6 +69,12 @@ public class FilesActivity extends Activity {
             @Override
             public void onClick(View v) {
                 back();
+            }
+        });
+        findViewById(R.id.btn_download_all).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                downloadAll();
             }
         });
         findViewById(R.id.btn_refresh).setOnClickListener(new View.OnClickListener() {
@@ -165,6 +176,7 @@ public class FilesActivity extends Activity {
     }
 
     private void render(FilesStore.Listing listing, boolean fresh) {
+        shown = listing;
         loading.setVisibility(View.GONE);
         error.setVisibility(View.GONE);
         list.setVisibility(View.VISIBLE);
@@ -189,6 +201,20 @@ public class FilesActivity extends Activity {
                     open(item);
                 }
             });
+            final View shareButton = row.findViewById(R.id.item_share);
+            if (shareButton != null) {
+                if (item.isFolder()) {
+                    shareButton.setVisibility(View.GONE);
+                } else {
+                    shareButton.setVisibility(View.VISIBLE);
+                    shareButton.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            shareItem(item);
+                        }
+                    });
+                }
+            }
             list.addView(row);
         }
 
@@ -293,6 +319,103 @@ public class FilesActivity extends Activity {
             return;
         }
         fallback(item);
+    }
+
+    /**
+     * Sharing a file from the list. The phone's own copy goes straight out; without one it is
+     * fetched once first, so he never has to go looking for it in the Downloads folder.
+     */
+    private void shareItem(final FilesStore.Item item) {
+        java.io.File have = FileCache.local(this, item);
+        if (have != null) {
+            ShareFile.share(this, have, mimeOf(item, have));
+            return;
+        }
+        Toast.makeText(this, R.string.files_fetching_once, Toast.LENGTH_SHORT).show();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                java.io.File file = null;
+                try {
+                    file = FileCache.ensure(getApplicationContext(), item);
+                } catch (Throwable ignored) {
+                }
+                final java.io.File ready = file;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (ready != null) {
+                            ShareFile.share(FilesActivity.this, ready, mimeOf(item, ready));
+                        } else {
+                            Toast.makeText(FilesActivity.this, R.string.files_share_missing,
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** «نزّل كل الملفات»: everything in this folder, queued at once. */
+    private void downloadAll() {
+        if (shown == null) {
+            return;
+        }
+        final ArrayList<FilesStore.Item> files = new ArrayList<FilesStore.Item>();
+        long total = 0L;
+        for (int i = 0; i < shown.items.size(); i++) {
+            FilesStore.Item item = shown.items.get(i);
+            if (item.isFolder()) {
+                continue;
+            }
+            files.add(item);
+            if (item.size > 0L) {
+                total += item.size;
+            }
+        }
+        if (files.isEmpty()) {
+            Toast.makeText(this, R.string.files_no_files, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final long bytes = total;
+        // Room on the phone comes first: better to say so than to stop halfway through.
+        if (bytes > 0L && !hasRoomFor(bytes)) {
+            Toast.makeText(this, R.string.space_not_enough, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (NetProbe.metered(this) && bytes >= LARGE_BYTES) {
+            String size = android.text.format.Formatter.formatShortFileSize(this, bytes);
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.download_large_title)
+                    .setMessage(getString(R.string.batch_question, files.size(), size))
+                    .setPositiveButton(R.string.download_now, new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface dialog, int which) {
+                            BulkDownloads.start(FilesActivity.this, files, false);
+                        }
+                    })
+                    .setNeutralButton(R.string.download_wifi_only, new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface dialog, int which) {
+                            BulkDownloads.start(FilesActivity.this, files, true);
+                        }
+                    })
+                    .setNegativeButton(R.string.download_cancel, null)
+                    .show();
+            return;
+        }
+        BulkDownloads.start(this, files, false);
+    }
+
+    /** True when the phone can hold the whole batch with room to spare. */
+    private boolean hasRoomFor(long bytes) {
+        try {
+            android.os.StatFs stat = new android.os.StatFs(
+                    android.os.Environment.getExternalStorageDirectory().getAbsolutePath());
+            return stat.getAvailableBytes() > bytes + (20L * 1024L * 1024L);
+        } catch (Throwable t) {
+            return true;
+        }
     }
 
     /** A PDF or an image the phone already holds, handed to whatever app shows it. */

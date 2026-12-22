@@ -20,6 +20,16 @@
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_reload" android:contentDescription="@string/files_refresh"
             android:scaleType="centerInside" />
+
+        <TextView android:id="@+id/btn_download_all"
+            android:layout_width="wrap_content" android:layout_height="40dp"
+            android:layout_marginStart="8dp" android:gravity="center"
+            android:paddingStart="14dp" android:paddingEnd="14dp"
+            android:background="@drawable/bg_pill"
+            android:textColor="@color/text_primary" android:textSize="12sp"
+            android:fontFamily="sans-serif-medium"
+            android:clickable="true" android:focusable="true"
+            android:text="@string/files_download_all" />
     </LinearLayout>
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:scrollbars="none">
