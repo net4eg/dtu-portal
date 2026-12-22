@@ -1,5 +1,5 @@
-versionCode=62
-tag=1.6.2
-apk=dtu-portal-1.6.2.apk
-SUMMARY_AR: مواعيد الامتحانات النهائية بقت جوه التطبيق لكل المستخدمين، وسطر وصف تحت كل صف في الرئيسية، والزجاج بيتقفل لوحده على الأجهزة اللي مش بتدعمه.
-SUMMARY_EN: The finals are built in for every user, each home row has a description, and glass turns itself off on phones that cannot draw it.
+versionCode=65
+tag=1.6.3
+apk=dtu-portal-1.6.3.apk
+SUMMARY_AR: نزّل كل ملفات المادة من جوه المنصة بزرار واحد، والعد التنازلي للتحديث الإجباري بقى شغال، وإصلاحات في التحميل والجلسة والواي فاي.
+SUMMARY_EN: Download all of a course's files from inside the portal with one button, the mandatory-update countdown works now, and fixes to downloads, sessions and Wi-Fi-only.
