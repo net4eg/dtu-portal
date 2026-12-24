@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings hero and the drawer fill, in the dark appearance. -->
+<resources>
+    <color name="hero_start">#10333B</color>
+    <color name="hero_end">#0B161C</color>
+    <color name="hero_stroke">#1C3A40</color>
+    <color name="hero_text">#F3F6F9</color>
+    <color name="hero_text_dim">#93A9AF</color>
+    <color name="hero_pill_bg">#A7E9EC</color>
+    <color name="hero_pill_text">#08211F</color>
+    <color name="hero_dot_on">#7FE3E6</color>
+    <color name="hero_dot_off">#5A7378</color>
+
+    <color name="drawer_fill_solid">#161C24</color>
+    <color name="drawer_fill_light">#E0161C24</color>
+    <color name="drawer_fill_full">#CC161C24</color>
+</resources>
