@@ -452,4 +452,24 @@
         <item quantity="one">%d failed</item>
         <item quantity="other">%d failed</item>
     </plurals>
+    <!-- Settings hero and row values -->
+    <string name="hero_update_idle">Checks every hour</string>
+    <string name="hero_update_checking">Checking\u2026</string>
+    <string name="hero_update_current">Up to date</string>
+    <string name="hero_update_available">New: %1$s</string>
+    <string name="hero_update_failed">Check failed</string>
+    <string name="hero_update_disabled">No checks</string>
+    <string name="hero_label_notifications">Notifications</string>
+    <string name="hero_label_check">Check</string>
+    <string name="hero_label_lock">Lock</string>
+    <string name="chip_on">On</string>
+    <string name="chip_off">Off</string>
+    <string name="chip_running">Running</string>
+    <string name="chip_stopped">Paused</string>
+    <string name="chip_locked">Locked</string>
+    <string name="chip_unlocked">Open</string>
+    <string name="battery_value_on">Exempt</string>
+    <string name="battery_value_off">Not exempt</string>
+    <string name="files_cache_none">None</string>
+    <string name="settings_privacy_line">Privacy: simple usage counts and automatic crash reports, under a random app ID.</string>
 </resources>
