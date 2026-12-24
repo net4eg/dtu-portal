@@ -42,6 +42,16 @@ final class SettingsScreen {
             }
         }
 
+        // The hero names this copy of the app: its own version, straight from the build.
+        TextView heroVersion = (TextView) root.findViewById(R.id.hero_version);
+        if (heroVersion != null) {
+            String name = BuildConfig.VERSION_NAME == null ? "" : BuildConfig.VERSION_NAME.trim();
+            if (name.length() > 0 && !name.startsWith("v")) {
+                name = "v" + name;
+            }
+            heroVersion.setText(name);
+        }
+
         final TextView langEn = (TextView) root.findViewById(R.id.lang_en);
         final TextView langAr = (TextView) root.findViewById(R.id.lang_ar);
         final TextView appSystem = (TextView) root.findViewById(R.id.app_system);
@@ -114,11 +124,12 @@ final class SettingsScreen {
             @Override
             public void onClick(View v) {
                 updateStatus.setText(R.string.update_status_checking);
+                setHeroUpdate(root, R.string.hero_update_checking);
                 updateNow.setVisibility(View.GONE);
                 UpdateChecker.checkNow(host, new UpdateChecker.Listener() {
                     @Override
                     public void onResult(int status, String latestVersion, String downloadUrl) {
-                        showUpdateStatus(host, updateStatus, updateNow, state, status,
+                        showUpdateStatus(host, root, updateStatus, updateNow, state, status,
                                 latestVersion, downloadUrl);
                     }
                 });
@@ -161,6 +172,7 @@ final class SettingsScreen {
                     AppLock.setEnabled(host, false);
                 }
                 appLockDesc.setText(AppLock.describeMethods(host));
+                paintStateChips(host, root);
             }
         });
 
@@ -267,6 +279,8 @@ final class SettingsScreen {
         paintGlassSwitch(host, root);
         paintExactAlarm(host, root);
         paintPermissions(host, root);
+        paintStateChips(host, root);
+        paintValues(host, root);
         return root;
     }
 
@@ -278,6 +292,8 @@ final class SettingsScreen {
         paintExactAlarm(host, root);
         paintPermissions(host, root);
         paintCache(host, root);
+        paintStateChips(host, root);
+        paintValues(host, root);
         TextView sessionStatus = (TextView) root.findViewById(R.id.session_status);
         if (sessionStatus != null) {
             sessionStatus.setText(SessionVault.anySaved(host)
@@ -299,6 +315,10 @@ final class SettingsScreen {
         split.setText(host.getString(R.string.data_split,
                 android.text.format.Formatter.formatShortFileSize(host, files),
                 android.text.format.Formatter.formatShortFileSize(host, updates)));
+        TextView value = (TextView) root.findViewById(R.id.data_value);
+        if (value != null) {
+            value.setText(android.text.format.Formatter.formatShortFileSize(host, files + updates));
+        }
     }
 
     /** How much room the file copies take, said in plain numbers. */
@@ -308,6 +328,12 @@ final class SettingsScreen {
             return;
         }
         long bytes = FileCache.bytes(host);
+        TextView value = (TextView) root.findViewById(R.id.cache_value);
+        if (value != null) {
+            value.setText(bytes <= 0L
+                    ? host.getString(R.string.files_cache_none)
+                    : android.text.format.Formatter.formatShortFileSize(host, bytes));
+        }
         if (bytes <= 0L) {
             size.setText(R.string.files_cache_empty);
         } else if (bytes < 1024L * 1024L) {
@@ -371,9 +397,73 @@ final class SettingsScreen {
         }
     }
 
-    private static void showUpdateStatus(Activity host, TextView updateStatus, View updateNow,
-                                         State state, int status, String latestVersion,
-                                         String downloadUrl) {
+    /** The three states the hero carries, straight from the phone's own answers. */
+    private static void paintStateChips(Activity host, View root) {
+        paintChip(root, R.id.hero_notif_state, R.id.hero_notif_dot,
+                Permissions.notificationsAllowed(host), R.string.chip_on, R.string.chip_off);
+        paintChip(root, R.id.hero_check_state, R.id.hero_check_dot,
+                Permissions.batteryExempt(host), R.string.chip_running, R.string.chip_stopped);
+        paintChip(root, R.id.hero_lock_state, R.id.hero_lock_dot,
+                AppLock.isEnabled(host), R.string.chip_locked, R.string.chip_unlocked);
+    }
+
+    private static void paintChip(View root, int textId, int dotId, boolean on,
+                                  int onText, int offText) {
+        TextView text = (TextView) root.findViewById(textId);
+        if (text != null) {
+            text.setText(on ? onText : offText);
+        }
+        View dot = root.findViewById(dotId);
+        if (dot != null) {
+            dot.setBackgroundResource(on ? R.drawable.bg_dot_on : R.drawable.bg_dot_off);
+        }
+    }
+
+    /** The value shown at the trailing edge of each row. */
+    private static void paintValues(Activity host, View root) {
+        setValue(root, R.id.lang_value,
+                LocaleManager.EN.equals(LocaleManager.getLanguage(host))
+                        ? R.string.lang_en : R.string.lang_ar);
+        String appearance = LocaleManager.getAppearance(host);
+        setValue(root, R.id.appearance_value,
+                LocaleManager.LIGHT.equals(appearance) ? R.string.app_light
+                        : LocaleManager.DARK.equals(appearance) ? R.string.app_dark
+                        : R.string.app_system);
+        boolean glassSupported = Glass.deviceSupports(host);
+        int level = Glass.level(host);
+        setValue(root, R.id.glass_value,
+                level == Glass.SOLID ? R.string.glass_solid
+                        : level == Glass.LIGHT ? R.string.glass_light : R.string.glass_full);
+        TextView glassValue = (TextView) root.findViewById(R.id.glass_value);
+        if (glassValue != null) {
+            // No glass on this phone: the row says why, so the value would only contradict it.
+            glassValue.setVisibility(glassSupported ? View.VISIBLE : View.GONE);
+        }
+        setValue(root, R.id.notif_value,
+                Permissions.notificationsAllowed(host) ? R.string.chip_on : R.string.chip_off);
+        setValue(root, R.id.battery_value,
+                Permissions.batteryExempt(host) ? R.string.battery_value_on
+                        : R.string.battery_value_off);
+    }
+
+    private static void setValue(View root, int id, int text) {
+        TextView view = (TextView) root.findViewById(id);
+        if (view != null) {
+            view.setText(text);
+        }
+    }
+
+    /** The hero's update pill, which must never claim more than the last check found. */
+    private static void setHeroUpdate(View root, int text) {
+        TextView pill = (TextView) root.findViewById(R.id.hero_update_state);
+        if (pill != null) {
+            pill.setText(text);
+        }
+    }
+
+    private static void showUpdateStatus(Activity host, View root, TextView updateStatus,
+                                         View updateNow, State state, int status,
+                                         String latestVersion, String downloadUrl) {
         if (updateStatus == null) {
             return;
         }
@@ -384,15 +474,23 @@ final class SettingsScreen {
                 state.version = latestVersion;
                 state.url = downloadUrl;
                 updateNow.setVisibility(downloadUrl.length() > 0 ? View.VISIBLE : View.GONE);
+                TextView pill = (TextView) root.findViewById(R.id.hero_update_state);
+                if (pill != null) {
+                    pill.setText(host.getString(R.string.hero_update_available,
+                            UpdateChecker.prettyVersion(latestVersion)));
+                }
                 break;
             case UpdateChecker.STATUS_UP_TO_DATE:
                 updateStatus.setText(R.string.update_status_uptodate);
+                setHeroUpdate(root, R.string.hero_update_current);
                 break;
             case UpdateChecker.STATUS_DISABLED:
                 updateStatus.setText(R.string.update_status_disabled);
+                setHeroUpdate(root, R.string.hero_update_disabled);
                 break;
             default:
                 updateStatus.setText(R.string.update_status_failed);
+                setHeroUpdate(root, R.string.hero_update_failed);
                 break;
         }
     }
@@ -455,6 +553,7 @@ final class SettingsScreen {
         Glass.set(host, level);
         Glass.apply(host, root);
         paintGlassSwitch(host, root);
+        paintValues(host, root);
     }
 
     private static void paintGlassSwitch(Activity host, View root) {

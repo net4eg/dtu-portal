@@ -73,12 +73,13 @@ public class MainActivity extends Activity {
         langEn = (TextView) findViewById(R.id.lang_en);
         langAr = (TextView) findViewById(R.id.lang_ar);
         drawerPanel = findViewById(R.id.drawer_panel);
-        // The panel takes most of the width but never the whole screen, so a large system font
-        // still has room for the longest label without wrapping under the icon.
+        // A drawer, not a second screen: at most 300dp, and always enough of the app left beside it
+        // that it reads as a panel over the app. A large system font still has room for the longest
+        // label without wrapping under the icon.
         if (drawerPanel != null) {
             float density = getResources().getDisplayMetrics().density;
             int screen = getResources().getDisplayMetrics().widthPixels;
-            int wanted = Math.min(screen - Math.round(44 * density), Math.round(360 * density));
+            int wanted = Math.min(screen - Math.round(88 * density), Math.round(300 * density));
             ViewGroup.LayoutParams lp = drawerPanel.getLayoutParams();
             lp.width = wanted;
             drawerPanel.setLayoutParams(lp);
@@ -618,7 +619,7 @@ public class MainActivity extends Activity {
                 if (drawerOpen) {
                     return true;
                 }
-                float edge = Math.max(24f * getResources().getDisplayMetrics().density, 24f);
+                float edge = Math.max(32f * getResources().getDisplayMetrics().density, 32f);
                 int screen = getResources().getDisplayMetrics().widthPixels;
                 return drawerSideIsRight() ? x >= screen - edge : x <= edge;
             }

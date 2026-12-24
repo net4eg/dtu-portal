@@ -197,6 +197,15 @@ public class WebActivity extends Activity {
     private int zoomIndex;
     private boolean desktopMode;
 
+    /** Where the very first load goes: the entry page, or the page he was on last time. */
+    private String openTarget;
+    /** The page whose scroll is put back, once, when that page finishes loading. */
+    private String restoreUrl;
+    private int restoreScroll;
+    private boolean restorePending;
+    /** The first load may come from the cache when he was on the page moments ago. */
+    private boolean cacheFirst;
+
     @Override
     protected void attachBaseContext(Context newBase) {
         super.attachBaseContext(LocaleManager.wrap(newBase));
@@ -365,6 +374,9 @@ public class WebActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 progress.setVisibility(View.GONE);
+                // The page he left is back: put the scroll where it was, once, and only there.
+                restoreScrollOnce(url);
+                endCacheFirst();
                 injectMobileFit();
                 injectDownloadHint();
                 paintDatesFeature();
@@ -393,6 +405,7 @@ public class WebActivity extends Activity {
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
                     failedUrl = request.getUrl() == null ? null : request.getUrl().toString();
+                    endCacheFirst();
                     showError(R.string.error_title, R.string.error_body);
                     explainFailure(failedUrl);
                 }
@@ -982,6 +995,8 @@ public class WebActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        // Where he was, so the portal opens there next time instead of at the top.
+        rememberPage();
         // A running batch needs this screen: it stops here and keeps the rest for one more tap.
         CourseFiles.detach();
         unwatchDownloads();
@@ -1046,14 +1061,133 @@ public class WebActivity extends Activity {
      */
     private void openWithSession() {
         final String host = hostOf(startUrl);
+        openTarget = entryUrl(host);
+        carryOnFromLastPage(host);
         String saved = isUniversityHost(host) ? SessionVault.load(this, host) : null;
         if (saved == null || saved.length() == 0) {
-            webView.loadUrl(startUrl);
+            webView.loadUrl(openTarget);
             return;
         }
         restoredHost = host;
         sessionRestored = true;
         restoreCookies(host, saved);
+    }
+
+    /**
+     * Carries on from the page he was on, but only when the app is opening the portal itself - not
+     * when he picked a page from quick access, where his tap is the destination. PageMemory decides
+     * the rest: the page must sit on the portal's own host, must not be a sign-in or sign-out page,
+     * and must be less than a day old.
+     */
+    private void carryOnFromLastPage(String host) {
+        if (!opensPortalItself()) {
+            return;
+        }
+        PageMemory.Entry entry = PageMemory.load(this, siteKey, host);
+        if (entry == null) {
+            return;
+        }
+        openTarget = entry.url;
+        restoreUrl = entry.url;
+        restoreScroll = entry.scroll;
+        restorePending = entry.scroll > 0;
+        if (System.currentTimeMillis() - entry.at <= PageMemory.CACHE_WINDOW_MS) {
+            // He was on this page moments ago: the copy already on the phone opens it instantly,
+            // and the next navigation is a normal network load again.
+            cacheFirst = true;
+            webView.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        }
+    }
+
+    /** True when this screen was opened by tapping the portal itself, not one page inside it. */
+    private boolean opensPortalItself() {
+        if (startUrl == null) {
+            return false;
+        }
+        int entry = "site2".equals(siteKey) ? R.string.site2_url : R.string.site1_url;
+        return startUrl.trim().equals(getString(entry));
+    }
+
+    /** Puts the scroll back once, on the page it belongs to, and never on any other page. */
+    private void restoreScrollOnce(String url) {
+        if (!restorePending) {
+            return;
+        }
+        if (!samePage(url, restoreUrl)) {
+            // A different page arrived, a redirect to the sign-in page for instance: nothing to put back.
+            restorePending = false;
+            return;
+        }
+        restorePending = false;
+        final int y = restoreScroll;
+        webView.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) {
+                    webView.scrollTo(0, y);
+                }
+            }
+        }, 300);
+    }
+
+    /** Back to the normal network-first load, whatever the first page did. */
+    private void endCacheFirst() {
+        if (!cacheFirst) {
+            return;
+        }
+        cacheFirst = false;
+        if (webView != null) {
+            webView.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+        }
+    }
+
+    /** True when two URLs name the same page: same host, path and query, whatever the #. */
+    private static boolean samePage(String url, String other) {
+        if (url == null || other == null) {
+            return false;
+        }
+        Uri a = Uri.parse(url);
+        Uri b = Uri.parse(other);
+        String hostA = a.getHost();
+        String hostB = b.getHost();
+        if (hostA == null || hostB == null || !hostA.equalsIgnoreCase(hostB)) {
+            return false;
+        }
+        String pathA = trimSlash(a.getPath());
+        String pathB = trimSlash(b.getPath());
+        if (!pathA.equals(pathB)) {
+            return false;
+        }
+        String queryA = a.getQuery() == null ? "" : a.getQuery();
+        String queryB = b.getQuery() == null ? "" : b.getQuery();
+        return queryA.equals(queryB);
+    }
+
+    private static String trimSlash(String path) {
+        String value = path == null ? "" : path;
+        while (value.length() > 1 && value.endsWith("/")) {
+            value = value.substring(0, value.length() - 1);
+        }
+        return value;
+    }
+
+    /** Remembers the page he is leaving, if it is one worth coming back to. */
+    private void rememberPage() {
+        if (webView == null || startUrl == null) {
+            return;
+        }
+        String url = webView.getUrl();
+        if (url == null || url.length() == 0) {
+            return;
+        }
+        // A page that did not load is not a place to come back to.
+        if (errorView != null && errorView.getVisibility() == View.VISIBLE) {
+            return;
+        }
+        if (!PageMemory.onHost(url, hostOf(startUrl)) || PageMemory.isAuthPage(url)) {
+            return;
+        }
+        PageMemory.save(this, siteKey, url, webView.getScrollY());
     }
 
     /** The URL the portal itself asked for, when it sent him to the sign-in page first. */
@@ -1083,7 +1217,7 @@ public class WebActivity extends Activity {
             }
         }
         if (last < 0) {
-            webView.loadUrl(entryUrl(host));
+            webView.loadUrl(openTarget);
             return;
         }
         final boolean[] loaded = new boolean[]{false};
@@ -1096,7 +1230,7 @@ public class WebActivity extends Activity {
                 loaded[0] = true;
                 manager.flush();
                 if (webView != null) {
-                    webView.loadUrl(entryUrl(host));
+                    webView.loadUrl(openTarget);
                 }
             }
         };

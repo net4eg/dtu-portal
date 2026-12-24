@@ -41,6 +41,8 @@ final class Glass {
             R.color.glass_card_solid, R.color.glass_card_light, R.color.glass_card_full};
     private static final int[] NAV_FILL = {
             R.color.glass_nav_solid, R.color.glass_nav_light, R.color.glass_nav_full};
+    private static final int[] DRAWER_FILL = {
+            R.color.drawer_fill_solid, R.color.drawer_fill_light, R.color.drawer_fill_full};
     private static final int[] STROKE = {
             R.color.glass_stroke_solid, R.color.glass_stroke_light, R.color.glass_stroke_full};
     private static final int[] GLOSS_TOP = {
@@ -221,12 +223,20 @@ final class Glass {
             if ("glass_card".equals(name)) {
                 view.setBackground(surface(res, theme, CARD_FILL[level], STROKE[level],
                         20, level, density));
+            } else if ("glass_card_lg".equals(name)) {
+                // The settings cards: same glass, a slightly softer corner than the rest.
+                view.setBackground(surface(res, theme, CARD_FILL[level], STROKE[level],
+                        24, level, density));
             } else if ("glass_top".equals(name)) {
                 view.setBackground(surface(res, theme, NAV_FILL[level], STROKE[level],
                         24, level, density));
             } else if ("glass_nav".equals(name)) {
                 view.setBackground(surface(res, theme, NAV_FILL[level], STROKE[level],
                         26, level, density));
+            } else if ("glass_drawer".equals(name)) {
+                // The drawer: the level's own fill, flat and full height, over the blurred page
+                // behind it. Heavy enough that the labels never fight the content underneath.
+                view.setBackground(panel(res, theme, DRAWER_FILL[level]));
             } else if ("glass_panel".equals(name)) {
                 // A full-height panel: the level's fill, flat, with no rounding and no border.
                 view.setBackground(panel(res, theme, NAV_FILL[level]));
