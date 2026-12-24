@@ -1,5 +1,5 @@
-versionCode=65
-tag=1.6.3
-apk=dtu-portal-1.6.3.apk
-SUMMARY_AR: نزّل كل ملفات المادة من جوه المنصة بزرار واحد، والعد التنازلي للتحديث الإجباري بقى شغال، وإصلاحات في التحميل والجلسة والواي فاي.
-SUMMARY_EN: Download all of a course's files from inside the portal with one button, the mandatory-update countdown works now, and fixes to downloads, sessions and Wi-Fi-only.
+versionCode=68
+tag=1.6.4
+apk=dtu-portal-1.6.4.apk
+SUMMARY_AR: إعدادات جديدة بتصميم أهدى، والقائمة الجانبية بقت زجاج حقيقي، والتطبيق بيفتح تاني على نفس الصفحة اللي سبتها في البوابة.
+SUMMARY_EN: New settings screen, a frosted-glass side drawer, and the portals reopen on the page you left.
