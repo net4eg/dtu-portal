@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The settings screen's Arabic strings, in their own file. -->
+<resources>
+    <string name="hero_update_idle">فحص كل ساعة</string>
+    <string name="hero_update_checking">بيتحقق…</string>
+    <string name="hero_update_current">محدّث</string>
+    <string name="hero_update_available">جديد: %1$s</string>
+    <string name="hero_update_failed">الفحص فشل</string>
+    <string name="hero_update_disabled">مفيش فحص</string>
+    <string name="hero_label_notifications">الإشعارات</string>
+    <string name="hero_label_check">الفحص</string>
+    <string name="hero_label_lock">القفل</string>
+    <string name="chip_on">مفعّلة</string>
+    <string name="chip_off">مقفّلة</string>
+    <string name="chip_running">شغال</string>
+    <string name="chip_stopped">متوقف</string>
+    <string name="chip_locked">مقفول</string>
+    <string name="chip_unlocked">مفتوح</string>
+    <string name="battery_value_on">مستثنى</string>
+    <string name="battery_value_off">مش مستثنى</string>
+    <string name="files_cache_none">مفيش</string>
+    <string name="settings_privacy_line">الخصوصية: عدّ استخدامات بسيط وتقارير أعطال تلقائية، بمعرّف عشوائي للتطبيق.</string>
+</resources>
