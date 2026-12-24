@@ -22,8 +22,9 @@ android {
         applicationId testBuild ? "com.ziad.dtuportal.test" : "com.ziad.dtuportal"
         minSdk 23
         targetSdk 34
-        versionCode 65
-        versionName testBuild ? "1.6.3-test" : "1.6.3"
+        // The release build keeps what version.txt says; the test copy steps one build ahead.
+        versionCode testBuild ? 67 : 68
+        versionName testBuild ? "1.6.4-test.67" : "1.6.4"
         manifestPlaceholders = [appLabel: testBuild ? "@string/app_name_test" : "@string/app_name"]
 
     }
