@@ -9,7 +9,36 @@
 <link rel="alternate" hreflang="ar" href="https://net4eg.github.io/dtu-portal/privacy.html">
 <link rel="alternate" hreflang="en" href="https://net4eg.github.io/dtu-portal/en.html">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#06101c">
+<meta name="theme-color" id="theme-color" content="#050609">
+
+<script>
+(function(){
+  var d=document.documentElement,K='dtu-portal-theme',stored=null;
+  try{stored=localStorage.getItem(K)}catch(e){}
+  function apply(t){
+    d.setAttribute('data-theme',t);
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute('content',t==='light'?'#eceff5':'#050609');
+    var b=document.getElementById('theme-toggle');
+    if(b){var l=b.getAttribute(t==='light'?'data-label-light':'data-label-dark');
+      if(l){b.setAttribute('aria-label',l);b.setAttribute('title',l);}}
+  }
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  apply(stored||(mq&&mq.matches?'light':'dark'));
+  document.addEventListener('DOMContentLoaded',function(){
+    var b=document.getElementById('theme-toggle');
+    if(b)b.addEventListener('click',function(){
+      var n=d.getAttribute('data-theme')==='light'?'dark':'light';
+      try{localStorage.setItem(K,n)}catch(e){}
+      apply(n);
+    });
+    if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){
+      var s=null;try{s=localStorage.getItem(K)}catch(err){}
+      if(!s)apply(e.matches?'light':'dark');
+    });
+  });
+})();
+</script>
 <meta property="og:type" content="article">
 <meta property="og:title" content="سياسة الخصوصية · بوابة الطالب">
 <meta property="og:description" content="إيه اللي بيتجمع في تطبيق بوابة الطالب وإيه اللي بيفضل على جهازك.">
@@ -33,6 +62,10 @@
     <nav class="nav">
       <a href="./" class="hide-sm">الرئيسية</a>
       <a href="#app" class="hide-sm">التطبيق</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="الوضع الفاتح" title="الوضع الفاتح" data-label-dark="الوضع الفاتح" data-label-light="الوضع الداكن">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 4.1 4.1M19.9 19.9l-1.5-1.5M18.4 5.6l1.5-1.5M4.1 19.9l1.5-1.5"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z"/></svg>
+      </button>
       <a href="en.html" class="lang" hreflang="en" lang="en">English</a>
     </nav>
   </div>

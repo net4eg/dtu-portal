@@ -10,7 +10,36 @@
 <link rel="alternate" hreflang="en" href="https://net4eg.github.io/dtu-portal/en.html">
 <link rel="alternate" hreflang="x-default" href="https://net4eg.github.io/dtu-portal/">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#050609">
+<meta name="theme-color" id="theme-color" content="#050609">
+
+<script>
+(function(){
+  var d=document.documentElement,K='dtu-portal-theme',stored=null;
+  try{stored=localStorage.getItem(K)}catch(e){}
+  function apply(t){
+    d.setAttribute('data-theme',t);
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute('content',t==='light'?'#eceff5':'#050609');
+    var b=document.getElementById('theme-toggle');
+    if(b){var l=b.getAttribute(t==='light'?'data-label-light':'data-label-dark');
+      if(l){b.setAttribute('aria-label',l);b.setAttribute('title',l);}}
+  }
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  apply(stored||(mq&&mq.matches?'light':'dark'));
+  document.addEventListener('DOMContentLoaded',function(){
+    var b=document.getElementById('theme-toggle');
+    if(b)b.addEventListener('click',function(){
+      var n=d.getAttribute('data-theme')==='light'?'dark':'light';
+      try{localStorage.setItem(K,n)}catch(e){}
+      apply(n);
+    });
+    if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){
+      var s=null;try{s=localStorage.getItem(K)}catch(err){}
+      if(!s)apply(e.matches?'light':'dark');
+    });
+  });
+})();
+</script>
 <meta name="application-name" content="Student Portal">
 <meta name="apple-mobile-web-app-title" content="Student Portal">
 
@@ -98,6 +127,10 @@
       <a href="#app" class="hide-sm">The app</a>
       <a href="#install" class="hide-sm">Install</a>
       <a href="#faq" class="hide-sm">FAQ</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Light mode" title="Light mode" data-label-dark="Light mode" data-label-light="Dark mode">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 4.1 4.1M19.9 19.9l-1.5-1.5M18.4 5.6l1.5-1.5M4.1 19.9l1.5-1.5"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z"/></svg>
+      </button>
       <a href="./" class="lang" hreflang="ar" lang="ar">العربية</a>
     </nav>
   </div>
@@ -113,7 +146,7 @@
         <span class="line">Both portals,</span>
         <span class="line"><span class="accent">one app.</span></span>
       </h1>
-      <p class="promise">The university platform and Ibn al-Haytham in one Android app. Sign in once, files download with their real names, dates come back as reminders. Free, no ads.</p>
+      <p class="promise">Sign in once, files download with their real names, and your dates come back as reminders. Free, no ads.</p>
       <div class="cta">
         <a class="pill" href="https://github.com/net4eg/dtu-portal/releases/latest/download/dtu-portal-latest.apk" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
@@ -144,15 +177,14 @@
       <h2>What's new in 1.6.4</h2>
       <span class="mono">24 Dec 2026 / Latest update</span>
     </div>
-    <p class="lead">New settings screen, a frosted-glass side drawer, and the portals reopen on the page you left.</p>
     <ul class="more">
-      <li><b>The settings screen was rebuilt: a top card with the app name, version, notification state, check and lock, then every setting in its place</b></li>
-      <li><b>The side drawer is narrower and clearer: real frosted glass behind it, items stacked without gaps</b></li>
-      <li><b>The portal reopens on the page you left, at the same scroll position, if you come back within 24 hours</b></li>
-      <li><b>A login or logout page is not saved and not reopened, and the scroll comes back once only</b></li>
-      <li><b>Fix: the language button was disappearing instead of the glass button on phones that do not support glass</b></li>
+      <li><b>Settings screen</b><span>Rebuilt: a top card with the app name, version, notification state, check and lock, then every setting in its place</span></li>
+      <li><b>Side drawer</b><span>Narrower, with real frosted glass behind it and the items stacked without gaps</span></li>
+      <li><b>The portal reopens where you left it</b><span>At the same scroll position, if you come back within 24 hours</span></li>
+      <li><b>Login and logout pages</b><span>Not saved and not reopened, and the scroll comes back once only</span></li>
+      <li><b>Fix</b><span>The language button was disappearing instead of the glass button on phones that do not support glass</span></li>
     </ul>
-    <p class="mono" style="color:var(--dim);margin:clamp(30px,4vw,46px) 0 18px">The widget, from 1.6.0</p>
+    <p class="mono sub">The widget, from 1.6.0</p>
     <ul class="widgets">
       <li>
         <figure>
@@ -188,30 +220,26 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>What's inside</h2>
-      <span class="mono">01 / Features</span>
-    </div>
+          </div>
     <div class="feats">
       <div class="feat">
-        <span class="n mono">01</span>
         <h3>Both portals in one place</h3>
         <p>The university platform and Ibn al-Haytham, each in its own screen inside the app, instead of hunting for the links in a browser.</p>
       </div>
       <div class="feat">
-        <span class="n mono">02</span>
         <h3>A login that stays saved</h3>
         <p>Sign in once and the app remembers your session. The password itself is never stored on the phone.</p>
       </div>
       <div class="feat">
-        <span class="n mono">03</span>
         <h3>Files that download properly</h3>
-        <p>Course files arrive with their real names, with a notification showing size and progress, and a button that opens the file. After the first download the file opens instantly instead of downloading again.</p>
+        <p>Course files arrive with their real names, with a notification showing size and progress, and a button that opens the file. After the first download it opens without downloading again.</p>
       </div>
     </div>
     <ul class="more">
-      <li><b>A home-screen widget</b><span>Four sizes, with your nearest appointments and quick shortcuts</span></li>
-      <li><b>Date and exam reminders</b><span>Experimental, and you can switch it off in Settings</span></li>
+      <li><b>A home-screen widget</b><span>Small or large, resizable, with your nearest dates and shortcuts</span></li>
+      <li><b>Date and exam reminders</b><span>Reads quiz and deadline dates from the portal, and you can switch it off in Settings</span></li>
       <li><b>Updates from inside the app</b><span>It tells you about a new version and downloads it itself</span></li>
-      <li><b>Dark mode</b><span>The default, easy on the eyes at any hour</span></li>
+      <li><b>Dark and light mode</b><span>Follows the system, or pick one yourself in Settings</span></li>
       <li><b>Fingerprint or face lock</b><span>With the device PIN as a fallback</span></li>
       <li><b>Suggestion or problem</b><span>Sent from inside the app, with a WhatsApp button for faster help</span></li>
       <li><b>Arabic and English</b><span>Switch language in Settings at any time</span></li>
@@ -225,8 +253,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>See it running</h2>
-      <span class="mono">02 / From the app</span>
-    </div>
+          </div>
     <ul class="shots">
       <li><figure><a href="screens/2.jpg" target="_blank" rel="noopener"><img src="screens/2.jpg" alt="The side drawer: language, platform, Ibn al-Haytham, notifications, files, dates" loading="lazy" width="760" height="1552"></a><figcaption>Side drawer</figcaption></figure></li>
       <li><figure><a href="screens/3.jpg" target="_blank" rel="noopener"><img src="screens/3.jpg" alt="The suggestions screen, suggestion tab" loading="lazy" width="760" height="1552"></a><figcaption>Suggestion</figcaption></figure></li>
@@ -242,8 +269,7 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Install in 3 steps</h2>
-      <span class="mono">03 / Download</span>
-    </div>
+          </div>
     <ol class="steps">
       <li>Tap <b>Download the app</b> above. The file arrives straight away, in the download notification or your <b>Downloads</b> folder.</li>
       <li>Open the file. If Android asks you to allow installs from this source, tap <b>Settings</b>, allow it, come back and tap <b>Install</b>.</li>
@@ -264,12 +290,11 @@
   <div class="wrap">
     <div class="sec-head">
       <h2>Questions</h2>
-      <span class="mono">04 / Details</span>
-    </div>
+          </div>
     <div class="faq">
       <details>
         <summary>Is it free?</summary>
-        <div class="a"><p>Yes, completely. No ads, no subscription, no paid tier.</p></div>
+        <div class="a"><p>Yes, completely. No ads and no subscription.</p></div>
       </details>
       <details>
         <summary>Do I need an account in the app?</summary>
