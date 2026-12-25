@@ -483,4 +483,20 @@
         <item quantity="many">%d ملف فشل</item>
         <item quantity="other">%d ملف فشل</item>
     </plurals>
+    <!-- About, in the approved design. -->
+    <string name="about_screen_title">حول التطبيق</string>
+    <string name="about_wordmark">STUDENT PORTAL</string>
+    <string name="about_tagline">كل خدمات الجامعة في مكان واحد</string>
+    <string name="about_version_chip">الإصدار %1$s</string>
+    <string name="about_chip_lock">قفل بيومتري</string>
+    <string name="about_chip_lang">عربي وإنجليزي</string>
+    <string name="about_chip_dates">المواعيد</string>
+    <string name="about_update_source">آخر إصدار من GitHub</string>
+    <string name="about_check_short">تحقق</string>
+    <string name="about_daily_title">تحقق كل يوم</string>
+    <string name="about_daily_desc">يجيب الجديد أول ما تفتح التطبيق</string>
+    <string name="about_made_by">صُنع بواسطة</string>
+    <string name="about_author">ZIAD MOHAMED</string>
+    <string name="download_could_not_start">التنزيل ماقدرش يبدأ. جرّب تاني.</string>
+    <string name="files_more_available">فيه ملفات أكتر من اللي معروضة. افتح الفولدر من الموقع تشوفها كلها.</string>
 </resources>
