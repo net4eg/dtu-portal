@@ -132,7 +132,15 @@ public class DownloadService extends Service {
                 try {
                     startForeground(id, first);
                 } catch (Throwable t) {
-                    DownloadNotifier.show(this, id, first);
+                    // Android refused the foreground slot: the download cannot run safely, so it
+                    // stops here and says so instead of streaming invisibly and being killed.
+                    running.remove(id);
+                    foregroundId = -1;
+                    DownloadNotifier.show(this, id,
+                            DownloadNotifier.failed(this, guess,
+                                    getString(R.string.download_could_not_start)));
+                    stopSelf();
+                    return START_NOT_STICKY;
                 }
             } else {
                 DownloadNotifier.show(this, id, first);

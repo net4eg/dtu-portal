@@ -483,7 +483,7 @@ public class WebActivity extends Activity {
             public void onDownloadStart(String url, String userAgent, String contentDisposition,
                                         String mimeType, long contentLength) {
                 // A batch presses one row at a time and waits for exactly this call.
-                CourseFiles.downloadStarted();
+                CourseFiles.pressWorked();
                 startDownload(url, userAgent, contentDisposition, mimeType);
             }
         });

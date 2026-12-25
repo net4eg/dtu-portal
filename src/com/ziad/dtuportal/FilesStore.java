@@ -70,11 +70,18 @@ final class FilesStore {
         final List<Item> items;
         final long fetchedAt;
         final boolean fromCache;
+        /** True when the folder holds more files than the page cap allowed us to read. */
+        final boolean capped;
 
         Listing(List<Item> items, long fetchedAt, boolean fromCache) {
+            this(items, fetchedAt, fromCache, false);
+        }
+
+        Listing(List<Item> items, long fetchedAt, boolean fromCache, boolean capped) {
             this.items = items;
             this.fetchedAt = fetchedAt;
             this.fromCache = fromCache;
+            this.capped = capped;
         }
     }
 
@@ -104,16 +111,17 @@ final class FilesStore {
      * copy on the phone. Throws when the call fails, so the screen can fall back to the copy.
      */
     static Listing fetch(Context context, String folderId) throws IOException {
-        String body = fetchBody(folderId);
+        boolean[] capped = new boolean[]{false};
+        String body = fetchBody(folderId, capped);
         List<Item> items = parse(body);
         prefs(context).edit()
                 .putString("list_" + folderId, body)
                 .putLong("at_" + folderId, System.currentTimeMillis())
                 .apply();
-        return new Listing(items, System.currentTimeMillis(), false);
+        return new Listing(items, System.currentTimeMillis(), false, capped[0]);
     }
 
-    private static String fetchBody(String folderId) throws IOException {
+    private static String fetchBody(String folderId, boolean[] capped) throws IOException {
         StringBuilder lines = new StringBuilder();
         String pageToken = "";
         for (int page = 0; page < MAX_PAGES; page++) {
@@ -143,6 +151,14 @@ final class FilesStore {
                     }
                 }
                 pageToken = json.optString("nextPageToken", "");
+                if (pageToken.length() == 0) {
+                    break;
+                }
+                if (page == MAX_PAGES - 1) {
+                    // The folder has more than the cap allows: the screen says so rather than
+                    // showing a list that looks complete and is not.
+                    capped[0] = true;
+                }
             } catch (IOException e) {
                 throw e;
             } catch (Throwable t) {

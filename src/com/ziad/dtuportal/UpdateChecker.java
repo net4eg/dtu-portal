@@ -47,6 +47,7 @@ public final class UpdateChecker {
             "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final String PREFS = "dtu_portal_prefs";
     private static final String KEY_LAST_DAY = "last_update_check_day";
+    private static final String KEY_AUTO_CHECK = "auto_check";
     private static final String KEY_LAST_BG = "last_bg_check_ms";
     private static final String KEY_FAILS = "check_fail_count";
     private static final String KEY_RETRY_AT = "check_retry_at_ms";
@@ -173,7 +174,26 @@ public final class UpdateChecker {
 
     /** At most once a day, on the first open of that day. */
     public static void checkOnLaunch(final Activity activity) {
+        // Coming back from the install-permission screen is not a new check: it is the same
+        // download finishing what it started.
+        if (resumeWaiting(activity, null)) {
+            return;
+        }
+        if (!autoCheck(activity)) {
+            return;
+        }
         run(activity, false, null);
+    }
+
+    /** The "check every day" switch: whether opening the app looks for a new version by itself. */
+    static boolean autoCheck(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_AUTO_CHECK, true);
+    }
+
+    static void setAutoCheck(Context context, boolean on) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean(KEY_AUTO_CHECK, on).apply();
     }
 
     public static void checkNow(final Activity activity, Listener listener) {
@@ -270,7 +290,7 @@ public final class UpdateChecker {
      */
     private static void announce(final Context context, final Activity activity, final String key,
                                  String installed, String notes, final String apkUrl) {
-        if (activity != null) {
+        if (activity != null && alive(activity)) {
             final Activity target = activity;
             final String latest = key;
             final String current = installed;
@@ -1401,7 +1421,8 @@ public final class UpdateChecker {
 
     private static void report(final Activity activity, final Listener listener,
                                final int status, final String version, final String url) {
-        if (listener == null) {
+        if (listener == null || activity == null || !alive(activity)) {
+            // Nothing to answer, or the screen that asked has gone: never touch its views.
             return;
         }
         activity.runOnUiThread(new Runnable() {
@@ -1795,7 +1816,9 @@ public final class UpdateChecker {
     private static boolean matchesPublishedDigest(Context context, File file, String url) {
         String expected = expectedDigest(context, url);
         if (expected.length() == 0) {
-            return true;
+            // No published digest means the file cannot be checked, and an unchecked installer is
+            // not offered. Releases published before the digest existed are treated the same way.
+            return false;
         }
         String actual = sha256(file);
         return actual.length() > 0 && actual.equalsIgnoreCase(expected);

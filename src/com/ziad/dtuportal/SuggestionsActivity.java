@@ -267,6 +267,7 @@ public class SuggestionsActivity extends Activity {
             return;
         }
         final int submittedMode = mode;
+        postingMode = submittedMode;
         setSending(true);
         new Thread(new Runnable() {
             @Override
@@ -295,11 +296,14 @@ public class SuggestionsActivity extends Activity {
         }).start();
     }
 
+    /** The mode the message being posted was written in, so a switch mid-post cannot change it. */
+    private int postingMode;
+
     /** Blocking POST, always called off the UI thread. */
     private boolean post(String name, String text) {
         HttpURLConnection connection = null;
         try {
-            String type = getString(mode == MODE_PROBLEM
+            String type = getString(postingMode == MODE_PROBLEM
                     ? R.string.suggest_type_problem : R.string.suggest_type_suggestion);
             String app = appLabel();
             String device = deviceLabel();

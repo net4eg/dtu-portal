@@ -451,10 +451,19 @@ final class DownloadSaver {
         }
         File target = uniqueFile(dir, name);
         OutputStream out = new BufferedOutputStream(new FileOutputStream(target), 65536);
+        boolean complete = false;
         try {
             copy(in, out, listener, target.getName(), total, where);
+            complete = true;
         } finally {
             closeQuietly(out);
+            if (!complete) {
+                // The download was interrupted: a half file in his folder is worse than none.
+                try {
+                    target.delete();
+                } catch (Throwable ignored) {
+                }
+            }
         }
         return new Result(target.getName(), DownloadFileProvider.uriFor(context, target), type, where);
     }

@@ -75,6 +75,8 @@ final class CourseFiles {
     private static final Handler handler = new Handler(Looper.getMainLooper());
 
     private static Activity host;
+    /** Kept so the watchdog can cancel a request after the screen has gone. */
+    private static Context appContext;
     private static WebView web;
     private static Scan current;
 
@@ -88,6 +90,8 @@ final class CourseFiles {
     private static boolean finished;
     /** A press has gone out and no file has been seen for it yet. */
     private static boolean awaiting;
+    /** The downloader's id for the file in flight, or -1 when nothing is in flight. */
+    private static long inFlightId = -1L;
     /** The file for this row is downloading right now. */
     private static Row inFlight;
     private static String subject = "";
@@ -202,6 +206,7 @@ final class CourseFiles {
             return;
         }
         host = activity;
+        appContext = activity.getApplicationContext();
         web = view;
         scan(view, new ScanCallback() {
             @Override
@@ -277,6 +282,7 @@ final class CourseFiles {
             return;
         }
         host = activity;
+        appContext = activity.getApplicationContext();
         web = view;
         if (paused && index < queue.size()) {
             String pageSubject = folderFor(activity, current == null ? "" : current.subject);
@@ -357,6 +363,7 @@ final class CourseFiles {
         }
         resetRun();
         host = activity;
+        appContext = activity.getApplicationContext();
         web = view;
         subject = scan.subject;
         wifiOnly = onWifiOnly;
@@ -397,6 +404,7 @@ final class CourseFiles {
         closed = 0;
         awaiting = false;
         inFlight = null;
+        inFlightId = -1L;
         running = false;
         paused = false;
         finished = false;
@@ -498,7 +506,20 @@ final class CourseFiles {
             if (!running || inFlight == null) {
                 return;
             }
-            // The download never reported back: count it as not delivered and carry on.
+            // The download never reported back: cancel it, so it cannot answer later and count
+            // against the next row, then count this one as not delivered and carry on.
+            if (inFlightId >= 0L && appContext != null) {
+                try {
+                    android.app.DownloadManager manager =
+                            (android.app.DownloadManager) appContext.getSystemService(
+                                    Context.DOWNLOAD_SERVICE);
+                    if (manager != null) {
+                        manager.remove(inFlightId);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            inFlightId = -1L;
             inFlight = null;
             failed++;
             index++;
@@ -507,25 +528,41 @@ final class CourseFiles {
         }
     };
 
-    /** A file was handed to the downloader: the press worked, its fate is still unknown. */
-    static void downloadStarted() {
+    /** A press went out: the row is waiting for the downloader to take it. */
+    static void pressWorked() {
+        if (!running || inFlight != null || index >= queue.size()) {
+            return;
+        }
+        clearAwaiting();
+        paintStrip(host);
+    }
+
+    /** A file was handed to the downloader, with the id the downloader gave it. */
+    static void downloadStarted(long downloadId) {
         if (!running || inFlight != null || index >= queue.size()) {
             return;
         }
         clearAwaiting();
         inFlight = queue.get(index);
+        inFlightId = downloadId;
         handler.postDelayed(downloadWatchdog, DOWNLOAD_WATCHDOG_MS);
         paintStrip(host);
     }
 
     /** The downloader's verdict for the file this row produced. Called by DownloadMonitor. */
-    static void note(Context context, boolean success) {
+    static void note(Context context, long downloadId, boolean success) {
         if (!running || inFlight == null) {
+            return;
+        }
+        // Only the download this row asked for may move the queue: a late verdict from an
+        // earlier request must not count against the row in front of him now.
+        if (downloadId != inFlightId) {
             return;
         }
         handler.removeCallbacks(downloadWatchdog);
         Row row = inFlight;
         inFlight = null;
+        inFlightId = -1L;
         if (success) {
             done++;
             if (context != null) {
@@ -602,6 +639,7 @@ final class CourseFiles {
     /** The screen is going away: the queue is kept, so the next tap carries on. */
     static void detach() {
         web = null;
+        host = null;
         if (running) {
             stop(host, R.string.bulk_stopped_left);
         }

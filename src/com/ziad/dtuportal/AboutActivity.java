@@ -25,15 +25,11 @@ public class AboutActivity extends Activity {
         Motion.apply(this);
 
         TextView versionView = (TextView) findViewById(R.id.version);
-        versionView.setText(UpdateChecker.displayVersion(this));
-
-        TextView footer = (TextView) findViewById(R.id.about_footer);
-        String installedVersion = versionName();
-        if (installedVersion.isEmpty()) {
-            footer.setVisibility(View.GONE);
-        } else {
-            footer.setText(getString(R.string.footer_note, installedVersion));
+        String shownVersion = UpdateChecker.displayVersion(this);
+        if (shownVersion.startsWith("v")) {
+            shownVersion = shownVersion.substring(1);
         }
+        versionView.setText(getString(R.string.about_version_chip, shownVersion));
 
         findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override

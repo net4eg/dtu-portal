@@ -26,6 +26,8 @@ public final class BlurBackdrop extends View {
 
     private final RenderNode node;
     private View source;
+    /** True when the bar asks the backdrop to refract what it shows, not only blur it. */
+    private boolean refract;
     private float radiusPx;
     private int cornerDp;
 
@@ -59,6 +61,13 @@ public final class BlurBackdrop extends View {
     void setSource(View view) {
         source = view;
         invalidate();
+    }
+
+    void setRefraction(boolean on) {
+        if (refract != on) {
+            refract = on;
+            invalidate();
+        }
     }
 
     void setShape(int cornerDp, float radiusDp) {
@@ -125,8 +134,14 @@ public final class BlurBackdrop extends View {
         recording.translate(there[0] - here[0], there[1] - here[1]);
         source.draw(recording);
         node.endRecording();
-        node.setRenderEffect(RenderEffect.createBlurEffect(radiusPx, radiusPx,
-                Shader.TileMode.CLAMP));
+        // The refraction reads better with less frost, so it blurs lightly and bends the rest.
+        float blur = refract ? Math.min(radiusPx, 10f * getResources().getDisplayMetrics().density)
+                : radiusPx;
+        RenderEffect effect = RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP);
+        if (refract) {
+            effect = LiquidShader.wrap(effect, getWidth(), getHeight(), radiusPx);
+        }
+        node.setRenderEffect(effect);
         canvas.drawRenderNode(node);
     }
 }

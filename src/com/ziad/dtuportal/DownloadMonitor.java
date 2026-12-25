@@ -174,7 +174,7 @@ final class DownloadMonitor {
                 Uri file = manager.getUriForDownloadedFile(id);
                 // What the app itself downloaded this month, counted on the phone only.
                 DataUsage.add(context, total > 0L ? total : done, false);
-                CourseFiles.note(context, true);
+                CourseFiles.note(context, id, true);
                 if (BulkDownloads.owns(id)) {
                     BulkDownloads.note(context, id, true);
                     forget(id);
@@ -188,7 +188,7 @@ final class DownloadMonitor {
                 return false;
             }
             if (status == DownloadManager.STATUS_FAILED) {
-                CourseFiles.note(context, false);
+                CourseFiles.note(context, id, false);
                 if (BulkDownloads.owns(id)) {
                     BulkDownloads.note(context, id, false);
                     forget(id);

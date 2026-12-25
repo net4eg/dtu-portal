@@ -96,10 +96,16 @@ final class WebDownload {
                     public void run() {
                         // Android's downloader never started: stream the file the app's own way
                         // rather than leave him with a tap and no file.
-                        DownloadService.start(app, url, userAgent, contentDisposition, mimeType,
-                                referer, hint, folder, wifiOnly);
+                        boolean started = DownloadService.start(app, url, userAgent,
+                                contentDisposition, mimeType, referer, hint, folder, wifiOnly);
+                        if (!started) {
+                            // The app's own downloader refused to start: say it, do not go quiet.
+                            say(app, app.getString(R.string.download_could_not_start));
+                            fail(listener);
+                        }
                     }
                 };
+                CourseFiles.downloadStarted(id);
                 DownloadMonitor.watch(app, id, name, fallback);
                 // With notifications off, Android's progress entry and the app's own notice are
                 // both invisible, so say plainly that the file is going to Downloads unseen.

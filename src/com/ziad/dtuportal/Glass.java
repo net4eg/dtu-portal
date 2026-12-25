@@ -231,8 +231,7 @@ final class Glass {
                 view.setBackground(surface(res, theme, NAV_FILL[level], STROKE[level],
                         24, level, density));
             } else if ("glass_nav".equals(name)) {
-                view.setBackground(surface(res, theme, NAV_FILL[level], STROKE[level],
-                        26, level, density));
+                view.setBackground(navSurface(res, theme, level, density));
             } else if ("glass_drawer".equals(name)) {
                 // The drawer: the level's own fill, flat and full height, over the blurred page
                 // behind it. Heavy enough that the labels never fight the content underneath.
@@ -248,6 +247,34 @@ final class Glass {
                 paint(group.getChildAt(i), level, density, res, theme);
             }
         }
+    }
+
+    /**
+     * The floating bar's surface: the liquid-glass look, which is the level's fill with a specular
+     * rim, a sheen and an inner shadow drawn over it. SOLID stays a flat fill, so a phone without
+     * glass support gets exactly what it had.
+     */
+    private static Drawable navSurface(Resources res, Resources.Theme theme, int level,
+                                       float density) {
+        int fill = res.getColor(NAV_FILL[level], theme);
+        if (level == SOLID) {
+            GradientDrawable base = new GradientDrawable();
+            base.setShape(GradientDrawable.RECTANGLE);
+            base.setColor(fill);
+            base.setCornerRadius(26 * density);
+            base.setStroke(Math.max(1, Math.round(density)),
+                    res.getColor(STROKE[level], theme));
+            return base;
+        }
+        int bottom = android.graphics.Color.argb(
+                Math.round(android.graphics.Color.alpha(fill) * 0.82f),
+                android.graphics.Color.red(fill),
+                android.graphics.Color.green(fill),
+                android.graphics.Color.blue(fill));
+        return new LiquidGlass(26, density, LiquidGlass.top(fill), bottom,
+                res.getColor(R.color.nav_spec_top, theme),
+                res.getColor(R.color.nav_spec_bottom, theme),
+                res.getColor(R.color.nav_shadow, theme));
     }
 
     /** The plain fill a full-height panel uses: only the colour for the level, nothing drawn on top. */

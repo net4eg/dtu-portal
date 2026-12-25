@@ -120,6 +120,17 @@ final class SettingsScreen {
         versionView.setText(host.getString(R.string.current_version,
                 UpdateChecker.displayVersion(host)));
 
+        final Switch autoCheckSwitch = (Switch) root.findViewById(R.id.auto_check_switch);
+        if (autoCheckSwitch != null) {
+            autoCheckSwitch.setChecked(UpdateChecker.autoCheck(host));
+            autoCheckSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                    UpdateChecker.setAutoCheck(host, isChecked);
+                }
+            });
+        }
+
         root.findViewById(R.id.btn_check_updates).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

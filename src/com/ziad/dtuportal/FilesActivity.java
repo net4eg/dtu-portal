@@ -219,13 +219,14 @@ public class FilesActivity extends Activity {
         }
 
         empty.setVisibility(listing.items.isEmpty() ? View.VISIBLE : View.GONE);
-        if (fresh) {
-            note.setVisibility(View.GONE);
-        } else {
-            note.setVisibility(View.VISIBLE);
-            note.setText(getString(R.string.files_offline_note) + "\n"
-                    + getString(R.string.files_offline_since, when(listing.fetchedAt)));
+        String noteText = fresh ? "" : getString(R.string.files_offline_note) + "\n"
+                + getString(R.string.files_offline_since, when(listing.fetchedAt));
+        if (listing.capped) {
+            String more = getString(R.string.files_more_available);
+            noteText = noteText.length() == 0 ? more : noteText + "\n" + more;
         }
+        note.setVisibility(noteText.length() == 0 ? View.GONE : View.VISIBLE);
+        note.setText(noteText);
     }
 
     /** "الملفات / محاضرات" once he is inside a folder, just "الملفات" at the top. */
