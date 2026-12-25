@@ -472,4 +472,20 @@
     <string name="battery_value_off">Not exempt</string>
     <string name="files_cache_none">None</string>
     <string name="settings_privacy_line">Privacy: simple usage counts and automatic crash reports, under a random app ID.</string>
+    <!-- About, in the approved design. -->
+    <string name="about_screen_title">About the app</string>
+    <string name="about_wordmark">STUDENT PORTAL</string>
+    <string name="about_tagline">All your university services in one place</string>
+    <string name="about_version_chip">Version %1$s</string>
+    <string name="about_chip_lock">Biometric lock</string>
+    <string name="about_chip_lang">Arabic and English</string>
+    <string name="about_chip_dates">Appointments</string>
+    <string name="about_update_source">Latest release on GitHub</string>
+    <string name="about_check_short">Check</string>
+    <string name="about_daily_title">Check every day</string>
+    <string name="about_daily_desc">Picks up a new version as soon as you open the app</string>
+    <string name="about_made_by">Made by</string>
+    <string name="about_author">ZIAD MOHAMED</string>
+    <string name="download_could_not_start">The download could not start. Try again.</string>
+    <string name="files_more_available">There are more files than this. Open the folder on the site to see them all.</string>
 </resources>
