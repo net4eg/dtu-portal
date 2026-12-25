@@ -195,7 +195,7 @@ section{padding:clamp(56px,8vw,104px) 0}
 .more span{display:block;color:var(--muted);font-size:14.5px;line-height:1.6;margin-top:3px}
 
 /* shots */
-.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,20px);list-style:none;padding:0;margin:0}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,1.6vw,20px);list-style:none;padding:0;margin:0}
 .shots figure{margin:0;position:relative}
 .shots a{display:block;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--shot-bg)}
 .shots img{width:100%;transition:transform .25s ease}
