@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  About, in the approved design: one card that says what the app is, then the things that
+  were already here - the developer, the site, the notice, the privacy note and the two
+  buttons - kept and reorganised under it. Updates live in Settings, not here.
+
+  Rhythm: 20dp page gutters, 22dp inside the hero, 16dp inside every other card, 12dp
+  between cards, 24dp above a section label. Nothing sits closer than 20dp to an edge.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@drawable/bg_app">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingStart="6dp" android:paddingEnd="6dp"
-        android:paddingTop="6dp" android:paddingBottom="6dp">
+        android:paddingStart="10dp" android:paddingEnd="10dp"
+        android:paddingTop="8dp" android:paddingBottom="4dp">
         <ImageButton android:id="@+id/btn_back"
             android:layout_width="44dp" android:layout_height="44dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
@@ -13,40 +21,90 @@
             android:scaleType="centerInside" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:layout_marginStart="8dp"
-            android:text="@string/about_title" android:textColor="@color/text_primary"
-            android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+            android:text="@string/about_screen_title" android:textColor="@color/text_primary"
+            android:textSize="18sp" android:fontFamily="sans-serif-medium" />
     </LinearLayout>
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:scrollbars="none">
+        android:layout_weight="1" android:scrollbars="none" android:clipToPadding="false">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="28dp">
+            android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="32dp">
 
-            <ImageView android:layout_width="76dp" android:layout_height="76dp"
-                android:layout_marginTop="14dp" android:src="@mipmap/ic_launcher"
-                android:contentDescription="@string/app_name" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:text="@string/app_name"
-                android:textColor="@color/text_primary" android:textSize="22sp"
-                android:fontFamily="sans-serif-medium" />
-            <TextView android:id="@+id/version"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="3dp" android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+            <!-- The app itself: icon, name, version, one line about it, three promises. -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:gravity="center_horizontal"
+                android:layout_marginTop="6dp" android:background="@drawable/bg_card"
+                android:tag="glass_card" android:padding="22dp">
+                <ImageView android:layout_width="88dp" android:layout_height="88dp"
+                    android:layout_marginTop="6dp" android:src="@mipmap/ic_launcher"
+                    android:contentDescription="@string/app_name" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp" android:gravity="center"
+                    android:text="@string/app_name" android:textColor="@color/text_primary"
+                    android:textSize="28sp" android:fontFamily="sans-serif-medium" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:gravity="center"
+                    android:text="@string/about_wordmark" android:textColor="@color/text_secondary"
+                    android:textSize="11sp" android:letterSpacing="0.3"
+                    android:fontFamily="sans-serif-medium" />
+                <TextView android:id="@+id/version"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:background="@drawable/bg_pill"
+                    android:paddingStart="16dp" android:paddingEnd="16dp"
+                    android:paddingTop="7dp" android:paddingBottom="7dp"
+                    android:textColor="@color/text_primary" android:textSize="13sp"
+                    android:fontFamily="sans-serif-medium" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:gravity="center"
+                    android:text="@string/about_tagline" android:textColor="@color/text_secondary"
+                    android:textSize="15sp" />
+
+                <!-- Three chips, one row, equal widths and equal heights, never wrapping. -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp" android:orientation="horizontal"
+                    android:baselineAligned="false" android:gravity="center_vertical">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:minHeight="36dp"
+                        android:orientation="horizontal" android:gravity="center"
+                        android:background="@drawable/bg_pill"
+                        android:paddingStart="8dp" android:paddingEnd="8dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:ellipsize="end" android:text="@string/about_chip_lock"
+                            android:textColor="@color/text_primary" android:textSize="10.5sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="6dp"
+                        android:minHeight="36dp" android:orientation="horizontal"
+                        android:gravity="center" android:background="@drawable/bg_pill"
+                        android:paddingStart="8dp" android:paddingEnd="8dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:ellipsize="end" android:text="@string/about_chip_lang"
+                            android:textColor="@color/text_primary" android:textSize="10.5sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:layout_marginStart="6dp"
+                        android:minHeight="36dp" android:orientation="horizontal"
+                        android:gravity="center" android:background="@drawable/bg_pill"
+                        android:paddingStart="8dp" android:paddingEnd="8dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:ellipsize="end" android:text="@string/about_chip_dates"
+                            android:textColor="@color/text_primary" android:textSize="10.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Who made it. -->
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:text="@string/about_desc"
-                android:textColor="@color/text_primary" android:textSize="14sp"
-                android:lineSpacingExtra="4dp" />
-
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="26dp" android:layout_marginBottom="10dp"
+                android:layout_marginTop="24dp" android:layout_marginBottom="10dp"
                 android:text="@string/developer" android:textColor="@color/text_secondary"
                 android:textSize="11sp" android:letterSpacing="0.12"
                 android:fontFamily="sans-serif-medium" />
-
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:background="@drawable/bg_card" android:tag="glass_card"
-                android:padding="16dp">
+                android:orientation="vertical" android:background="@drawable/bg_card"
+                android:tag="glass_card" android:padding="16dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/dev_name" android:textColor="@color/text_primary"
                     android:textSize="16sp" android:fontFamily="sans-serif-medium" />
@@ -56,13 +114,14 @@
                     android:textColor="@color/accent" android:textSize="14sp"
                     android:paddingTop="4dp" android:paddingBottom="4dp" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp" android:text="@string/built_for"
+                    android:layout_marginTop="8dp" android:text="@string/built_for"
                     android:textColor="@color/text_secondary" android:textSize="13sp" />
             </LinearLayout>
 
+            <!-- The site, then the notice, then what the app sends where. -->
             <LinearLayout android:id="@+id/about_website"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:orientation="horizontal"
+                android:layout_marginTop="12dp" android:orientation="horizontal"
                 android:gravity="center_vertical" android:background="@drawable/bg_card"
                 android:tag="glass_card" android:padding="16dp"
                 android:clickable="true" android:focusable="true"
@@ -85,19 +144,19 @@
 
             <TextView android:id="@+id/notice_link"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" android:background="@drawable/bg_card"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_card"
                 android:tag="glass_card" android:padding="16dp"
                 android:text="@string/notice_title" android:textColor="@color/text_primary"
                 android:textSize="14sp" android:fontFamily="sans-serif-medium" />
 
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="22dp" android:layout_marginBottom="10dp"
-                android:text="@string/privacy_note" android:textColor="@color/text_secondary"
-                android:textSize="12sp" android:lineSpacingExtra="3dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:text="@string/privacy_note"
+                android:textColor="@color/text_secondary" android:textSize="12sp"
+                android:lineSpacingExtra="3dp" />
 
             <Button android:id="@+id/btn_contact"
                 android:layout_width="match_parent" android:layout_height="46dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_pill_active"
                 android:textColor="@color/on_brand" android:textSize="14sp"
                 android:textAllCaps="false" android:text="@string/send_email" />
@@ -109,10 +168,25 @@
                 android:textColor="@color/text_primary" android:textSize="14sp"
                 android:textAllCaps="false" android:text="@string/share_button" />
 
-            <TextView android:id="@+id/about_footer" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="20dp" android:gravity="center"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+            <!-- The footer: the same gutters as the cards above it. -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="28dp" android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <View android:layout_width="0dp" android:layout_height="1dp"
+                    android:layout_weight="1" android:background="@color/stroke" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp" android:layout_marginEnd="10dp"
+                    android:text="@string/about_made_by" android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+                <View android:layout_width="0dp" android:layout_height="1dp"
+                    android:layout_weight="1" android:background="@color/stroke" />
+            </LinearLayout>
+            <TextView android:id="@+id/about_footer"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:gravity="center"
+                android:text="@string/about_author" android:textColor="@color/text_primary"
+                android:textSize="16sp" android:letterSpacing="0.22"
+                android:fontFamily="sans-serif-medium" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
