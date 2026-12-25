@@ -47,4 +47,7 @@
     <color name="chip_amber_text">#FFD79A</color>
     <color name="chip_red_text">#FFB3AB</color>
     <color name="on_brand_soft">#3A4854</color>
+    <color name="nav_spec_top">#A6FFFFFF</color>
+    <color name="nav_spec_bottom">#33FFFFFF</color>
+    <color name="nav_shadow">#66000000</color>
 </resources>
