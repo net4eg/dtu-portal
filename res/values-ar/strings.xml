@@ -89,8 +89,8 @@
     <string name="update_downloading">جارٍ تنزيل التحديث</string>
     <string name="update_downloading_title">جارٍ تجهيز التحديث</string>
     <string name="update_failed_title">التحديث لم يُثبَّت تلقائيًا</string>
-    <string name="update_failed_body">حدث شيء منع التطبيق من تنزيل الملف أو فتح المثبّت. يمكنك فتح صفحة التنزيل وتثبيته يدويًا.</string>
-    <string name="update_open_page">افتح صفحة التنزيل</string>
+    <string name="update_failed_body">حدث شيء منع التطبيق من تنزيل الملف أو فتح المثبّت. يمكنك فتح صفحة التطبيق وتثبيته يدويًا.</string>
+    <string name="update_open_page">افتح صفحة التطبيق</string>
     <string name="update_install_permission">أندرويد محتاج إذن واحد الأول: في الشاشة الجاية اسمح بالتثبيت من بوابة الطالب وارجع للتطبيق. التحديث هيكمّل لوحده.</string>
     <string name="update_failed">تعذر تنزيل التحديث. حاول لاحقًا.</string>
     <string name="update_install_blocked">منع أندرويد المثبّت. اسمح بالتثبيت من بوابة الطالب في الإعدادات ثم حاول مرة أخرى.</string>
@@ -491,7 +491,7 @@
     <string name="about_chip_lock">قفل بيومتري</string>
     <string name="about_chip_lang">عربي وإنجليزي</string>
     <string name="about_chip_dates">المواعيد</string>
-    <string name="about_update_source">آخر إصدار من GitHub</string>
+    <string name="about_update_source">آخر إصدار من موقع التطبيق</string>
     <string name="about_check_short">تحقق</string>
     <string name="about_daily_title">تحقق كل يوم</string>
     <string name="about_daily_desc">يجيب الجديد أول ما تفتح التطبيق</string>
@@ -507,4 +507,25 @@
     <string name="download_reason_redirects">السيرفر لف في مسارات كتير والتنزيل وقف (%1$d).</string>
     <string name="download_reason_storage">الموبايل مش لاقي مكان يحفظ فيه (%1$d).</string>
     <string name="download_reason_unknown">التنزيل وقف (%1$d).</string>
+    <string name="files_new_channel">ملفات جديدة</string>
+    <string name="files_new_channel_desc">تنبيه لما ينزل ملف جديد في فولدر الملفات</string>
+    <string name="files_new_title">فيه ملف جديد</string>
+    <string name="files_new_badge">جديد</string>
+    <plurals name="files_new_many">
+        <item quantity="one">ملف جديد</item>
+        <item quantity="two">ملفين جداد</item>
+        <item quantity="few">%1$d ملفات جديدة</item>
+        <item quantity="many">%1$d ملف جديد</item>
+        <item quantity="other">%1$d ملف جديد</item>
+    </plurals>
+    <string name="notices_kind_files">ملفات</string>
+    <string name="calendar_add">ضيفه على تقويم الموبايل</string>
+    <string name="calendar_missing_title">مفيش تطبيق تقويم</string>
+    <string name="calendar_missing_body">مفيش تطبيق تقويم على الموبايل. تقدر تضيف الموعد بنفسك من تطبيق تاني.</string>
+    <string name="calendar_ok">تمام</string>
+    <string name="calendar_event_note">من بوابة الطالب</string>
+    <string name="files_notif_off_title">الإشعارات مقفولة</string>
+    <string name="files_notif_off_body">التنبيهات مقفولة للتطبيق، هتلاقي علامة «جديد» بس من غير إشعار.</string>
+    <string name="files_notif_open">افتح الإعدادات</string>
+    <string name="files_notif_later">لاحقا</string>
 </resources>
