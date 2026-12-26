@@ -499,4 +499,12 @@
     <string name="about_author">ZIAD MOHAMED</string>
     <string name="download_could_not_start">التنزيل ماقدرش يبدأ. جرّب تاني.</string>
     <string name="files_more_available">فيه ملفات أكتر من اللي معروضة. افتح الفولدر من الموقع تشوفها كلها.</string>
+    <string name="download_wifi_only_waiting">التنزيل مستني الواي فاي. وصّل الواي فاي أو شيل خيار «على الواي فاي بس».</string>
+    <string name="download_reason_cannot_resume">السيرفر مش قادر يكمّل التنزيل من النقطة اللي وقف عندها (%1$d).</string>
+    <string name="download_reason_http_data">الاتصال قطع والملف لسه بينزل (%1$d).</string>
+    <string name="download_reason_space">مساحة الموبايل مش كفاية للملف (%1$d).</string>
+    <string name="download_reason_file">الملف ما اتحفظش على الموبايل (%1$d).</string>
+    <string name="download_reason_redirects">السيرفر لف في مسارات كتير والتنزيل وقف (%1$d).</string>
+    <string name="download_reason_storage">الموبايل مش لاقي مكان يحفظ فيه (%1$d).</string>
+    <string name="download_reason_unknown">التنزيل وقف (%1$d).</string>
 </resources>
