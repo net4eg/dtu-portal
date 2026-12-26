@@ -52,6 +52,10 @@
         <activity android:name=".SuggestionsActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".FilesActivity" android:exported="false" />
+        <activity android:name=".ShareActivity" android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:noHistory="true" android:excludeFromRecents="true"
+            android:taskAffinity="" />
         <activity android:name=".WidgetConfigureActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
@@ -91,9 +95,6 @@
             </intent-filter>
         </receiver>
         <receiver
-            android:name=".ShareReceiver"
-            android:exported="false" />
-        <receiver
             android:name=".BulkReceiver"
             android:exported="false" />
         <provider
@@ -103,7 +104,7 @@
             android:grantUriPermissions="true" />
         <receiver
             android:name=".DownloadReceiver"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
             </intent-filter>
