@@ -107,6 +107,9 @@ public class NotificationsActivity extends Activity {
         if (NoticeLog.KIND_UPDATE.equals(notice.kind)) {
             return getString(R.string.notices_kind_update);
         }
+        if (NoticeLog.KIND_FILES.equals(notice.kind)) {
+            return getString(R.string.notices_kind_files);
+        }
         if (NoticeLog.KIND_PUSH.equals(notice.kind)) {
             return getString(R.string.notices_kind_push);
         }
@@ -123,6 +126,11 @@ public class NotificationsActivity extends Activity {
         render();
         if (NoticeLog.KIND_UPDATE.equals(notice.kind)) {
             UpdateChecker.showUpdateFlow(this);
+            return;
+        }
+        if (NoticeLog.KIND_FILES.equals(notice.kind)) {
+            // A new-file notice leads to the screen that lists the files.
+            startActivity(new Intent(this, FilesActivity.class));
             return;
         }
         if (NoticeLog.KIND_PUSH.equals(notice.kind)) {

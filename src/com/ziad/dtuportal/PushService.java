@@ -138,8 +138,10 @@ public class PushService extends FirebaseMessagingService {
         Intent open = new Intent(context, SplashActivity.class);
         open.putExtra(MainActivity.EXTRA_ROUTE, destination);
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pending = PendingIntent.getActivity(context,
-                (int) (System.currentTimeMillis() % 100000), open,
+        // The id belongs to the message, so the same message replaces itself and a different one
+        // never overwrites a download, a reminder or an update notice.
+        int messageId = (title + "|" + body + "|" + destination).hashCode() & 0x7FFFFFFF;
+        PendingIntent pending = PendingIntent.getActivity(context, messageId, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, CHANNEL_ID)
@@ -151,6 +153,6 @@ public class PushService extends FirebaseMessagingService {
                 .setPriority(Notification.PRIORITY_HIGH)
                 .setContentIntent(pending)
                 .setAutoCancel(true);
-        manager.notify((int) (System.currentTimeMillis() % 100000), builder.build());
+        manager.notify("push", messageId, builder.build());
     }
 }

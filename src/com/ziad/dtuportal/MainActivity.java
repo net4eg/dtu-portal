@@ -297,6 +297,8 @@ public class MainActivity extends Activity {
         Nav.settle(this, currentTab);
         refreshTab(currentTab);
         paintBell();
+        // Cheap and gated: at most one Drive listing per six hours, on a worker.
+        NewFiles.check(this);
     }
 
     @Override

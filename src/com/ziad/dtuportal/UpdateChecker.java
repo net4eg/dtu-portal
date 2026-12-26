@@ -946,7 +946,10 @@ public final class UpdateChecker {
                     @Override
                     public void run() {
                         try {
-                            Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl));
+                            // The site, not the release page: it is where the install steps and
+                            // the download button live, and it stays right across versions.
+                            Intent browser = new Intent(Intent.ACTION_VIEW,
+                                    Uri.parse(activity.getString(R.string.website_url)));
                             activity.startActivity(browser);
                         } catch (Throwable ignored) {
                             toast(activity, R.string.update_failed);

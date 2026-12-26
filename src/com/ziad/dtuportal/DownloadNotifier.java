@@ -284,10 +284,9 @@ final class DownloadNotifier {
             view.setDataAndType(uri, mime == null || mime.length() == 0
                     ? "application/octet-stream" : mime);
             view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            // No app answers this type: the notice falls back to opening the app.
-            if (context.getPackageManager().resolveActivity(view, 0) == null) {
-                return null;
-            }
+            // Built without asking who can open it: with no <queries> in the manifest, Android 11
+            // and later cannot see other apps, and the question answers "nobody" even when the
+            // phone has a viewer. A type nothing handles simply does nothing when tapped.
             return PendingIntent.getActivity(context, uri.hashCode(), view,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         } catch (Throwable t) {

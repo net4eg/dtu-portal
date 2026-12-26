@@ -100,7 +100,8 @@ final class FilesStore {
             return null;
         }
         try {
-            return new Listing(parse(body), prefs.getLong("at_" + folderId, 0L), true);
+            return new Listing(parse(body), prefs.getLong("at_" + folderId, 0L), true,
+                    prefs.getBoolean("capped_" + folderId, false));
         } catch (Throwable t) {
             return null;
         }
@@ -117,6 +118,8 @@ final class FilesStore {
         prefs(context).edit()
                 .putString("list_" + folderId, body)
                 .putLong("at_" + folderId, System.currentTimeMillis())
+                // The copy he sees offline has to say the same thing about being incomplete.
+                .putBoolean("capped_" + folderId, capped[0])
                 .apply();
         return new Listing(items, System.currentTimeMillis(), false, capped[0]);
     }

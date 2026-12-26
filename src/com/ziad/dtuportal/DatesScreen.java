@@ -80,6 +80,15 @@ final class DatesScreen {
                     host.startActivity(intent);
                 }
             });
+            View calendar = row.findViewById(R.id.btn_calendar);
+            if (calendar != null) {
+                calendar.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        CalendarAdd.add(host, entry);
+                    }
+                });
+            }
             row.findViewById(R.id.btn_delete).setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {

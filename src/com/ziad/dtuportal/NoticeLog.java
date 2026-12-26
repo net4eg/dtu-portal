@@ -23,6 +23,8 @@ final class NoticeLog {
     static final String KIND_UPDATE = "update";
     /** A message pushed from the app's Firebase project. */
     static final String KIND_PUSH = "push";
+    /** A new file landed in the Files folder. */
+    static final String KIND_FILES = "files";
 
     private static final String FILE = "notices.json";
     private static final int MAX_ENTRIES = 100;

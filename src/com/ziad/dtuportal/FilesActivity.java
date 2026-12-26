@@ -43,7 +43,12 @@ public class FilesActivity extends Activity {
     private TextView note;
     private TextView path;
     private TextView errorBody;
-    private int request;
+    /** Read on the fetch thread to drop a list that arrived after he left the folder. */
+    private volatile int request;
+    /** The ids this fetch found as new, so the badge never depends on a second lookup. */
+    private final java.util.Set<String> arrivedIds = new java.util.HashSet<String>();
+    /** The notifications dialog is worth one showing per launch, not one per visit. */
+    private static boolean notifPromptShown;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -122,6 +127,9 @@ public class FilesActivity extends Activity {
     private void load() {
         final int mine = ++request;
         final String folderId = currentFolder();
+        synchronized (arrivedIds) {
+            arrivedIds.clear();
+        }
         final Context app = getApplicationContext();
         FilesStore.Listing cached = FilesStore.cached(app, folderId);
         if (cached != null) {
@@ -137,6 +145,21 @@ public class FilesActivity extends Activity {
                     live = FilesStore.fetch(app, folderId);
                 } catch (Throwable t) {
                     live = null;
+                }
+                // The new-file look runs here, on the worker, and only for a list that came
+                // back from Drive and is still the one he is looking at.
+                if (live != null && mine == request) {
+                    java.util.List<FilesStore.Item> arrived =
+                            NewFiles.observe(app, live, folderId);
+                    synchronized (arrivedIds) {
+                        arrivedIds.clear();
+                        for (FilesStore.Item item : arrived) {
+                            arrivedIds.add(item.id);
+                        }
+                    }
+                    if (!arrived.isEmpty()) {
+                        FilesNotifier.notifyNew(app, arrived);
+                    }
                 }
                 final FilesStore.Listing result = live;
                 runOnUiThread(new Runnable() {
@@ -192,12 +215,32 @@ public class FilesActivity extends Activity {
             ImageView icon = (ImageView) row.findViewById(R.id.item_icon);
             ImageView tail = (ImageView) row.findViewById(R.id.item_tail);
             name.setText(item.name);
+            TextView badge = (TextView) row.findViewById(R.id.item_badge);
+            if (badge != null) {
+                boolean isNew;
+                synchronized (arrivedIds) {
+                    isNew = arrivedIds.contains(item.id);
+                }
+                if (!isNew) {
+                    isNew = NewFiles.isNew(this, currentFolder(), item.id);
+                }
+                badge.setVisibility(isNew ? View.VISIBLE : View.GONE);
+            }
             meta.setText(metaText(item));
             icon.setImageResource(item.isFolder() ? R.drawable.ic_folder : R.drawable.ic_file);
             tail.setImageResource(item.isFolder() ? R.drawable.ic_chevron : R.drawable.ic_download);
             row.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    // Opening it is what clears its badge, and nothing else does.
+                    NewFiles.markOpened(FilesActivity.this, currentFolder(), item.id);
+                    synchronized (arrivedIds) {
+                        arrivedIds.remove(item.id);
+                    }
+                    View badge = v.findViewById(R.id.item_badge);
+                    if (badge != null) {
+                        badge.setVisibility(View.GONE);
+                    }
                     open(item);
                 }
             });
@@ -225,8 +268,48 @@ public class FilesActivity extends Activity {
             String more = getString(R.string.files_more_available);
             noteText = noteText.length() == 0 ? more : noteText + "\n" + more;
         }
+        // A notice he cannot see must never be a secret, but a line on every visit is noise:
+        // the dialog below says it once per launch instead.
         note.setVisibility(noteText.length() == 0 ? View.GONE : View.VISIBLE);
         note.setText(noteText);
+    }
+
+    /**
+     * Said once per launch, the first time this screen opens with the app's notifications off.
+     * He is told why the shade stays quiet, and can open the switch or leave it for later.
+     */
+    private void promptNotificationsIfOff() {
+        if (notifPromptShown || Permissions.notificationsAllowed(this)) {
+            return;
+        }
+        notifPromptShown = true;
+        AppDialog.show(this,
+                getString(R.string.files_notif_off_title),
+                getString(R.string.files_notif_off_body),
+                getString(R.string.files_notif_open),
+                new AppDialog.Action() {
+                    @Override
+                    public void run() {
+                        openNotificationSettings();
+                    }
+                },
+                getString(R.string.files_notif_later), null);
+    }
+
+    /** The phone's own switch for this app's notifications. */
+    private void openNotificationSettings() {
+        try {
+            Intent intent = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+            startActivity(intent);
+        } catch (Throwable t) {
+            try {
+                startActivity(new Intent(
+                        android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.parse("package:" + getPackageName())));
+            } catch (Throwable ignored) {
+            }
+        }
     }
 
     /** "الملفات / محاضرات" once he is inside a folder, just "الملفات" at the top. */
@@ -484,5 +567,9 @@ public class FilesActivity extends Activity {
             return;
         }
         UpdateGate.enforce(this);
+        // The notice has done its job the moment he is on the screen it points at. The badges
+        // stay: each one belongs to a file he has not opened yet.
+        FilesNotifier.cancel(this);
+        promptNotificationsIfOff();
     }
 }

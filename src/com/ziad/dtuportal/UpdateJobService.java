@@ -54,6 +54,9 @@ public class UpdateJobService extends JobService {
 
             @Override
             public void onDone() {
+                // The new-file look shares this wake-up: one more request on a worker that is
+                // already running, and the job is only finished when both are done.
+                NewFiles.checkNow(UpdateJobService.this);
                 jobFinished(params, false);
             }
         });
