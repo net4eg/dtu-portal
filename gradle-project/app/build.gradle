@@ -23,8 +23,8 @@ android {
         minSdk 23
         targetSdk 34
         // The release build keeps what version.txt says; the test copy steps one build ahead.
-        versionCode testBuild ? 74 : 69
-        versionName testBuild ? "1.6.4-test.74" : "1.6.5"
+        versionCode testBuild ? 77 : 70
+        versionName testBuild ? "1.6.5-test.77" : "1.6.6"
         manifestPlaceholders = [appLabel: testBuild ? "@string/app_name_test" : "@string/app_name"]
 
     }
