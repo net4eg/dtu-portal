@@ -488,4 +488,12 @@
     <string name="about_author">ZIAD MOHAMED</string>
     <string name="download_could_not_start">The download could not start. Try again.</string>
     <string name="files_more_available">There are more files than this. Open the folder on the site to see them all.</string>
+    <string name="download_wifi_only_waiting">The download is waiting for Wi-Fi. Connect to Wi-Fi, or turn off the Wi-Fi-only option.</string>
+    <string name="download_reason_cannot_resume">The server could not continue the download from where it stopped (%1$d).</string>
+    <string name="download_reason_http_data">The connection dropped while the file was arriving (%1$d).</string>
+    <string name="download_reason_space">The phone does not have room for the file (%1$d).</string>
+    <string name="download_reason_file">The file could not be saved on the phone (%1$d).</string>
+    <string name="download_reason_redirects">The server redirected too many times and the download stopped (%1$d).</string>
+    <string name="download_reason_storage">The phone has no storage it can write to (%1$d).</string>
+    <string name="download_reason_unknown">The download stopped (%1$d).</string>
 </resources>
