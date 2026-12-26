@@ -23,6 +23,11 @@
             android:layout_marginTop="3dp" android:textColor="@color/text_secondary"
             android:textSize="12sp" />
     </LinearLayout>
+    <ImageView android:id="@+id/btn_calendar"
+        android:layout_width="40dp" android:layout_height="40dp"
+        android:padding="9dp" android:src="@drawable/ic_calendar"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/calendar_add" />
     <TextView android:id="@+id/btn_delete"
         android:layout_width="40dp" android:layout_height="40dp"
         android:gravity="center" android:text="&#215;" android:textSize="20sp"
