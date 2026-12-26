@@ -104,7 +104,7 @@
   "alternateName": "Student Portal",
   "url": "https://net4eg.github.io/dtu-portal/en.html",
   "description": "A free Android app that puts the university platform and Ibn al-Haytham in one place, with a saved login, proper file downloads and date reminders.",
-  "softwareVersion": "1.6.5",
+  "softwareVersion": "1.6.6",
   "operatingSystem": "Android 6.0 or later",
   "applicationCategory": "EducationalApplication",
   "inLanguage": ["ar", "en"],
@@ -155,7 +155,7 @@
         <a class="alt" href="#install">How to install</a>
       </div>
       <p class="meta mono">
-        <span class="g">Version 1.6.5</span>
+        <span class="g">Version 1.6.6</span>
         <span class="g"><bdi dir="ltr">4.4 MB</bdi></span>
         <span class="g"><bdi dir="ltr">Android 6.0+</bdi></span>
       </p>
@@ -174,18 +174,17 @@
 <section id="new">
   <div class="wrap">
     <div class="sec-head">
-      <h2>What's new in 1.6.5</h2>
-      <span class="mono">25 Dec 2026 / Latest update</span>
+      <h2>What's new in 1.6.6</h2>
+      <span class="mono">26 Dec 2026 / Latest update</span>
     </div>
     <ul class="more">
-      <li><b>About screen</b><span>Rebuilt: one card with the icon, name and version, three chips (biometric lock, Arabic and English, appointments), then the developer, site and privacy cards</span></li>
-      <li><b>Updates card in Settings</b><span>New layout: a check button and a download box, a version and status line, and a check-every-day switch</span></li>
-      <li><b>Liquid-glass bottom bar</b><span>A bright top edge and an inner shadow, and on Android 13 and newer it really blurs what is behind it; phones that cannot do it fall back to the drawn shape</span></li>
-      <li><b>Course-file downloads</b><span>Every file is tied to its own request, and an old request is cancelled before the next batch starts</span></li>
-      <li><b>Updates resume</b><span>After you come back from the install permission screen it continues instead of starting over</span></li>
-      <li><b>Failed downloads</b><span>You get a message instead of silence, and on older Android the partial file is removed</span></li>
-      <li><b>Suggestions</b><span>The message goes out with the type you picked when you sent it</span></li>
-      <li><b>Fixes</b><span>A screen that closes no longer takes taps, an update installs only when its hash is published, and the file list tells you when there are more files than shown</span></li>
+      <li><b>Course-file downloads</b><span>The batch is finished by the monitor itself now, and no longer stops when you leave the portal screen</span></li>
+      <li><b>If Android's downloader gives up mid-download</b><span>The app finishes the file with its own downloader in a background service</span></li>
+      <li><b>The download notice</b><span>Now shows the reason it failed with the error code, and tapping it opens the app</span></li>
+      <li><b>The share button</b><span>In the download notice now opens the share sheet and sends the right file from the app's own provider with a read grant</span></li>
+      <li><b>Download notices</b><span>Are in Arabic like the rest of the app</span></li>
+      <li><b>Wi-Fi only</b><span>The service tells Android before it goes away, and tells you the download is waiting for Wi-Fi</span></li>
+      <li><b>A single download</b><span>Is no longer counted twice when the loop and the notice see it at the same time</span></li>
     </ul>
     <p class="mono sub">The widget, from 1.6.0</p>
     <ul class="widgets">
@@ -352,7 +351,7 @@
     </div>
     <div class="foot-end">
       <span class="mono">Student Portal · بوابة الطالب</span>
-      <span class="mono">Latest 1.6.5</span>
+      <span class="mono">Latest 1.6.6</span>
     </div>
   </div>
 </footer>
