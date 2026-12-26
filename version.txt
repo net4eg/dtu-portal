@@ -1,5 +1,5 @@
-versionCode=69
-tag=1.6.5
-apk=dtu-portal-1.6.5.apk
-SUMMARY_AR: شاشة «حول التطبيق» بقت جديدة، وكارت التحديثات في الإعدادات اتظبط، والشريط السفلي بقى زجاج سائل حقيقي، وإصلاحات في تحميل ملفات المواد والتحديث والتنزيل.
-SUMMARY_EN: A new About screen, a restyled updates card in Settings, a real liquid-glass bottom bar, and fixes to course-file downloads, updates and downloads.
+versionCode=70
+tag=1.6.6
+apk=dtu-portal-1.6.6.apk
+SUMMARY_AR: إصلاحات في التنزيل: التحميل بيكمّل لما تخرج من التطبيق، وإشعار التنزيل بيفتح التطبيق، وزر «مشاركة» بقى شغال.
+SUMMARY_EN: Download fixes: a download keeps going when you leave the app, the download notice opens the app, and the share button works.
