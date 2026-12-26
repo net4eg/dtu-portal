@@ -92,8 +92,8 @@
     <string name="update_downloading">Downloading the update</string>
     <string name="update_downloading_title">Getting the update</string>
     <string name="update_failed_title">The update did not install itself</string>
-    <string name="update_failed_body">Something stopped the app from downloading the file or opening the installer. You can open the download page and install it by hand.</string>
-    <string name="update_open_page">Open download page</string>
+    <string name="update_failed_body">Something stopped the app from downloading the file or opening the installer. You can open the app page and install it by hand.</string>
+    <string name="update_open_page">Open the app page</string>
     <string name="update_install_permission">Android needs one permission first: on the next screen allow installs from Student Portal, then come back. The update carries on by itself.</string>
     <string name="update_failed">The update could not be downloaded. Try again later.</string>
     <string name="update_install_blocked">Android blocked the installer. Allow installs from Student Portal in Settings, then try again.</string>
@@ -480,7 +480,7 @@
     <string name="about_chip_lock">Biometric lock</string>
     <string name="about_chip_lang">Arabic and English</string>
     <string name="about_chip_dates">Appointments</string>
-    <string name="about_update_source">Latest release on GitHub</string>
+    <string name="about_update_source">Latest release from the app site</string>
     <string name="about_check_short">Check</string>
     <string name="about_daily_title">Check every day</string>
     <string name="about_daily_desc">Picks up a new version as soon as you open the app</string>
@@ -496,4 +496,22 @@
     <string name="download_reason_redirects">The server redirected too many times and the download stopped (%1$d).</string>
     <string name="download_reason_storage">The phone has no storage it can write to (%1$d).</string>
     <string name="download_reason_unknown">The download stopped (%1$d).</string>
+    <string name="files_new_channel">New files</string>
+    <string name="files_new_channel_desc">A notice when a new file lands in the Files folder</string>
+    <string name="files_new_title">A new file</string>
+    <string name="files_new_badge">New</string>
+    <plurals name="files_new_many">
+        <item quantity="one">%1$d new file</item>
+        <item quantity="other">%1$d new files</item>
+    </plurals>
+    <string name="notices_kind_files">Files</string>
+    <string name="calendar_add">Add to the phone calendar</string>
+    <string name="calendar_missing_title">No calendar app</string>
+    <string name="calendar_missing_body">There is no calendar app on the phone. You can add the date yourself in another app.</string>
+    <string name="calendar_ok">OK</string>
+    <string name="calendar_event_note">From the Student Portal</string>
+    <string name="files_notif_off_title">Notifications are off</string>
+    <string name="files_notif_off_body">Notifications are off for this app, so you will see the New badge only, with no notice.</string>
+    <string name="files_notif_open">Open settings</string>
+    <string name="files_notif_later">Later</string>
 </resources>
