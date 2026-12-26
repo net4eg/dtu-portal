@@ -28,10 +28,19 @@ final class DownloadMonitor {
     /** How long a queued download may sit at zero bytes before the app takes it over. */
     private static final long START_GRACE_MS = 6000L;
 
+    private static final String PREFS = "dtu_portal_prefs";
+    /** The ids this app handed to the downloader, newest last, so a broadcast can be checked. */
+    private static final String KEY_OWNED = "download_owned_ids";
+    /** Ids already reported as finished, so the loop and the broadcast cannot both count one. */
+    private static final String KEY_DONE = "download_reported_ids";
+    private static final int OWNED_LIMIT = 100;
+
     private static final Map<Long, String> names = new LinkedHashMap<Long, String>();
     /** What to run if Android's downloader accepts the request and never starts it. */
     private static final Map<Long, Runnable> fallbacks = new LinkedHashMap<Long, Runnable>();
     private static final Map<Long, Long> queuedAt = new LinkedHashMap<Long, Long>();
+    /** Ids Android's downloader gave up on and the app's own downloader took over. */
+    private static final java.util.Set<Long> retried = new java.util.HashSet<Long>();
     private static Handler handler;
     private static boolean polling;
 
@@ -47,7 +56,10 @@ final class DownloadMonitor {
             names.put(id, name == null ? "" : name);
             queuedAt.put(id, SystemClock.elapsedRealtime());
         }
-        poll(context);
+        rememberOwned(context, id);
+        // The same repeating loop a single download gets: one pass was never enough, because a
+        // batch row is still queued at that moment and nothing would look at it again.
+        start(context.getApplicationContext());
     }
 
     /** Starts following one download the app just queued. */
@@ -71,6 +83,7 @@ final class DownloadMonitor {
             }
             queuedAt.put(id, SystemClock.elapsedRealtime());
         }
+        rememberOwned(context, id);
         start(context.getApplicationContext());
     }
 
@@ -171,6 +184,10 @@ final class DownloadMonitor {
             }
             String label = title == null || title.length() == 0 ? "" : title;
             if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                if (!firstReport(context, id)) {
+                    forget(id);
+                    return false;
+                }
                 Uri file = manager.getUriForDownloadedFile(id);
                 // What the app itself downloaded this month, counted on the phone only.
                 DataUsage.add(context, total > 0L ? total : done, false);
@@ -188,6 +205,28 @@ final class DownloadMonitor {
                 return false;
             }
             if (status == DownloadManager.STATUS_FAILED) {
+                if (!firstReport(context, id)) {
+                    forget(id);
+                    return false;
+                }
+                // Android's downloader gave up halfway - usually a connection that dropped on a
+                // server that cannot resume it. The file is handed once to the app's own
+                // downloader, which starts from the first byte and keeps running in a foreground
+                // service while he is away from the screen, instead of leaving him with a failure.
+                Runnable retry;
+                boolean first;
+                synchronized (names) {
+                    retry = fallbacks.get(id);
+                }
+                synchronized (retried) {
+                    first = retried.add(id);
+                }
+                if (retry != null && first) {
+                    DownloadNotifier.cancel(context, notificationId(id));
+                    forget(id);
+                    retry.run();
+                    return false;
+                }
                 CourseFiles.note(context, id, false);
                 if (BulkDownloads.owns(id)) {
                     BulkDownloads.note(context, id, false);
@@ -195,7 +234,7 @@ final class DownloadMonitor {
                     return false;
                 }
                 DownloadNotifier.show(context, notificationId(id),
-                        DownloadNotifier.failed(context, label, reasonText(reason)));
+                        DownloadNotifier.failed(context, label, reasonText(context, reason)));
                 forget(id);
                 return false;
             }
@@ -253,6 +292,93 @@ final class DownloadMonitor {
         step(context, manager, id, name);
     }
 
+    /** Records a download this app queued, so its completion broadcast can be trusted later. */
+    private static void rememberOwned(Context context, long id) {
+        if (context == null || id < 0L) {
+            return;
+        }
+        try {
+            android.content.SharedPreferences prefs =
+                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String current = prefs.getString(KEY_OWNED, "");
+            String value = current.length() == 0 ? Long.toString(id) : current + "," + id;
+            String[] parts = value.split(",");
+            if (parts.length > OWNED_LIMIT) {
+                StringBuilder kept = new StringBuilder();
+                for (int i = parts.length - OWNED_LIMIT; i < parts.length; i++) {
+                    if (kept.length() > 0) {
+                        kept.append(',');
+                    }
+                    kept.append(parts[i]);
+                }
+                value = kept.toString();
+            }
+            prefs.edit().putString(KEY_OWNED, value).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** True only for a download this app queued. A broadcast for anything else is ignored. */
+    static boolean owns(Context context, long id) {
+        if (context == null || id < 0L) {
+            return false;
+        }
+        try {
+            String current = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getString(KEY_OWNED, "");
+            if (current.length() == 0) {
+                return false;
+            }
+            String needle = Long.toString(id);
+            for (String part : current.split(",")) {
+                if (needle.equals(part.trim())) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /**
+     * True the first time this download is reported finished, false after that. The repeating loop
+     * and the completion broadcast can both look at the same download; the file must be counted,
+     * and the notice posted, once.
+     */
+    private static boolean firstReport(Context context, long id) {
+        if (context == null || id < 0L) {
+            return true;
+        }
+        try {
+            android.content.SharedPreferences prefs =
+                    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String current = prefs.getString(KEY_DONE, "");
+            String needle = Long.toString(id);
+            if (current.length() > 0) {
+                for (String part : current.split(",")) {
+                    if (needle.equals(part.trim())) {
+                        return false;
+                    }
+                }
+            }
+            String value = current.length() == 0 ? needle : current + "," + needle;
+            String[] parts = value.split(",");
+            if (parts.length > OWNED_LIMIT) {
+                StringBuilder kept = new StringBuilder();
+                for (int i = parts.length - OWNED_LIMIT; i < parts.length; i++) {
+                    if (kept.length() > 0) {
+                        kept.append(',');
+                    }
+                    kept.append(parts[i]);
+                }
+                value = kept.toString();
+            }
+            prefs.edit().putString(KEY_DONE, value).apply();
+        } catch (Throwable ignored) {
+        }
+        return true;
+    }
+
     private static void forget(long id) {
         synchronized (names) {
             names.remove(id);
@@ -267,10 +393,39 @@ final class DownloadMonitor {
     }
 
     /** "HTTP 403" is worth saying: it is the difference between a dead link and a dead session. */
-    private static String reasonText(int reason) {
+    /** Why the downloader stopped, in words he can act on, with its code for a report. */
+    private static String reasonText(Context context, int reason) {
         if (reason >= 400 && reason <= 599) {
             return "HTTP " + reason;
         }
-        return "";
+        int string;
+        switch (reason) {
+            case DownloadManager.ERROR_CANNOT_RESUME:
+                string = R.string.download_reason_cannot_resume;
+                break;
+            case DownloadManager.ERROR_HTTP_DATA_ERROR:
+                string = R.string.download_reason_http_data;
+                break;
+            case DownloadManager.ERROR_INSUFFICIENT_SPACE:
+                string = R.string.download_reason_space;
+                break;
+            case DownloadManager.ERROR_FILE_ERROR:
+                string = R.string.download_reason_file;
+                break;
+            case DownloadManager.ERROR_TOO_MANY_REDIRECTS:
+                string = R.string.download_reason_redirects;
+                break;
+            case DownloadManager.ERROR_DEVICE_NOT_FOUND:
+                string = R.string.download_reason_storage;
+                break;
+            default:
+                string = R.string.download_reason_unknown;
+                break;
+        }
+        try {
+            return context.getString(string, reason);
+        } catch (Throwable t) {
+            return "";
+        }
     }
 }

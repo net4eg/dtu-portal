@@ -28,6 +28,11 @@ public class DownloadReceiver extends BroadcastReceiver {
         if (id < 0L) {
             return;
         }
+        // The broadcast comes from the downloads provider, so the receiver has to be exported to
+        // hear it at all. That also means any app can send it: only an id this app queued counts.
+        if (!DownloadMonitor.owns(context, id)) {
+            return;
+        }
         DownloadManager manager =
                 (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
         announce(context, manager, id);

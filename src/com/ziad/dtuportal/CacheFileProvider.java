@@ -32,12 +32,30 @@ public class CacheFileProvider extends ContentProvider {
                 .appendPath(file.getName()).build();
     }
 
+    /** Where a file he is sharing waits: a subfolder, so pruning the cache never touches it. */
+    static File shareFolder(Context context) {
+        return new File(folder(context), ShareActivity.SHARE_FOLDER);
+    }
+
+    /** The same provider, for a copy kept in the share subfolder under its real name. */
+    static Uri shareUriFor(Context context, File file) {
+        return new Uri.Builder().scheme("content").authority(AUTHORITY)
+                .appendPath(ShareActivity.SHARE_FOLDER)
+                .appendPath(file.getName()).build();
+    }
+
     private File resolve(Uri uri) throws FileNotFoundException {
+        java.util.List<String> segments = uri.getPathSegments();
         String name = uri.getLastPathSegment();
         if (name == null || name.length() == 0 || name.contains("/") || name.contains("..")) {
             throw new FileNotFoundException("not a cached file");
         }
-        File file = new File(folder(getContext()), name);
+        File folder = folder(getContext());
+        if (segments != null && segments.size() == 2
+                && ShareActivity.SHARE_FOLDER.equals(segments.get(0))) {
+            folder = shareFolder(getContext());
+        }
+        File file = new File(folder, name);
         if (!file.exists()) {
             throw new FileNotFoundException(name);
         }

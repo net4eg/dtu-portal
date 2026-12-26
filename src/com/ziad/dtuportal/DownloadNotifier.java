@@ -34,7 +34,8 @@ final class DownloadNotifier {
     }
 
     static void ensureChannel(Context context) {
-        if (Build.VERSION.SDK_INT < 26 || channelReady) {
+        context = localized(context);
+        if (context == null || Build.VERSION.SDK_INT < 26 || channelReady) {
             return;
         }
         NotificationManager manager =
@@ -67,6 +68,7 @@ final class DownloadNotifier {
 
     /** Building the progress notification: name on top, size and percentage underneath. */
     static Notification progress(Context context, String name, long done, long total, String where) {
+        context = localized(context);
         ensureChannel(context);
         Notification.Builder builder = builder(context);
         builder.setSmallIcon(R.drawable.ic_download)
@@ -88,6 +90,7 @@ final class DownloadNotifier {
 
     /** The finished download: the file name, where it went, and an action that opens it. */
     static Notification done(Context context, String name, Uri uri, String mime, String where) {
+        context = localized(context);
         ensureChannel(context);
         Notification.Builder builder = builder(context);
         builder.setSmallIcon(R.drawable.ic_download)
@@ -98,8 +101,10 @@ final class DownloadNotifier {
                 .setAutoCancel(true)
                 .setShowWhen(true);
         PendingIntent open = openIntent(context, uri, mime);
+        // Nothing on the phone can open this file: the notice still leads somewhere, so a tap
+        // opens the app instead of doing nothing at all.
+        builder.setContentIntent(open != null ? open : appIntent(context));
         if (open != null) {
-            builder.setContentIntent(open);
             builder.addAction(new Notification.Action.Builder(
                     android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_download),
                     context.getString(R.string.download_open), open).build());
@@ -108,7 +113,7 @@ final class DownloadNotifier {
         builder.addAction(new Notification.Action.Builder(
                 android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_upload),
                 context.getString(R.string.share_file),
-                ShareReceiver.intentFor(context, uri, mime, name)).build());
+                ShareActivity.intentFor(context, uri, mime, name)).build());
         return builder.build();
     }
 
@@ -119,6 +124,7 @@ final class DownloadNotifier {
 
     /** The same, with the reason the downloader gave, when it gave one worth reading. */
     static Notification failed(Context context, String name, String reason) {
+        context = localized(context);
         ensureChannel(context);
         Notification.Builder builder = builder(context);
         String body = name == null || name.length() == 0
@@ -130,6 +136,8 @@ final class DownloadNotifier {
         builder.setSmallIcon(R.drawable.ic_download)
                 .setContentTitle(context.getString(R.string.download_failed))
                 .setContentText(body)
+                // A notice that answers a tap with nothing reads as a broken app.
+                .setContentIntent(appIntent(context))
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true);
@@ -142,6 +150,7 @@ final class DownloadNotifier {
         if (context == null) {
             return;
         }
+        context = localized(context);
         lastContext = context.getApplicationContext() == null
                 ? context : context.getApplicationContext();
         ensureChannel(context);
@@ -235,6 +244,30 @@ final class DownloadNotifier {
         return "\u200E" + String.format(java.util.Locale.US, "%.2f GB", value);
     }
 
+    /** The app's own language, not the phone's: an Arabic app must not speak English in the shade. */
+    private static Context localized(Context context) {
+        if (context == null) {
+            return null;
+        }
+        try {
+            return LocaleManager.wrap(context);
+        } catch (Throwable t) {
+            return context;
+        }
+    }
+
+    /** Opens the app itself, for a notice whose own file has no app to open it. */
+    private static PendingIntent appIntent(Context context) {
+        try {
+            Intent app = new Intent(context, WebActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            return PendingIntent.getActivity(context, 7701, app,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private static Notification.Builder builder(Context context) {
         return Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, CHANNEL_ID)
@@ -251,6 +284,10 @@ final class DownloadNotifier {
             view.setDataAndType(uri, mime == null || mime.length() == 0
                     ? "application/octet-stream" : mime);
             view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            // No app answers this type: the notice falls back to opening the app.
+            if (context.getPackageManager().resolveActivity(view, 0) == null) {
+                return null;
+            }
             return PendingIntent.getActivity(context, uri.hashCode(), view,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         } catch (Throwable t) {

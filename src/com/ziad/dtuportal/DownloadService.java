@@ -88,6 +88,12 @@ public class DownloadService extends Service {
     }
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        // The app's own language, so a notice it posts while he is elsewhere is not in English.
+        super.attachBaseContext(LocaleManager.wrap(newBase));
+    }
+
+    @Override
     public IBinder onBind(Intent intent) {
         return null;
     }
@@ -95,12 +101,12 @@ public class DownloadService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null || !ACTION_START.equals(intent.getAction())) {
-            stopIfIdle(startId);
+            sayAndStop(startId, R.string.download_could_not_start);
             return START_NOT_STICKY;
         }
         final String url = intent.getStringExtra(EXTRA_URL);
         if (url == null || url.length() == 0) {
-            stopIfIdle(startId);
+            sayAndStop(startId, R.string.download_could_not_start);
             return START_NOT_STICKY;
         }
         final String userAgent = intent.getStringExtra(EXTRA_USER_AGENT);
@@ -114,8 +120,9 @@ public class DownloadService extends Service {
         final String folder = intent.getStringExtra(EXTRA_FOLDER);
         final boolean wifiOnly = intent.getBooleanExtra(EXTRA_WIFI_ONLY, false);
         if (wifiOnly && NetProbe.metered(this)) {
-            // He asked for Wi-Fi only: the service does not spend his data behind his back.
-            stopIfIdle(startId);
+            // He asked for Wi-Fi only: the service does not spend his data behind his back, and
+            // it says so instead of returning with no word.
+            sayAndStop(startId, R.string.download_wifi_only_waiting);
             return START_NOT_STICKY;
         }
         final int id = NEXT_ID.incrementAndGet();
@@ -206,6 +213,25 @@ public class DownloadService extends Service {
                 }
             }
         }
+    }
+
+    /**
+     * Android started this service in the foreground, so it must be told before the service goes
+     * away, on every path. The notice stays in the shade: the download did not happen, and he is
+     * told why rather than left with a tap and nothing.
+     */
+    private void sayAndStop(int startId, int messageRes) {
+        Notification notice = DownloadNotifier.failed(this, getString(R.string.app_name),
+                getString(messageRes));
+        try {
+            startForeground(startId, notice);
+        } catch (Throwable ignored) {
+        }
+        try {
+            stopForeground(false);
+        } catch (Throwable ignored) {
+        }
+        stopSelf(startId);
     }
 
     private void stopIfIdle(int startId) {
