@@ -94,7 +94,7 @@ public final class UpdateChecker {
     /** On-open check gate: often enough to feel immediate, rare enough to be polite. */
     private static final long BG_INTERVAL_MS = 20L * 60L * 1000L;
     /** How long a phone keeps working after it first sees a mandatory release. */
-    static final long MANDATORY_WINDOW_MS = 24L * 60L * 60L * 1000L;
+    static final long MANDATORY_WINDOW_MS = MandatoryGrace.WINDOW_MS;
     /** No bytes for this long and the transfer is treated as dead, not slow. */
     private static final long STALL_MS = 30L * 1000L;
     /** How often the watchdog looks at the last byte's timestamp. */
@@ -1598,9 +1598,12 @@ public final class UpdateChecker {
         }
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         boolean forced = forceRequested(body);
-        boolean ahead = build > 0 && build > installedVersionCode(context);
-        long firstSeen = prefs.getLong(KEY_FORCE_FIRST_SEEN, 0L);
-        boolean startsNow = false;
+        int installed = installedVersionCode(context);
+        // The clock belongs to the first mandatory release he was behind on: a newer release
+        // appearing while he is still counting must not hand him another day.
+        MandatoryGrace.State grace = MandatoryGrace.after(installed, build, forced,
+                prefs.getInt(KEY_FORCE_BUILD, 0), prefs.getLong(KEY_FORCE_FIRST_SEEN, 0L),
+                System.currentTimeMillis());
         SharedPreferences.Editor edit = prefs.edit()
                 .putInt(KEY_GATE_BUILD, build)
                 .putString(KEY_GATE_VERSION, version == null ? "" : version)
@@ -1608,20 +1611,16 @@ public final class UpdateChecker {
                 .putString(KEY_GATE_DIGEST, sha == null ? "" : sha)
                 .putString(KEY_GATE_SUMMARY_AR, summary(body, true, false))
                 .putString(KEY_GATE_SUMMARY_EN, summary(body, false, false))
-                .putBoolean(KEY_GATE_FORCED, forced)
+                .putBoolean(KEY_GATE_FORCED, grace.forced)
                 .putBoolean(KEY_GATE_OK, true);
-        if (forced && ahead) {
-            if (prefs.getInt(KEY_FORCE_BUILD, 0) != build || firstSeen <= 0L) {
-                // This phone has just seen the mandatory release: its 24 hours start now.
-                firstSeen = System.currentTimeMillis();
-                edit.putInt(KEY_FORCE_BUILD, build).putLong(KEY_FORCE_FIRST_SEEN, firstSeen);
-                startsNow = true;
-            }
+        if (grace.build > 0) {
+            edit.putInt(KEY_FORCE_BUILD, grace.build).putLong(KEY_FORCE_FIRST_SEEN,
+                    grace.firstSeenMs);
         } else {
             edit.remove(KEY_FORCE_BUILD).remove(KEY_FORCE_FIRST_SEEN);
         }
         edit.apply();
-        if (startsNow) {
+        if (grace.startsNow) {
             warnMandatoryOnce(context, version, body);
         }
     }
@@ -1645,6 +1644,11 @@ public final class UpdateChecker {
         String url = plain[1] == null ? "" : plain[1];
         boolean ahead = build > 0 && build > installedVersionCode(context);
         boolean sameDownload = url.equals(prefs.getString(KEY_GATE_URL, ""));
+        int pendingBuild = prefs.getInt(KEY_FORCE_BUILD, 0);
+        // The plain file says nothing about mandatory, so it must not end a countdown that is
+        // still running: only a build he has actually installed does that.
+        boolean countdownOver = pendingBuild <= 0
+                || installedVersionCode(context) >= pendingBuild;
         SharedPreferences.Editor edit = prefs.edit()
                 .putInt(KEY_GATE_BUILD, build)
                 .putString(KEY_GATE_VERSION, plain[0])
@@ -1656,9 +1660,11 @@ public final class UpdateChecker {
             edit.putString(KEY_GATE_DIGEST, "");
         }
         if (!ahead) {
-            edit.putBoolean(KEY_GATE_FORCED, false)
-                    .remove(KEY_FORCE_BUILD)
-                    .remove(KEY_FORCE_FIRST_SEEN);
+            if (countdownOver) {
+                edit.putBoolean(KEY_GATE_FORCED, false)
+                        .remove(KEY_FORCE_BUILD)
+                        .remove(KEY_FORCE_FIRST_SEEN);
+            }
         }
         edit.apply();
     }
@@ -1688,17 +1694,12 @@ public final class UpdateChecker {
             return false;
         }
         long firstSeen = prefs.getLong(KEY_FORCE_FIRST_SEEN, 0L);
-        return firstSeen > 0L && System.currentTimeMillis() - firstSeen < MANDATORY_WINDOW_MS;
+        return MandatoryGrace.active(firstSeen, System.currentTimeMillis());
     }
 
     /** How long is left of the mandatory window, in milliseconds. */
     public static long mandatoryRemainingMs(Context context) {
-        long firstSeen = mandatoryFirstSeen(context);
-        if (firstSeen <= 0L) {
-            return 0L;
-        }
-        long left = MANDATORY_WINDOW_MS - (System.currentTimeMillis() - firstSeen);
-        return left > 0L ? left : 0L;
+        return MandatoryGrace.remaining(mandatoryFirstSeen(context), System.currentTimeMillis());
     }
 
     /** "23 ساعة" / "45 دقيقة": how long he still has, in his own language. */
