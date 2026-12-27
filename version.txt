@@ -1,5 +1,5 @@
-versionCode=71
-tag=1.6.7
-apk=dtu-portal-1.6.7.apk
-SUMMARY_AR: إشعار وعلامة «جديد» لما ينزل ملف في فولدر الملفات، وزر يضيف أي موعد على تقويم الموبايل، وإصلاحات في فتح الملف من الإشعار.
-SUMMARY_EN: A notice and a New badge when a file lands in the Files folder, a button that adds any date to the phone calendar, and fixes to opening a file from its notice.
+versionCode=72
+tag=1.6.8
+apk=dtu-portal-1.6.8.apk
+SUMMARY_AR: عداد التحديث الإجباري بقى يمشي من أول نسخة إجبارية تكون متأخر عنها، مش من آخر نسخة نزلت.
+SUMMARY_EN: The mandatory update countdown now runs from the first mandatory release you are behind on, not from the newest one.
