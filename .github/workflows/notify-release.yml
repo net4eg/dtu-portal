@@ -86,7 +86,7 @@ jobs:
             exit 0
           fi
 
-          echo "Title: تحديث جديد"
+          echo "Title: تحديث هوائي"
           echo "Body: $summary"
           {
             echo "skip=false"
@@ -115,7 +115,7 @@ jobs:
           # the app, which draws it in its own channel and keeps it in the in-app list.
           payload=$(jq -n \
             --arg topic "all-users" \
-            --arg title "تحديث جديد" \
+            --arg title "تحديث هوائي" \
             --arg body "$SUMMARY" \
             --argjson dry "$DRY_RUN" \
             '{
