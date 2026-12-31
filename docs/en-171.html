@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Portal: the university portals in one Android app</title>
+<meta name="description" content="Student Portal is a free Android app that puts the university platform and Ibn al-Haytham in one place: saved login, proper file downloads, date reminders. Direct download with install steps.">
+<link rel="canonical" href="https://net4eg.github.io/dtu-portal/en.html">
+<link rel="alternate" hreflang="ar" href="https://net4eg.github.io/dtu-portal/">
+<link rel="alternate" hreflang="en" href="https://net4eg.github.io/dtu-portal/en.html">
+<link rel="alternate" hreflang="x-default" href="https://net4eg.github.io/dtu-portal/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" id="theme-color" content="#050609">
+
+<script>
+(function(){
+  var d=document.documentElement,K='dtu-portal-theme',stored=null;
+  try{stored=localStorage.getItem(K)}catch(e){}
+  function apply(t){
+    d.setAttribute('data-theme',t);
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute('content',t==='light'?'#eceff5':'#050609');
+    var b=document.getElementById('theme-toggle');
+    if(b){var l=b.getAttribute(t==='light'?'data-label-light':'data-label-dark');
+      if(l){b.setAttribute('aria-label',l);b.setAttribute('title',l);}}
+  }
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  apply(stored||(mq&&mq.matches?'light':'dark'));
+  document.addEventListener('DOMContentLoaded',function(){
+    var b=document.getElementById('theme-toggle');
+    if(b)b.addEventListener('click',function(){
+      var n=d.getAttribute('data-theme')==='light'?'dark':'light';
+      try{localStorage.setItem(K,n)}catch(e){}
+      apply(n);
+    });
+    if(mq&&mq.addEventListener)mq.addEventListener('change',function(e){
+      var s=null;try{s=localStorage.getItem(K)}catch(err){}
+      if(!s)apply(e.matches?'light':'dark');
+    });
+  });
+})();
+</script>
+<meta name="application-name" content="Student Portal">
+<meta name="apple-mobile-web-app-title" content="Student Portal">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Student Portal">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta property="og:title" content="Student Portal: the university portals in one Android app">
+<meta property="og:description" content="The university platform and Ibn al-Haytham in one app. Free, no ads, direct download with install steps.">
+<meta property="og:url" content="https://net4eg.github.io/dtu-portal/en.html">
+<meta property="og:image" content="https://net4eg.github.io/dtu-portal/og-en.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Student Portal: an Android app for the university portals">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Student Portal: the university portals in one Android app">
+<meta name="twitter:description" content="The university platform and Ibn al-Haytham in one app. Free, direct download.">
+<meta name="twitter:image" content="https://net4eg.github.io/dtu-portal/og-en.jpg">
+
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://net4eg.github.io/#website",
+  "name": "بوابة الطالب",
+  "alternateName": ["Student Portal", "بوابه الطالب"],
+  "url": "https://net4eg.github.io/",
+  "inLanguage": "ar",
+  "publisher": { "@type": "Person", "name": "Ziad Mohamed" },
+  "about": { "@id": "https://net4eg.github.io/dtu-portal/#app" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://net4eg.github.io/dtu-portal/en.html#webpage",
+  "url": "https://net4eg.github.io/dtu-portal/en.html",
+  "name": "Student Portal: the university portals in one Android app",
+  "isPartOf": { "@id": "https://net4eg.github.io/#website" },
+  "about": { "@id": "https://net4eg.github.io/dtu-portal/#app" },
+  "primaryImageOfPage": { "@type": "ImageObject", "url": "https://net4eg.github.io/dtu-portal/og-en.jpg", "width": 1200, "height": 630 },
+  "inLanguage": "en"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": "https://net4eg.github.io/dtu-portal/#app",
+  "name": "بوابة الطالب",
+  "alternateName": "Student Portal",
+  "url": "https://net4eg.github.io/dtu-portal/en.html",
+  "description": "A free Android app that puts the university platform and Ibn al-Haytham in one place, with a saved login, proper file downloads and date reminders.",
+  "softwareVersion": "1.7.1",
+  "operatingSystem": "Android 6.0 or later",
+  "applicationCategory": "EducationalApplication",
+  "inLanguage": ["ar", "en"],
+  "screenshot": "https://net4eg.github.io/dtu-portal/screens/1.jpg",
+  "downloadUrl": "https://github.com/net4eg/dtu-portal/releases/latest",
+  "installUrl": "https://github.com/net4eg/dtu-portal/releases/latest",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EGP", "availability": "https://schema.org/InStock" },
+  "author": { "@type": "Person", "name": "Ziad Mohamed" },
+  "publisher": { "@type": "Person", "name": "Ziad Mohamed" }
+}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="en.html"><img src="icon-32.png" alt="" width="26" height="26"> Student Portal</a>
+    <nav class="nav">
+      <a href="#new" class="hide-sm">What's new</a>
+      <a href="#app" class="hide-sm">The app</a>
+      <a href="#install" class="hide-sm">Install</a>
+      <a href="#faq" class="hide-sm">FAQ</a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Light mode" title="Light mode" data-label-dark="Light mode" data-label-light="Dark mode">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 4.1 4.1M19.9 19.9l-1.5-1.5M18.4 5.6l1.5-1.5M4.1 19.9l1.5-1.5"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.5 8.5 0 1 0 10.2 10.2Z"/></svg>
+      </button>
+      <a href="./" class="lang" hreflang="ar" lang="ar">العربية</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="kicker mono"><span class="dot"></span> Independent student app · Android</p>
+      <h1>
+        <span class="line">Both portals,</span>
+        <span class="line"><span class="accent">one app.</span></span>
+      </h1>
+      <p class="promise">Sign in once, files download with their real names, and your dates come back as reminders. Free, no ads.</p>
+      <div class="cta">
+        <a class="pill" href="https://github.com/net4eg/dtu-portal/releases/latest/download/dtu-portal-latest.apk" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+          Download the app
+        </a>
+        <a class="alt" href="#install">How to install</a>
+      </div>
+      <p class="meta mono">
+        <span class="g">Version 1.7.1</span>
+        <span class="g"><bdi dir="ltr">4.22 MB</bdi></span>
+        <span class="g"><bdi dir="ltr">Android 6.0+</bdi></span>
+      </p>
+    </div>
+    <div class="portrait">
+      <span class="halo" aria-hidden="true"></span>
+      <div class="phone">
+        <img src="screens/1.jpg" alt="The home screen of the Student Portal app" width="760" height="1483" fetchpriority="high">
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="hairline">
+
+<section id="new">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What's new in 1.7.1</h2>
+      <span class="mono">31 Dec 2026 / Latest update</span>
+    </div>
+    <p>Update fix: the app now installs the new version itself instead of refusing it.</p>
+    <p class="mono sub">What came in 1.7.0</p>
+    <ul class="more">
+      <li><span>Files screen: tap any file and it downloads to your phone and opens, or tap the download icon to download it without opening it.</span></li>
+      <li><span>Every tap now answers back: “The file is on your phone”, “Downloading now…”, “Downloaded”, or that it didn't download.</span></li>
+      <li><span>“Download all files” and “Download the course's files” now run in the background: one line that updates itself, no sound and no notification after notification, and one final word when they finish.</span></li>
+      <li><span>A file you share goes out with its real name instead of a strange file name, and the app's link goes with it.</span></li>
+      <li><span>App notifications now use a white icon on transparent, so they look right in the notification bar.</span></li>
+      <li><span>App lock: the default is now “lock as soon as I leave”, and you can change it in Settings (on screen lock, or after a minute, 5 minutes, or an hour).</span></li>
+      <li><span>Update: the app checks that the new version is signed with the same key before installing it.</span></li>
+      <li><span>If a download stops, the app starts the file again instead of getting stuck.</span></li>
+    </ul>
+    <p class="mono sub">The widget, from 1.6.0</p>
+    <ul class="widgets">
+      <li>
+        <figure>
+          <a href="widget-basic-dark.png" target="_blank" rel="noopener"><img src="widget-basic-dark.png" alt="The small Student Portal widget in dark mode: shortcuts to the platform, Ibn al-Haytham and notifications, the nearest appointment, and a see-all button" loading="lazy" width="900" height="442"></a>
+          <figcaption>The small widget, dark mode</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <a href="widget-basic-light.png" target="_blank" rel="noopener"><img src="widget-basic-light.png" alt="The small Student Portal widget in light mode" loading="lazy" width="900" height="442"></a>
+          <figcaption>The small widget, light mode</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <a href="widget-expanded-dark.png" target="_blank" rel="noopener"><img src="widget-expanded-dark.png" alt="The tall Student Portal widget in dark mode: shortcuts to the platform, Ibn al-Haytham, files, dates, settings and about, with a home button" loading="lazy" width="900" height="955"></a>
+          <figcaption>The tall widget, dark mode</figcaption>
+        </figure>
+      </li>
+      <li>
+        <figure>
+          <a href="widget-expanded-light.png" target="_blank" rel="noopener"><img src="widget-expanded-light.png" alt="The tall Student Portal widget in light mode" loading="lazy" width="900" height="955"></a>
+          <figcaption>The tall widget, light mode</figcaption>
+        </figure>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<hr class="hairline">
+
+<section id="app">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>What's inside</h2>
+          </div>
+    <div class="feats">
+      <div class="feat">
+        <h3>Both portals in one place</h3>
+        <p>The university platform and Ibn al-Haytham, each in its own screen inside the app, instead of hunting for the links in a browser.</p>
+      </div>
+      <div class="feat">
+        <h3>A login that stays saved</h3>
+        <p>Sign in once and the app remembers your session. The password itself is never stored on the phone.</p>
+      </div>
+      <div class="feat">
+        <h3>Files that download properly</h3>
+        <p>Course files arrive with their real names, with a notification showing size and progress, and a button that opens the file. After the first download it opens without downloading again.</p>
+      </div>
+    </div>
+    <ul class="more">
+      <li><b>A home-screen widget</b><span>Small or large, resizable, with your nearest dates and shortcuts</span></li>
+      <li><b>Date and exam reminders</b><span>Reads quiz and deadline dates from the portal, and you can switch it off in Settings</span></li>
+      <li><b>Over-the-air update</b><span>It tells you about a new version and downloads it itself</span></li>
+      <li><b>Dark and light mode</b><span>Follows the system, or pick one yourself in Settings</span></li>
+      <li><b>Fingerprint or face lock</b><span>With the device PIN as a fallback</span></li>
+      <li><b>Suggestion or problem</b><span>Sent from inside the app, with a WhatsApp button for faster help</span></li>
+      <li><b>Arabic and English</b><span>Switch language in Settings at any time</span></li>
+    </ul>
+  </div>
+</section>
+
+<hr class="hairline">
+
+<section id="screens">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>See it running</h2>
+          </div>
+    <ul class="shots">
+      <li><figure><a href="screens/1.jpg" target="_blank" rel="noopener"><img src="screens/1.jpg" alt="The home screen: services and quick access" loading="lazy" width="760" height="1483"></a><figcaption>Home</figcaption></figure></li>
+      <li><figure><a href="screens/2.jpg" target="_blank" rel="noopener"><img src="screens/2.jpg" alt="The side drawer: language, platform, Ibn al-Haytham, notifications, dates, suggestions, settings, site, about" loading="lazy" width="760" height="1483"></a><figcaption>Side drawer</figcaption></figure></li>
+      <li><figure><a href="screens/3.jpg" target="_blank" rel="noopener"><img src="screens/3.jpg" alt="Settings: app language, appearance, transparency, app lock" loading="lazy" width="760" height="1483"></a><figcaption>Settings</figcaption></figure></li>
+    </ul>
+  </div>
+</section>
+
+<hr class="hairline">
+
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Install in 3 steps</h2>
+          </div>
+    <ol class="steps">
+      <li>Tap <b>Download the app</b> above. The file arrives straight away, in the download notification or your <b>Downloads</b> folder.</li>
+      <li>Open the file. If Android asks you to allow installs from this source, tap <b>Settings</b>, allow it, come back and tap <b>Install</b>.</li>
+      <li>Open the app and sign in to both portals once. After that it opens straight in.</li>
+    </ol>
+    <div class="note">
+      <strong>If Play Protect warns about the app</strong>
+      <p>Play Protect asks about any app it doesn't recognise, and the warning on its own doesn't say whether the file is safe.</p>
+      <p>Check that the file came from the official link on this page or from the <a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">releases page</a>, and that its size and SHA-256 match the release page. If Play Protect still blocks the install, don't install it.</p>
+      <p>The app is open source: the code is on <a href="https://github.com/net4eg/dtu-portal" rel="noopener">GitHub</a>, and every release comes from the same account.</p>
+    </div>
+    <div class="note">
+      <strong>The file you're downloading</strong>
+      <p>Version 1.7.1 · <bdi dir="ltr">4.22 MB</bdi> · <bdi dir="ltr">4,427,256</bdi> bytes</p>
+      <p>SHA-256: <code dir="ltr" style="font-size:12px;word-break:break-all;color:var(--ink)">d841ab9c66c6cfbe69eaeb8d61f5145c54881f68dad049d2c1d83c33359a8ab3</code></p>
+      <p><a href="https://github.com/net4eg/dtu-portal/releases/download/1.7.1/dtu-portal-1.7.1.apk" rel="noopener">Direct link for 1.7.1</a> · <a href="https://github.com/net4eg/dtu-portal/releases/latest/download/dtu-portal-1.7.1.apk" rel="noopener">Always the latest release</a></p>
+    </div>
+  </div>
+</section>
+
+<hr class="hairline">
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Questions</h2>
+          </div>
+    <div class="faq">
+      <details>
+        <summary>Is it free?</summary>
+        <div class="a"><p>Yes, completely. No ads and no subscription.</p></div>
+      </details>
+      <details>
+        <summary>Do I need an account in the app?</summary>
+        <div class="a"><p>No. The app has no account of its own. You sign in with your university account inside each portal, and the app remembers the session on your phone.</p></div>
+      </details>
+      <details>
+        <summary>Is it an official university app?</summary>
+        <div class="a"><p>No. A student made it. It isn't run by the university or approved by it.</p></div>
+      </details>
+      <details>
+        <summary>Which Android version? Does it work on iPhone?</summary>
+        <div class="a"><p>Android 6.0 (API 23) or newer. iPhone: no, it's Android only.</p></div>
+      </details>
+      <details>
+        <summary>How do updates work?</summary>
+        <div class="a"><p>The app asks GitHub for the latest release when it opens and in the background, and when there's a new one it tells you and downloads it from inside the app. Updates are mandatory: you have 24 hours to update, and a bar in the app counts the time left, after which the app won't open until you do. With no connection, or if GitHub is unreachable, the app still opens.</p></div>
+      </details>
+      <details>
+        <summary>Does it collect data?</summary>
+        <div class="a"><p>It uses Firebase Analytics for usage numbers only: that the app opened, the screens, the app version and build number, and the Android version. The device model isn't sent to analytics, and only arrives with a suggestion or problem report you send from the app. No advertising ID and no data selling. Details are on the <a href="privacy.html">privacy page</a>.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand-col">
+        <div class="foot-brand"><img src="icon.png" alt="" width="34" height="34"><b>Student Portal</b></div>
+        <p class="foot-note">An independent student app, not run by or approved by any university. Open source, no ads, no subscription.</p>
+      </div>
+      <div class="foot-col">
+        <h4 class="mono">Page</h4>
+        <ul>
+          <li><a href="#app">Features</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#faq">Questions</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4 class="mono">Links</h4>
+        <ul>
+          <li><a href="https://github.com/net4eg/dtu-portal/releases" rel="noopener">All releases</a></li>
+          <li><a href="https://github.com/net4eg/dtu-portal" rel="noopener">Code on GitHub</a></li>
+          <li><a href="mailto:7iad.mo@gmail.com" class="email">7iad.mo@gmail.com</a></li>
+          <li><a href="./" hreflang="ar" lang="ar">العربية</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-end">
+      <span class="mono">Student Portal · بوابة الطالب</span>
+      <span class="mono">Latest 1.7.1</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
