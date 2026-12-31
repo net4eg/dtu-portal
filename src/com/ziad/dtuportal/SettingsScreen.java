@@ -183,9 +183,28 @@ final class SettingsScreen {
                     AppLock.setEnabled(host, false);
                 }
                 appLockDesc.setText(AppLock.describeMethods(host));
+                paintLockMode(host, root);
                 paintStateChips(host, root);
             }
         });
+
+        final int[] modeIds = {R.id.lock_mode_0, R.id.lock_mode_1, R.id.lock_mode_2,
+                R.id.lock_mode_3, R.id.lock_mode_4};
+        for (int i = 0; i < modeIds.length; i++) {
+            final int mode = i;
+            View row = root.findViewById(modeIds[i]);
+            if (row == null) {
+                continue;
+            }
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    AppLock.setMode(host, mode);
+                    paintLockMode(host, root);
+                }
+            });
+        }
+        paintLockMode(host, root);
 
         final TextView sessionStatus = (TextView) root.findViewById(R.id.session_status);
         if (sessionStatus != null) {
@@ -565,6 +584,35 @@ final class SettingsScreen {
         Glass.apply(host, root);
         paintGlassSwitch(host, root);
         paintValues(host, root);
+    }
+
+    /**
+     * Shows the five moments only while the lock is on, and marks the chosen one with the same
+     * pill the other choices in this screen use.
+     */
+    private static void paintLockMode(Activity host, View root) {
+        View block = root.findViewById(R.id.lock_mode_block);
+        boolean on = AppLock.isEnabled(host);
+        if (block != null) {
+            block.setVisibility(on ? View.VISIBLE : View.GONE);
+        }
+        if (!on) {
+            return;
+        }
+        int[] ids = {R.id.lock_mode_0, R.id.lock_mode_1, R.id.lock_mode_2,
+                R.id.lock_mode_3, R.id.lock_mode_4};
+        int mode = AppLock.getMode(host);
+        for (int i = 0; i < ids.length; i++) {
+            TextView view = (TextView) root.findViewById(ids[i]);
+            if (view == null) {
+                continue;
+            }
+            boolean selected = i == mode;
+            view.setBackgroundResource(selected ? R.drawable.bg_pill_active
+                    : android.R.color.transparent);
+            view.setTextColor(host.getResources().getColor(
+                    selected ? R.color.on_brand : R.color.text_secondary, host.getTheme()));
+        }
     }
 
     private static void paintGlassSwitch(Activity host, View root) {

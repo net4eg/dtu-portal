@@ -540,13 +540,23 @@ public class WebActivity extends Activity {
             view.evaluateJavascript(script, new ValueCallback<String>() {
                 @Override
                 public void onReceiveValue(String value) {
-                    if (started[0]) {
-                        return;
+                    try {
+                        if (started[0]) {
+                            return;
+                        }
+                        started[0] = true;
+                        WebDownload.start(WebActivity.this, url, userAgent, contentDisposition,
+                                mimeType, referer, hintFrom(value), downloadRefused,
+                                CourseFiles.folder(), CourseFiles.wifiOnly());
+                    } catch (Throwable t) {
+                        // The page's answer must never be the reason the app closes: start the
+                        // download the plain way instead.
+                        CrashLog.note("download hint", t);
+                        try {
+                            fallback.run();
+                        } catch (Throwable ignored) {
+                        }
                     }
-                    started[0] = true;
-                    WebDownload.start(WebActivity.this, url, userAgent, contentDisposition,
-                            mimeType, referer, hintFrom(value), downloadRefused,
-                            CourseFiles.folder(), CourseFiles.wifiOnly());
                 }
             });
             view.postDelayed(fallback, 1500);

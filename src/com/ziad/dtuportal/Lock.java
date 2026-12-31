@@ -23,6 +23,8 @@ final class Lock {
         }
         hideFromTaskSwitcher(activity);
         if (!AppLock.needsUnlock(activity)) {
+            // On screen and in use: the timed modes count from the last time he left.
+            AppLock.markUnlocked();
             return false;
         }
         try {

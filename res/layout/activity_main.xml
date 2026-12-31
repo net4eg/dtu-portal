@@ -148,66 +148,79 @@
                     android:textSize="11sp" android:letterSpacing="0.12"
                     android:fontFamily="sans-serif-medium" />
 
-                <!-- Three tiles in one row: the icon over the label, both inside the card. -->
+                <!-- Quick access: the three portal pages, one tile each, side by side -->
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="horizontal">
                     <LinearLayout android:id="@+id/qa_files"
-                        android:layout_width="0dp" android:layout_height="86dp" android:layout_weight="1"
+                        android:layout_width="0dp" android:layout_height="86dp"
+                        android:layout_weight="1"
                         android:orientation="vertical" android:gravity="center_horizontal"
-                        android:paddingTop="9dp"
                         android:background="@drawable/bg_card" android:tag="glass_card"
+                        android:paddingTop="9dp"
                         android:clickable="true" android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackground"
+>
                         <FrameLayout android:layout_width="40dp" android:layout_height="40dp"
                             android:background="@drawable/bg_icon">
                             <ImageView android:layout_width="20dp" android:layout_height="20dp"
                                 android:layout_gravity="center" android:src="@drawable/ic_folder"
                                 android:contentDescription="@null" />
                         </FrameLayout>
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp" android:gravity="center" android:maxLines="1"
-                            android:text="@string/qa_files" android:textColor="@color/text_primary"
-                            android:textSize="12.5sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp" android:gravity="center"
+                            android:maxLines="1" android:textSize="12.5sp"
+                            android:textColor="@color/text_primary"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/qa_files" />
                     </LinearLayout>
-
                     <LinearLayout android:id="@+id/qa_exams"
-                        android:layout_width="0dp" android:layout_height="86dp" android:layout_weight="1"
-                        android:layout_marginStart="12dp"
+                        android:layout_width="0dp" android:layout_height="86dp"
+                        android:layout_weight="1"
                         android:orientation="vertical" android:gravity="center_horizontal"
-                        android:paddingTop="9dp"
                         android:background="@drawable/bg_card" android:tag="glass_card"
+                        android:paddingTop="9dp"
                         android:clickable="true" android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackground"
+                    android:layout_marginStart="12dp"
+>
                         <FrameLayout android:layout_width="40dp" android:layout_height="40dp"
                             android:background="@drawable/bg_icon">
                             <ImageView android:layout_width="20dp" android:layout_height="20dp"
                                 android:layout_gravity="center" android:src="@drawable/ic_exam"
                                 android:contentDescription="@null" />
                         </FrameLayout>
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp" android:gravity="center" android:maxLines="1"
-                            android:text="@string/qa_exams" android:textColor="@color/text_primary"
-                            android:textSize="12.5sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp" android:gravity="center"
+                            android:maxLines="1" android:textSize="12.5sp"
+                            android:textColor="@color/text_primary"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/qa_exams" />
                     </LinearLayout>
-
                     <LinearLayout android:id="@+id/qa_homework"
-                        android:layout_width="0dp" android:layout_height="86dp" android:layout_weight="1"
-                        android:layout_marginStart="12dp"
+                        android:layout_width="0dp" android:layout_height="86dp"
+                        android:layout_weight="1"
                         android:orientation="vertical" android:gravity="center_horizontal"
-                        android:paddingTop="9dp"
                         android:background="@drawable/bg_card" android:tag="glass_card"
+                        android:paddingTop="9dp"
                         android:clickable="true" android:focusable="true"
-                        android:foreground="?android:attr/selectableItemBackground">
+                        android:foreground="?android:attr/selectableItemBackground"
+                    android:layout_marginStart="12dp"
+>
                         <FrameLayout android:layout_width="40dp" android:layout_height="40dp"
                             android:background="@drawable/bg_icon">
                             <ImageView android:layout_width="20dp" android:layout_height="20dp"
                                 android:layout_gravity="center" android:src="@drawable/ic_upload"
                                 android:contentDescription="@null" />
                         </FrameLayout>
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp" android:gravity="center" android:maxLines="1"
-                            android:text="@string/qa_homework" android:textColor="@color/text_primary"
-                            android:textSize="12.5sp" android:fontFamily="sans-serif-medium" />
+                        <TextView android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp" android:gravity="center"
+                            android:maxLines="1" android:textSize="12.5sp"
+                            android:textColor="@color/text_primary"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/qa_homework" />
                     </LinearLayout>
                 </LinearLayout>
 

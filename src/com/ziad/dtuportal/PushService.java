@@ -146,7 +146,7 @@ public class PushService extends FirebaseMessagingService {
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, CHANNEL_ID)
                 : new Notification.Builder(context);
-        builder.setSmallIcon(R.drawable.ic_notif_update)
+        builder.setSmallIcon(R.drawable.ic_notif_announce)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))

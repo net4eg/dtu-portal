@@ -25,6 +25,7 @@
     <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
     <uses-feature android:name="android.hardware.biometrics.face" android:required="false" />
     <application
+        android:name=".PortalApp"
         android:label="${appLabel}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
@@ -83,7 +84,7 @@
         <meta-data android:name="google_analytics_default_allow_ad_personalization_signals"
             android:value="false" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_notif_update" />
+            android:resource="@drawable/ic_notif_announce" />
         <service android:name=".UpdateJobService"
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="false" />

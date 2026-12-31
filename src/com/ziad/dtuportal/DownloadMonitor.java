@@ -35,7 +35,15 @@ final class DownloadMonitor {
     private static final String KEY_DONE = "download_reported_ids";
     private static final int OWNED_LIMIT = 100;
 
+    /** What a caller asked to happen when one particular download lands, or gives up. */
+    interface Opener {
+        void open(Uri file);
+
+        void failed();
+    }
+
     private static final Map<Long, String> names = new LinkedHashMap<Long, String>();
+    private static final Map<Long, Opener> openers = new LinkedHashMap<Long, Opener>();
     /** What to run if Android's downloader accepts the request and never starts it. */
     private static final Map<Long, Runnable> fallbacks = new LinkedHashMap<Long, Runnable>();
     private static final Map<Long, Long> queuedAt = new LinkedHashMap<Long, Long>();
@@ -47,20 +55,6 @@ final class DownloadMonitor {
     private DownloadMonitor() {
     }
 
-    /** Follows one file of a batch: no per-file notice and no takeover fallback. */
-    static void watchBatch(Context context, long id, String name) {
-        if (context == null || id < 0L) {
-            return;
-        }
-        synchronized (names) {
-            names.put(id, name == null ? "" : name);
-            queuedAt.put(id, SystemClock.elapsedRealtime());
-        }
-        rememberOwned(context, id);
-        // The same repeating loop a single download gets: one pass was never enough, because a
-        // batch row is still queued at that moment and nothing would look at it again.
-        start(context.getApplicationContext());
-    }
 
     /** Starts following one download the app just queued. */
     static void watch(Context context, long id, String name) {
@@ -87,6 +81,29 @@ final class DownloadMonitor {
         start(context.getApplicationContext());
     }
 
+    /**
+     * Follows one download and runs the opener the moment it lands, or says it failed. Used by a
+     * tap on a file row, which downloads the file and then hands it to another app.
+     */
+    static void openWhenDone(Context context, long id, String name, Opener opener) {
+        if (context == null || id < 0L || opener == null) {
+            return;
+        }
+        synchronized (names) {
+            names.put(id, name == null ? "" : name);
+            openers.put(id, opener);
+            queuedAt.put(id, SystemClock.elapsedRealtime());
+        }
+        rememberOwned(context, id);
+        start(context.getApplicationContext());
+    }
+
+    private static Opener takeOpener(long id) {
+        synchronized (names) {
+            return openers.remove(id);
+        }
+    }
+
     private static void start(final Context context) {
         if (context == null || polling) {
             return;
@@ -96,7 +113,16 @@ final class DownloadMonitor {
         handler.post(new Runnable() {
             @Override
             public void run() {
-                if (!poll(context)) {
+                boolean more;
+                try {
+                    more = poll(context);
+                } catch (Throwable t) {
+                    // Following a download must never be the reason the app closes: one bad pass
+                    // is skipped, the next one tries again.
+                    CrashLog.note("monitor pass", t);
+                    more = true;
+                }
+                if (!more) {
                     polling = false;
                     return;
                 }
@@ -189,17 +215,29 @@ final class DownloadMonitor {
                     return false;
                 }
                 Uri file = manager.getUriForDownloadedFile(id);
+                Opener opener = takeOpener(id);
+                if (opener != null) {
+                    try {
+                        if (file != null) {
+                            opener.open(file);
+                        } else {
+                            opener.failed();
+                        }
+                    } catch (Throwable ignored) {
+                        // Opening it is what he asked for; the notice below still stands.
+                    }
+                }
                 // What the app itself downloaded this month, counted on the phone only.
                 DataUsage.add(context, total > 0L ? total : done, false);
                 CourseFiles.note(context, id, true);
-                if (BulkDownloads.owns(id)) {
-                    BulkDownloads.note(context, id, true);
-                    forget(id);
-                    return false;
-                }
-                if (file != null) {
-                    DownloadNotifier.show(context, notificationId(id), DownloadNotifier.done(context,
+                boolean inBatch = CourseFiles.ownsDownload(id);
+                if (file != null && !inBatch) {
+                    DownloadNotifier.show(context, notificationId(context, id), DownloadNotifier.done(context,
                             label, file, type, context.getString(R.string.download_where_downloads)));
+                } else if (file == null) {
+                    // No file to hand over: the progress notice must not be left saying it is
+                    // still downloading something that has finished.
+                    DownloadNotifier.cancel(context, notificationId(context, id));
                 }
                 forget(id);
                 return false;
@@ -209,6 +247,8 @@ final class DownloadMonitor {
                     forget(id);
                     return false;
                 }
+                CrashLog.note("job " + id + " failed: " + reason + " ("
+                        + reasonText(context, reason) + ") type=" + type + " name=" + label, null);
                 // Android's downloader gave up halfway - usually a connection that dropped on a
                 // server that cannot resume it. The file is handed once to the app's own
                 // downloader, which starts from the first byte and keeps running in a foreground
@@ -222,19 +262,23 @@ final class DownloadMonitor {
                     first = retried.add(id);
                 }
                 if (retry != null && first) {
-                    DownloadNotifier.cancel(context, notificationId(id));
+                    DownloadNotifier.cancel(context, notificationId(context, id));
                     forget(id);
                     retry.run();
                     return false;
                 }
-                CourseFiles.note(context, id, false);
-                if (BulkDownloads.owns(id)) {
-                    BulkDownloads.note(context, id, false);
-                    forget(id);
-                    return false;
+                Opener opener = takeOpener(id);
+                if (opener != null) {
+                    try {
+                        opener.failed();
+                    } catch (Throwable ignored) {
+                    }
                 }
-                DownloadNotifier.show(context, notificationId(id),
-                        DownloadNotifier.failed(context, label, reasonText(context, reason)));
+                CourseFiles.note(context, id, false);
+                if (!CourseFiles.ownsDownload(id)) {
+                    DownloadNotifier.show(context, notificationId(context, id),
+                            DownloadNotifier.failed(context, label, reasonText(context, reason)));
+                }
                 forget(id);
                 return false;
             }
@@ -257,19 +301,46 @@ final class DownloadMonitor {
                     manager.remove(id);
                 } catch (Throwable ignored) {
                 }
-                DownloadNotifier.cancel(context, notificationId(id));
+                DownloadNotifier.cancel(context, notificationId(context, id));
                 forget(id);
                 fallback.run();
                 return false;
             }
             // Still going, or waiting for a network that comes back: keep the entry up to date.
-            DownloadNotifier.show(context, notificationId(id), DownloadNotifier.progress(context,
+            if (CourseFiles.ownsDownload(id)) {
+                // A course batch keeps one quiet line for the whole run: this file moves it.
+                DownloadNotifier.showCourseProgress(context, label, done, total);
+                return true;
+            }
+            DownloadNotifier.show(context, notificationId(context, id), DownloadNotifier.progress(context,
                     label, done, total, context.getString(R.string.download_saving_to)));
             return true;
         } catch (Throwable t) {
+            // Whatever went wrong here, a notice that says "downloading" would be a lie.
+            DownloadNotifier.cancel(context, notificationId(context, id));
             forget(id);
             return false;
         }
+    }
+
+    /** Drops one download this app queued, for a job that turned out to be a duplicate. */
+    static void cancel(Context context, long id) {
+        if (context == null || id < 0L) {
+            return;
+        }
+        try {
+            DownloadManager manager =
+                    (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (manager != null) {
+                manager.remove(id);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            DownloadNotifier.cancel(context, notificationId(context, id));
+        } catch (Throwable ignored) {
+        }
+        forget(id);
     }
 
     /** One look at a download, used when the system says it has finished. */
@@ -289,7 +360,11 @@ final class DownloadMonitor {
                 name = known;
             }
         }
-        step(context, manager, id, name);
+        try {
+            step(context, manager, id, name);
+        } catch (Throwable t) {
+            CrashLog.note("report", t);
+        }
     }
 
     /** Records a download this app queued, so its completion broadcast can be trusted later. */
@@ -383,13 +458,96 @@ final class DownloadMonitor {
         synchronized (names) {
             names.remove(id);
             fallbacks.remove(id);
+            openers.remove(id);
             queuedAt.remove(id);
         }
     }
 
-    /** One notification per download, so two files finishing together both stay in the shade. */
-    private static int notificationId(long id) {
-        return 20000 + (int) (id % 10000L);
+    /** Notification ids already handed out, so no two downloads can ever share one. */
+    private static final String KEY_NOTICE_IDS = "download_notice_ids";
+    private static final Map<Long, Integer> noticeIds = new LinkedHashMap<Long, Integer>();
+
+    /**
+     * One notification per download, from ids that are handed out once and remembered: a download
+     * id that happens to be 10000 away from another can no longer take its notification over.
+     */
+    private static synchronized int notificationId(Context context, long id) {
+        try {
+            return notificationIdFor(context, id);
+        } catch (Throwable t) {
+            // A notice id must never be worth a crash: the fallback is the old plain one.
+            return 20000 + (int) Math.abs(id % 10000L);
+        }
+    }
+
+    private static synchronized int notificationIdFor(Context context, long id) {
+        Integer known = noticeIds.get(id);
+        if (known == null) {
+            loadNoticeIds(context);
+            known = noticeIds.get(id);
+        }
+        if (known != null) {
+            return known;
+        }
+        int next = 20001;
+        while (noticeIds.containsValue(next)) {
+            next++;
+        }
+        noticeIds.put(id, next);
+        while (noticeIds.size() > 200) {
+            java.util.Iterator<Long> oldest = noticeIds.keySet().iterator();
+            if (!oldest.hasNext()) {
+                break;
+            }
+            oldest.next();
+            oldest.remove();
+        }
+        saveNoticeIds(context);
+        return next;
+    }
+
+    private static void loadNoticeIds(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            String stored = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .getString(KEY_NOTICE_IDS, "");
+            if (stored == null || stored.length() == 0) {
+                return;
+            }
+            String[] pairs = stored.split(",");
+            for (String pair : pairs) {
+                int colon = pair.indexOf(':');
+                if (colon <= 0) {
+                    continue;
+                }
+                try {
+                    noticeIds.put(Long.parseLong(pair.substring(0, colon)),
+                            Integer.parseInt(pair.substring(colon + 1)));
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void saveNoticeIds(Context context) {
+        if (context == null) {
+            return;
+        }
+        try {
+            StringBuilder out = new StringBuilder();
+            for (Map.Entry<Long, Integer> entry : noticeIds.entrySet()) {
+                if (out.length() > 0) {
+                    out.append(',');
+                }
+                out.append(entry.getKey()).append(':').append(entry.getValue());
+            }
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                    .putString(KEY_NOTICE_IDS, out.toString()).apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     /** "HTTP 403" is worth saying: it is the difference between a dead link and a dead session. */

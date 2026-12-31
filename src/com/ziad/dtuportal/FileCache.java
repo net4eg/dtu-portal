@@ -75,6 +75,97 @@ final class FileCache {
         return "f_" + item.id + "_" + item.modified;
     }
 
+    /** How long a copy's name may be, so a long Arabic title still opens everywhere. */
+    private static final int NAME_CHARS = 60;
+    private static final int NAME_BYTES = 200;
+
+    /**
+     * The name the copy carries on the phone, which is also the name the app he shares it with
+     * shows: the file's own title from the list, with a safe extension. Arabic titles keep every
+     * letter: only path separators, control characters and leading dots are taken out.
+     */
+    static String displayName(FilesStore.Item item) {
+        String title = item == null || item.name == null ? "" : item.name;
+        int slash = Math.max(title.lastIndexOf('/'), title.lastIndexOf('\\'));
+        if (slash >= 0) {
+            title = title.substring(slash + 1);
+        }
+        String ext = extension(title, item == null ? null : item.mimeType);
+        String base = title;
+        int dot = base.lastIndexOf('.');
+        if (dot > 0) {
+            base = base.substring(0, dot);
+        }
+        base = safeBase(base);
+        String name = base + "." + ext;
+        if (name.length() > NAME_CHARS) {
+            base = trimTo(base, NAME_CHARS - ext.length() - 1);
+            name = base + "." + ext;
+        }
+        while (bytesOf(name) > NAME_BYTES && base.length() > 1) {
+            base = trimTo(base, base.length() - 1);
+            name = base + "." + ext;
+        }
+        return name;
+    }
+
+    /** Nothing that would split a path, hide the file, or confuse a viewer. */
+    private static String safeBase(String raw) {
+        StringBuilder out = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            boolean bad = c < 0x20 || c == 0x7f || "/\\:*?\"<>|".indexOf(c) >= 0;
+            out.append(bad ? ' ' : c);
+        }
+        String cleaned = out.toString().replaceAll("\\s+", " ").trim();
+        while (cleaned.length() > 0 && (cleaned.charAt(0) == '.' || cleaned.charAt(0) == ' ')) {
+            cleaned = cleaned.substring(1);
+        }
+        return cleaned.length() == 0 ? "file" : cleaned;
+    }
+
+    /** Cuts to a length without ever splitting a character in half. */
+    private static String trimTo(String text, int length) {
+        if (length <= 0) {
+            return "";
+        }
+        if (text.length() <= length) {
+            return text;
+        }
+        int cut = length;
+        if (Character.isHighSurrogate(text.charAt(cut - 1))) {
+            cut--;
+        }
+        return text.substring(0, cut).trim();
+    }
+
+    private static int bytesOf(String text) {
+        return text.getBytes(java.nio.charset.Charset.forName("UTF-8")).length;
+    }
+
+    /** A name nothing else in the cache is using, so two files with one title both survive. */
+    private static File uniqueTarget(File dir, String name) {
+        File target = new File(dir, name);
+        if (!target.exists()) {
+            return target;
+        }
+        int dot = name.lastIndexOf('.');
+        String base = dot > 0 ? name.substring(0, dot) : name;
+        String ext = dot > 0 ? name.substring(dot) : "";
+        for (int n = 2; n < 1000; n++) {
+            File next = new File(dir, base + " (" + n + ")" + ext);
+            if (!next.exists()) {
+                return next;
+            }
+        }
+        return new File(dir, base + " (" + System.currentTimeMillis() + ")" + ext);
+    }
+
+    /** Older copies were named after the cache key, which is not a file's title. */
+    private static boolean looksLikeKey(String name) {
+        return name != null && name.startsWith("f_") && name.lastIndexOf('_') > 2;
+    }
+
     /** The copy on this phone for exactly this version of the file, or null when there is none. */
     static File local(Context context, FilesStore.Item item) {
         if (item == null) {
@@ -84,8 +175,20 @@ final class FileCache {
         if (name == null) {
             return null;
         }
-        File file = new File(folder(context), name);
-        return file.exists() && file.length() > 0 ? file : null;
+        File dir = folder(context);
+        File file = new File(dir, name);
+        if (!file.exists() || file.length() == 0) {
+            return null;
+        }
+        if (looksLikeKey(name)) {
+            // A copy made by an older build: rename it once, so sharing shows the real title.
+            File renamed = uniqueTarget(dir, displayName(item));
+            if (file.renameTo(renamed)) {
+                prefs(context).edit().putString(key(item), renamed.getName()).apply();
+                return renamed;
+            }
+        }
+        return file;
     }
 
     /**
@@ -102,8 +205,8 @@ final class FileCache {
         if (!dir.exists() && !dir.mkdirs()) {
             throw new IOException("no cache folder");
         }
-        String name = key(item) + "." + extension(item.name, item.mimeType);
-        File target = new File(dir, name);
+        File target = uniqueTarget(dir, displayName(item));
+        String name = target.getName();
         File temp = new File(dir, name + ".part");
         HttpURLConnection connection = null;
         InputStream in = null;

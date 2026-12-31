@@ -158,7 +158,18 @@ final class CourseFiles {
             view.evaluateJavascript(JS_SCAN, new ValueCallback<String>() {
                 @Override
                 public void onReceiveValue(String value) {
-                    callback.onScan(parseScan(value));
+                    Scan scan;
+                    try {
+                        scan = parseScan(value);
+                    } catch (Throwable t) {
+                        CrashLog.note("scan parse", t);
+                        scan = new Scan();
+                    }
+                    try {
+                        callback.onScan(scan);
+                    } catch (Throwable t) {
+                        CrashLog.note("scan answer", t);
+                    }
                 }
             });
         } catch (Throwable t) {
@@ -222,6 +233,43 @@ final class CourseFiles {
     }
 
     private static void paintStrip(Activity activity) {
+        try {
+            paintStripInner(activity);
+        } catch (Throwable t) {
+            CrashLog.note("batch strip", t);
+        }
+        notice();
+    }
+
+    /**
+     * One quiet line for the whole course batch, on the same background channel the folder batch
+     * uses: it moves in place as the files arrive and says the last word once when it settles.
+     */
+    private static void notice() {
+        if (!running && !finished && !paused) {
+            return;
+        }
+        Context context = appContext;
+        if (context == null && host != null) {
+            context = host.getApplicationContext();
+        }
+        if (context == null) {
+            return;
+        }
+        try {
+            DownloadNotifier.showCourseBatch(context, index, queue.size(), failed, running,
+                    paused && !finished);
+        } catch (Throwable t) {
+            CrashLog.note("batch notice", t);
+        }
+    }
+
+    /** True while this download belongs to the course batch running now, not to a single tap. */
+    static boolean ownsDownload(long downloadId) {
+        return running && downloadId >= 0L && downloadId == inFlightId;
+    }
+
+    private static void paintStripInner(Activity activity) {
         View banner = activity == null ? null : activity.findViewById(R.id.files_banner);
         TextView text = activity == null ? null : (TextView) activity.findViewById(R.id.files_banner_text);
         TextView action = activity == null ? null : (TextView) activity.findViewById(R.id.btn_bulk);
@@ -367,11 +415,28 @@ final class CourseFiles {
         web = view;
         subject = scan.subject;
         wifiOnly = onWifiOnly;
-        Set<String> already = completed(activity, folderFor(activity, subject));
+        String folder = folderFor(activity, subject);
+        Set<String> already = completed(activity, folder);
         for (Row row : scan.rows) {
-            if (row.ready && !already.contains(row.key)) {
-                queue.add(row);
+            if (!row.ready || already.contains(row.key)) {
+                continue;
             }
+            boolean alreadyThere = false;
+            try {
+                alreadyThere = DownloadsFolder.hasNameIn(activity, folder, row.name);
+            } catch (Throwable ignored) {
+                // Looking for the file must never be the reason the batch does not start.
+            }
+            if (alreadyThere) {
+                // The file is already in this subject's folder: it counts as done and is not
+                // downloaded a second time.
+                try {
+                    markDone(activity, folder, row.key);
+                } catch (Throwable ignored) {
+                }
+                continue;
+            }
+            queue.add(row);
         }
         closed = scan.closed;
         if (queue.isEmpty()) {
@@ -412,6 +477,20 @@ final class CourseFiles {
     }
 
     private static void next() {
+        try {
+            nextRow();
+        } catch (Throwable t) {
+            // A batch that stops here would leave him with half the files and no word: count the
+            // row that could not go and carry on.
+            CrashLog.note("next row", t);
+            clearAwaiting();
+            failed++;
+            index++;
+            handler.postDelayed(nextLater, 600L);
+        }
+    }
+
+    private static void nextRow() {
         if (!running || web == null) {
             return;
         }
@@ -432,6 +511,7 @@ final class CourseFiles {
                     new ValueCallback<String>() {
                         @Override
                         public void onReceiveValue(String value) {
+                          try {
                             handler.removeCallbacks(pressGuard);
                             if (!running) {
                                 return;
@@ -447,6 +527,15 @@ final class CourseFiles {
                             index++;
                             paintStrip(host);
                             handler.postDelayed(nextLater, 600L);
+                          } catch (Throwable t) {
+                            // An answer the page did not give must not close the app mid-batch:
+                            // this row is counted and the run moves on.
+                            CrashLog.note("press answer", t);
+                            clearAwaiting();
+                            failed++;
+                            index++;
+                            handler.postDelayed(nextLater, 600L);
+                          }
                         }
                     });
         } catch (Throwable t) {
@@ -533,12 +622,25 @@ final class CourseFiles {
         if (!running || inFlight != null || index >= queue.size()) {
             return;
         }
-        clearAwaiting();
-        paintStrip(host);
+        try {
+            clearAwaiting();
+            paintStrip(host);
+        } catch (Throwable t) {
+            CrashLog.note("press worked", t);
+        }
     }
 
     /** A file was handed to the downloader, with the id the downloader gave it. */
     static void downloadStarted(long downloadId) {
+        try {
+            downloadStartedInner(downloadId);
+        } catch (Throwable t) {
+            // The batch must keep going even when this row's bookkeeping cannot.
+            CrashLog.note("download started", t);
+        }
+    }
+
+    private static void downloadStartedInner(long downloadId) {
         if (!running || inFlight != null || index >= queue.size()) {
             return;
         }
@@ -551,6 +653,15 @@ final class CourseFiles {
 
     /** The downloader's verdict for the file this row produced. Called by DownloadMonitor. */
     static void note(Context context, long downloadId, boolean success) {
+        try {
+            noteInner(context, downloadId, success);
+        } catch (Throwable t) {
+            // The verdict for one file must never close the app in the middle of a batch.
+            CrashLog.note("batch verdict", t);
+        }
+    }
+
+    private static void noteInner(Context context, long downloadId, boolean success) {
         if (!running || inFlight == null) {
             return;
         }
@@ -578,6 +689,14 @@ final class CourseFiles {
 
     /** A press is a postback, so the page comes back: re-read it, then carry on. */
     private static void afterReload(Scan scan) {
+        try {
+            afterReloadInner(scan);
+        } catch (Throwable t) {
+            CrashLog.note("page came back", t);
+        }
+    }
+
+    private static void afterReloadInner(Scan scan) {
         if (!running) {
             return;
         }
@@ -604,6 +723,7 @@ final class CourseFiles {
         inFlight = null;
         paused = index < queue.size();
         pausedSubject = folderFor(activity, subject);
+        notice();
         if (activity != null) {
             android.widget.Toast.makeText(activity, reason, android.widget.Toast.LENGTH_LONG).show();
             paintStrip(activity);
@@ -634,6 +754,7 @@ final class CourseFiles {
         if (action != null) {
             action.setText(R.string.bulk_action);
         }
+        notice();
     }
 
     /** The screen is going away: the queue is kept, so the next tap carries on. */

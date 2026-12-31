@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -37,7 +38,17 @@ public class FilesActivity extends Activity {
     private final ArrayList<String> folderNames = new ArrayList<String>();
 
     private LinearLayout list;
-    private View loading;
+    private android.animation.ObjectAnimator spin;
+    /** True from the moment a folder starts loading until its list is on screen. */
+    private boolean loadingNow;
+    /**
+     * Files with a download on its way, keyed by the file itself. The value is when the tap took
+     * it: the entry covers the moment between the tap and the downloader accepting the job, and it
+     * lapses on its own, so a lost callback can never leave a row untappable.
+     */
+    private final java.util.Map<String, Long> inFlight = new java.util.HashMap<String, Long>();
+    /** How long a tap may hold a file before the downloader is expected to own it. */
+    private static final long IN_FLIGHT_MS = 60000L;
     private View error;
     private TextView empty;
     private TextView note;
@@ -63,7 +74,6 @@ public class FilesActivity extends Activity {
         Motion.apply(this);
 
         list = (LinearLayout) findViewById(R.id.files_list);
-        loading = findViewById(R.id.files_loading);
         error = findViewById(R.id.files_error);
         empty = (TextView) findViewById(R.id.files_empty);
         note = (TextView) findViewById(R.id.files_note);
@@ -181,16 +191,54 @@ public class FilesActivity extends Activity {
         }).start();
     }
 
+    /**
+     * A refresh never moves the screen: whatever is listed stays exactly where it is, and the
+     * one sign that work is happening is the refresh icon turning in the top bar.
+     */
+    @Override
+    protected void onDestroy() {
+        // The spinner is an animator on this view: it must not outlive the screen.
+        stopSpin();
+        super.onDestroy();
+    }
+
     private void showLoading() {
-        loading.setVisibility(View.VISIBLE);
-        list.setVisibility(View.GONE);
+        loadingNow = true;
+        startSpin();
         error.setVisibility(View.GONE);
         empty.setVisibility(View.GONE);
-        note.setVisibility(View.GONE);
+    }
+
+    private void startSpin() {
+        if (spin != null) {
+            return;
+        }
+        View refresh = findViewById(R.id.btn_refresh);
+        if (refresh == null) {
+            return;
+        }
+        spin = android.animation.ObjectAnimator.ofFloat(refresh, "rotation", 0f, 360f);
+        spin.setDuration(900L);
+        spin.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        spin.setInterpolator(new android.view.animation.LinearInterpolator());
+        spin.start();
+    }
+
+    private void stopSpin() {
+        if (spin == null) {
+            return;
+        }
+        spin.cancel();
+        spin = null;
+        View refresh = findViewById(R.id.btn_refresh);
+        if (refresh != null) {
+            refresh.setRotation(0f);
+        }
     }
 
     private void showError() {
-        loading.setVisibility(View.GONE);
+        loadingNow = false;
+        stopSpin();
         list.setVisibility(View.GONE);
         empty.setVisibility(View.GONE);
         error.setVisibility(View.VISIBLE);
@@ -200,7 +248,8 @@ public class FilesActivity extends Activity {
 
     private void render(FilesStore.Listing listing, boolean fresh) {
         shown = listing;
-        loading.setVisibility(View.GONE);
+        loadingNow = false;
+        stopSpin();
         error.setVisibility(View.GONE);
         list.setVisibility(View.VISIBLE);
         path.setText(pathText());
@@ -214,6 +263,8 @@ public class FilesActivity extends Activity {
             TextView meta = (TextView) row.findViewById(R.id.item_meta);
             ImageView icon = (ImageView) row.findViewById(R.id.item_icon);
             ImageView tail = (ImageView) row.findViewById(R.id.item_tail);
+            View body = row.findViewById(R.id.item_body);
+            View downloadBlock = row.findViewById(R.id.item_download);
             name.setText(item.name);
             TextView badge = (TextView) row.findViewById(R.id.item_badge);
             if (badge != null) {
@@ -228,18 +279,38 @@ public class FilesActivity extends Activity {
             }
             meta.setText(metaText(item));
             icon.setImageResource(item.isFolder() ? R.drawable.ic_folder : R.drawable.ic_file);
-            tail.setImageResource(item.isFolder() ? R.drawable.ic_chevron : R.drawable.ic_download);
-            row.setOnClickListener(new View.OnClickListener() {
+            // A folder keeps the chevron and opens on a tap. A file has its own download block
+            // beside the name block: the file itself only ever opens from the name block.
+            if (item.isFolder()) {
+                tail.setVisibility(View.VISIBLE);
+                downloadBlock.setVisibility(View.GONE);
+                tail.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (!claimTap(row, item)) {
+                            return;
+                        }
+                        open(item);
+                    }
+                });
+            } else {
+                tail.setVisibility(View.GONE);
+                downloadBlock.setVisibility(View.VISIBLE);
+                downloadBlock.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (!claimTap(row, item)) {
+                            return;
+                        }
+                        downloadToPhone(item);
+                    }
+                });
+            }
+            body.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Opening it is what clears its badge, and nothing else does.
-                    NewFiles.markOpened(FilesActivity.this, currentFolder(), item.id);
-                    synchronized (arrivedIds) {
-                        arrivedIds.remove(item.id);
-                    }
-                    View badge = v.findViewById(R.id.item_badge);
-                    if (badge != null) {
-                        badge.setVisibility(View.GONE);
+                    if (!claimTap(row, item)) {
+                        return;
                     }
                     open(item);
                 }
@@ -253,6 +324,9 @@ public class FilesActivity extends Activity {
                     shareButton.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
+                            if (!claimTap(row, item)) {
+                                return;
+                            }
                             shareItem(item);
                         }
                     });
@@ -272,6 +346,28 @@ public class FilesActivity extends Activity {
         // the dialog below says it once per launch instead.
         note.setVisibility(noteText.length() == 0 ? View.GONE : View.VISIBLE);
         note.setText(noteText);
+    }
+
+    /**
+     * Every tap on a row starts here, whether it lands on the name, the chevron, the download block
+     * or the share button: one tap at a time while a folder loads, and the row's «جديد» badge is
+     * cleared by whatever he did with it.
+     */
+    private boolean claimTap(View row, FilesStore.Item item) {
+        if (loadingNow) {
+            return false;
+        }
+        NewFiles.markOpened(this, currentFolder(), item.id);
+        synchronized (arrivedIds) {
+            arrivedIds.remove(item.id);
+        }
+        if (row != null) {
+            View badge = row.findViewById(R.id.item_badge);
+            if (badge != null) {
+                badge.setVisibility(View.GONE);
+            }
+        }
+        return true;
     }
 
     /**
@@ -301,13 +397,17 @@ public class FilesActivity extends Activity {
         try {
             Intent intent = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
             intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+            AppLock.beginExternalTrip();
             startActivity(intent);
         } catch (Throwable t) {
             try {
+                AppLock.beginExternalTrip();
                 startActivity(new Intent(
                         android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         android.net.Uri.parse("package:" + getPackageName())));
             } catch (Throwable ignored) {
+                // Neither screen opened, so nothing left the app.
+                AppLock.cancelExternalTrip();
             }
         }
     }
@@ -361,8 +461,8 @@ public class FilesActivity extends Activity {
     }
 
     /**
-     * A folder goes a level deeper. A PDF or an image opens in whatever the phone shows those
-     * with; anything else is saved the way the app already saves downloads, keeping the name.
+     * A folder goes a level deeper. A file is downloaded once and then handed to another app: the
+     * row opens it, and the small download block beside the name only ever downloads.
      */
     private void open(final FilesStore.Item item) {
         if (item.isFolder()) {
@@ -371,38 +471,202 @@ public class FilesActivity extends Activity {
             load();
             return;
         }
-        if (item.isPdf() || item.isImage()) {
-            // Already on the phone: open it straight away, with nothing fetched again.
-            java.io.File have = FileCache.local(this, item);
-            if (have != null) {
-                view(have, item);
-                return;
-            }
-            Toast.makeText(this, R.string.files_fetching_once, Toast.LENGTH_SHORT).show();
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    java.io.File file = null;
-                    try {
-                        file = FileCache.ensure(getApplicationContext(), item);
-                    } catch (Throwable ignored) {
-                    }
-                    final java.io.File ready = file;
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (ready != null) {
-                                view(ready, item);
-                            } else {
-                                fallback(item);
-                            }
-                        }
-                    });
-                }
-            }).start();
+        // The file in the folder is the answer: if it is there, open it and download nothing.
+        Uri have = DownloadsFolder.existing(this, item);
+        if (have != null) {
+            // Already on the phone: say so, then hand it over. The tap never stays silent.
+            sayState(R.string.files_state_have);
+            openExternally(have, item);
             return;
         }
-        fallback(item);
+        if (busy(item)) {
+            // This file is already downloading: no second job, but never a tap with no answer.
+            sayState(R.string.files_state_downloading);
+            return;
+        }
+        java.io.File cached = FileCache.local(this, item);
+        if (cached != null) {
+            // A copy kept from an earlier share: the same file, so no second download.
+            openExternally(FileCache.uriFor(this, cached), item);
+            return;
+        }
+        startDownloadThenOpen(item);
+    }
+
+    /** Hands one file to whatever app on the phone shows it, through the phone's own chooser. */
+    private void openExternally(Uri uri, final FilesStore.Item item) {
+        if (isFinishing()) {
+            return;
+        }
+        if (!onScreen) {
+            // Android does not let the app open a file from the background: say it is here instead.
+            DownloadNotifier.showDownloaded(this, item.name, uri, mimeOf(item, item.name));
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, mimeOf(item, item.name));
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            // A chooser always resolves, even with nothing behind it: ask the phone first, so the
+            // "no app opens this file" answer is a real answer and not a dead chooser.
+            if (getPackageManager() == null
+                    || getPackageManager().queryIntentActivities(intent, 0).isEmpty()) {
+                showOpenFailed(item);
+                return;
+            }
+            Intent chooser = Intent.createChooser(intent, getString(R.string.files_open_with));
+            // The grant has to ride on the chooser too, or the app he picks cannot read the file.
+            chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            AppLock.beginExternalTrip();
+            startActivity(chooser);
+        } catch (Throwable t) {
+            // Nothing left the app, so the next real exit must still lock.
+            AppLock.cancelExternalTrip();
+            // No app on this phone takes the file: say it, and offer the page it came from.
+            showOpenFailed(item);
+        }
+    }
+
+    /**
+     * A file that is not on the phone yet: the same download the small block makes, and it opens
+     * itself once it lands. A second tap while it is on its way starts nothing new.
+     */
+    private void startDownloadThenOpen(final FilesStore.Item item) {
+        final String key = keyOf(item);
+        if (!beginBusy(key)) {
+            sayState(R.string.files_state_downloading);
+            return;
+        }
+        Toast.makeText(this, R.string.files_fetching_once, Toast.LENGTH_SHORT).show();
+        WebDownload.start(this, FilesStore.downloadUrl(item.id), null, null, item.mimeType, null,
+                new DownloadSaver.NameHint(item.name, item.name, item.name),
+                new WebDownload.Listener() {
+                    @Override
+                    public void onFailed() {
+                        clearBusy(key);
+                        showOpenFailed(item);
+                    }
+
+                    @Override
+                    public void onSessionNeeded(boolean hadSession) {
+                        clearBusy(key);
+                        showOpenFailed(item);
+                    }
+                },
+                WebDownload.BATCH_FOLDER, false, new WebDownload.Starter() {
+                    @Override
+                    public void queued(long id, String name, String type) {
+                        if (!DownloadsIndex.claim(FilesActivity.this, item, id)) {
+                            // A second job for the same file slipped through: drop this one.
+                            DownloadMonitor.cancel(FilesActivity.this, id);
+                            clearBusy(key);
+                            return;
+                        }
+                        DownloadMonitor.openWhenDone(FilesActivity.this, id, name,
+                                new DownloadMonitor.Opener() {
+                                    @Override
+                                    public void open(final Uri file) {
+                                        runOnUiThread(new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                clearBusy(key);
+                                                sayState(R.string.files_state_done);
+                                                openExternally(file, item);
+                                            }
+                                        });
+                                    }
+
+                                    @Override
+                                    public void failed() {
+                                        runOnUiThread(new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                clearBusy(key);
+                                                showOpenFailed(item);
+                                            }
+                                        });
+                                    }
+                                });
+                    }
+                });
+    }
+
+    /** The file's own identity: two rows for the same file must share one guard. */
+    private static String keyOf(FilesStore.Item item) {
+        return item.id + "_" + item.modified;
+    }
+
+    /** Takes the guard for one file. False means another tap already has it. */
+    /** True while this screen is the one in front: Android opens files only from the foreground. */
+    private boolean onScreen;
+
+    /** One short word on the screen for what just happened to one file. */
+    private void sayState(int messageRes) {
+        Toast.makeText(this, messageRes, Toast.LENGTH_SHORT).show();
+    }
+
+    private boolean beginBusy(String key) {
+        synchronized (inFlight) {
+            Long at = inFlight.get(key);
+            if (at != null && SystemClock.elapsedRealtime() - at <= IN_FLIGHT_MS) {
+                return false;
+            }
+            inFlight.put(key, SystemClock.elapsedRealtime());
+            return true;
+        }
+    }
+
+    private void clearBusy(String key) {
+        synchronized (inFlight) {
+            inFlight.remove(key);
+        }
+    }
+
+    /** True while this file is downloading, whether this screen started it or another one did. */
+    private boolean busy(FilesStore.Item item) {
+        String key = keyOf(item);
+        synchronized (inFlight) {
+            Long at = inFlight.get(key);
+            if (at != null) {
+                if (SystemClock.elapsedRealtime() - at <= IN_FLIGHT_MS) {
+                    return true;
+                }
+                // Older than any download needs to be accepted: the callback is gone, so is the hold.
+                inFlight.remove(key);
+            }
+        }
+        return DownloadsIndex.onItsWay(this, item);
+    }
+
+    /** A file that cannot be opened here: say why, and offer the page it came from. */
+    private void showOpenFailed(final FilesStore.Item item) {
+        if (isFinishing()) {
+            return;
+        }
+        AppDialog.show(this,
+                getString(R.string.files_open_failed_title),
+                getString(R.string.files_open_failed),
+                getString(R.string.files_open_page),
+                new AppDialog.Action() {
+                    @Override
+                    public void run() {
+                        openPage(item);
+                    }
+                },
+                getString(R.string.update_later), null);
+    }
+
+    /** The file's own page in the browser, so a file that will not open is never a dead end. */
+    private void openPage(FilesStore.Item item) {
+        String link = item.webLink == null || item.webLink.length() == 0
+                ? FilesStore.downloadUrl(item.id) : item.webLink;
+        try {
+            AppLock.beginExternalTrip();
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
+        } catch (Throwable t) {
+            AppLock.cancelExternalTrip();
+            Toast.makeText(this, R.string.download_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     /**
@@ -412,7 +676,7 @@ public class FilesActivity extends Activity {
     private void shareItem(final FilesStore.Item item) {
         java.io.File have = FileCache.local(this, item);
         if (have != null) {
-            ShareFile.share(this, have, mimeOf(item, have));
+            share(have, item);
             return;
         }
         Toast.makeText(this, R.string.files_fetching_once, Toast.LENGTH_SHORT).show();
@@ -429,7 +693,7 @@ public class FilesActivity extends Activity {
                     @Override
                     public void run() {
                         if (ready != null) {
-                            ShareFile.share(FilesActivity.this, ready, mimeOf(item, ready));
+                            share(ready, item);
                         } else {
                             Toast.makeText(FilesActivity.this, R.string.files_share_missing,
                                     Toast.LENGTH_SHORT).show();
@@ -438,6 +702,17 @@ public class FilesActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    /** The share sheet is a trip out of the app, and the file goes with it. */
+    private void share(java.io.File file, FilesStore.Item item) {
+        AppLock.beginExternalTrip();
+        try {
+            ShareFile.share(this, file, mimeOf(item, file.getName()));
+        } catch (Throwable t) {
+            AppLock.cancelExternalTrip();
+            Toast.makeText(this, R.string.files_share_missing, Toast.LENGTH_SHORT).show();
+        }
     }
 
     /** «نزّل كل الملفات»: everything in this folder, queued at once. */
@@ -502,24 +777,71 @@ public class FilesActivity extends Activity {
         }
     }
 
-    /** A PDF or an image the phone already holds, handed to whatever app shows it. */
-    private void view(java.io.File file, FilesStore.Item item) {
-        Uri uri = FileCache.uriFor(this, file);
-        Intent intent = new Intent(Intent.ACTION_VIEW);
-        intent.setDataAndType(uri, mimeOf(item, file));
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            fallback(item);
+    /** The download block on a file row: downloads, and opens nothing. */
+    private void downloadToPhone(final FilesStore.Item item) {
+        if (DownloadsFolder.has(this, item)) {
+            // Already in the folder: nothing to download, and the block says so instead of
+            // leaving the tap unanswered.
+            sayState(R.string.files_state_have);
+            return;
         }
+        final String key = keyOf(item);
+        if (!beginBusy(key)) {
+            // Already downloading: no second job, and the tap still gets its answer.
+            sayState(R.string.files_state_downloading);
+            return;
+        }
+        WebDownload.start(this, FilesStore.downloadUrl(item.id), null, null, item.mimeType, null,
+                new DownloadSaver.NameHint(item.name, item.name, item.name),
+                new WebDownload.Listener() {
+                    @Override
+                    public void onFailed() {
+                        clearBusy(key);
+                        Toast.makeText(FilesActivity.this, R.string.download_failed,
+                                Toast.LENGTH_LONG).show();
+                    }
+
+                    @Override
+                    public void onSessionNeeded(boolean hadSession) {
+                        clearBusy(key);
+                        Toast.makeText(FilesActivity.this, R.string.download_failed,
+                                Toast.LENGTH_LONG).show();
+                    }
+                },
+                WebDownload.BATCH_FOLDER, false, new WebDownload.Starter() {
+                    @Override
+                    public void queued(long id, String name, String type) {
+                        if (!DownloadsIndex.claim(FilesActivity.this, item, id)) {
+                            DownloadMonitor.cancel(FilesActivity.this, id);
+                            clearBusy(key);
+                            return;
+                        }
+                        // Remembered, so a later tap on the row opens this copy instead of
+                        // downloading the same file a second time. The block itself never opens.
+                        DownloadMonitor.openWhenDone(FilesActivity.this, id, name,
+                                new DownloadMonitor.Opener() {
+                                    @Override
+                                    public void open(Uri file) {
+                                        clearBusy(key);
+                                        sayState(R.string.files_state_done);
+                                    }
+
+                                    @Override
+                                    public void failed() {
+                                        clearBusy(key);
+                                    }
+                                });
+                    }
+                });
     }
 
-    private String mimeOf(FilesStore.Item item, java.io.File file) {
+    private String mimeOf(FilesStore.Item item, String name) {
         if (item.mimeType != null && item.mimeType.length() > 0) {
             return item.mimeType;
         }
-        String name = file.getName();
+        if (name == null) {
+            return "application/octet-stream";
+        }
         int dot = name.lastIndexOf('.');
         if (dot >= 0 && dot < name.length() - 1) {
             String type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(
@@ -531,38 +853,16 @@ public class FilesActivity extends Activity {
         return "application/octet-stream";
     }
 
-    /** When the copy cannot be made: the browser for a viewable file, the downloader otherwise. */
-    private void fallback(FilesStore.Item item) {
-        if (item.webLink.length() > 0) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(item.webLink)));
-                return;
-            } catch (ActivityNotFoundException e) {
-                // No browser on this phone: keep the file instead of failing.
-            }
-        }
-        // Drive sends the bytes with no filename, so the name on the row is the name to keep.
-        // The system downloader takes it from here, so a dropped connection resumes.
-        WebDownload.start(this, FilesStore.downloadUrl(item.id), null, null, item.mimeType, null,
-                new DownloadSaver.NameHint(item.name, item.name, item.name), downloadRefused);
+    @Override
+    protected void onPause() {
+        super.onPause();
+        onScreen = false;
     }
-
-    /** A file from the folder that could not be started: say so, and say nothing else. */
-    private final WebDownload.Listener downloadRefused = new WebDownload.Listener() {
-        @Override
-        public void onFailed() {
-            Toast.makeText(FilesActivity.this, R.string.download_failed, Toast.LENGTH_LONG).show();
-        }
-
-        @Override
-        public void onSessionNeeded(boolean hadSession) {
-            Toast.makeText(FilesActivity.this, R.string.download_failed, Toast.LENGTH_LONG).show();
-        }
-    };
 
     @Override
     protected void onResume() {
         super.onResume();
+        onScreen = true;
         if (Lock.require(this)) {
             return;
         }

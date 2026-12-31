@@ -58,8 +58,8 @@
     <string name="link_opened_external">تم الفتح في المتصفح</string>
     <string name="download_started">جارٍ تنزيل %1$s. سيظهر في مجلد التنزيلات.</string>
     <string name="download_started_silent">جارٍ تنزيل %1$s. الإشعارات مقفولة للتطبيق، فمش هتشوف تقدّم التنزيل؛ الملف بيتحفظ في مجلد التنزيلات.</string>
-    <string name="download_channel">التنزيلات</string>
-    <string name="download_channel_desc">بيوريك تقدّم التنزيل وفين اتحفظ الملف</string>
+    <string name="download_channel">تنزيل ملف واحد</string>
+    <string name="download_channel_desc">بيوريك تقدّم تنزيل ملف واحد وفين اتحفظ</string>
     <string name="download_progress">%1$s من %2$s · %3$d%%</string>
     <string name="download_progress_unknown">اتنزّل %1$s</string>
     <string name="download_saving_to">بيتحفظ في مجلد التنزيلات</string>
@@ -110,6 +110,7 @@
     <string name="update_status_disabled">التحقق من التحديثات غير مهيأ في هذا الإصدار.</string>
     <string name="suggest_row">الاقتراحات</string>
     <string name="suggestions_title">الاقتراحات</string>
+    <string name="crash_line">آخر مرة التطبيق قفل فيها فجأة — اضغط هنا تحط التفاصيل في الرسالة</string>
     <string name="suggest_intro">فكرة أو تعديل أو حاجة ناقصة؟ اكتبها هنا وبتوصل للمطوّر على طول.</string>
     <string name="suggest_name_label">اسمك (اختياري)</string>
     <string name="suggest_name_hint">سيبه فاضي لو تحب تفضل بدون اسم</string>
@@ -377,6 +378,9 @@
 
     <!-- Appointments read from the schedule files -->
     <string name="files_fetching_once">بيحمّل الملف مرة واحدة…</string>
+    <string name="files_state_have">الملف موجود على الموبايل</string>
+    <string name="files_state_downloading">بيتنزّل دلوقتي…</string>
+    <string name="files_state_done">اتنزّل</string>
     <string name="sched_seed_exam">امتحان</string>
     <string name="sched_seed_practical">امتحان عملي</string>
     <string name="sched_source_schedule">من الجدول</string>
@@ -507,6 +511,8 @@
     <string name="download_reason_redirects">السيرفر لف في مسارات كتير والتنزيل وقف (%1$d).</string>
     <string name="download_reason_storage">الموبايل مش لاقي مكان يحفظ فيه (%1$d).</string>
     <string name="download_reason_unknown">التنزيل وقف (%1$d).</string>
+    <string name="download_channel_batch">تنزيل الملفات في الخلفية</string>
+    <string name="download_channel_batch_desc">سطر واحد بيمشي لوحده من غير صوت، وبيسكت خالص لما يخلص</string>
     <string name="files_new_channel">ملفات جديدة</string>
     <string name="files_new_channel_desc">تنبيه لما ينزل ملف جديد في فولدر الملفات</string>
     <string name="files_new_title">فيه ملف جديد</string>
@@ -528,4 +534,23 @@
     <string name="files_notif_off_body">التنبيهات مقفولة للتطبيق، هتلاقي علامة «جديد» بس من غير إشعار.</string>
     <string name="files_notif_open">افتح الإعدادات</string>
     <string name="files_notif_later">لاحقا</string>
+    <string name="download_file">تنزيل الملف</string>
+    <string name="lock_when">قفل التطبيق بعد</string>
+    <string name="lock_when_desc">اختار أمتى يرجع القفل. الاختيار الحالي معلم بالأخضر.</string>
+    <string name="lock_mode_immediate">فورًا لما أخرج من التطبيق</string>
+    <string name="lock_mode_screen_off">أول ما الشاشة تقفل وتفتح</string>
+    <string name="lock_mode_1m">بعد دقيقة</string>
+    <string name="lock_mode_5m">بعد ٥ دقايق</string>
+    <string name="lock_mode_1h">بعد ساعة</string>
+    <string name="update_signature_bad_title">الملف مش موقّع بمفتاح التطبيق</string>
+    <string name="update_signature_bad_body">الملف اللي اتنزّل مش موقّع بنفس شهادة بوابة الطالب، فمش هيتثبّت، واتشال من على الجهاز. نزّل النسخة من موقع التطبيق.</string>
+    <string name="files_open_with">افتح بـ</string>
+    <string name="files_open_failed_title">مش قادر يفتح الملف</string>
+    <string name="files_open_failed">الملف اتنزّل على الموبايل، بس مفيش تطبيق فيه بيفتحه. جرّب من صفحة الملف.</string>
+    <string name="files_open_page">افتح صفحة الملف</string>
+    <string name="share_file_invite">الملف ده من تطبيق بوابة الطالب، حمّله من هنا: %1$s</string>
+    <string name="files_all_present">كل الملفات دي موجودة على الموبايل خلاص.</string>
+    <string name="batch_waiting">نزل %1$d من %2$d — الباقي مستني واي فاي</string>
+    <string name="downloaded_open">الملف اتنزّل — افتحه</string>
+    <string name="batch_still">نزل %1$d من %2$d، والباقي لسه بيتنزّل.</string>
 </resources>

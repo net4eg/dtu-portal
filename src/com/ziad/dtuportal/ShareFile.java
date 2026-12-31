@@ -27,6 +27,10 @@ final class ShareFile {
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType(mime == null || mime.length() == 0 ? "*/*" : mime);
             send.putExtra(Intent.EXTRA_STREAM, uri);
+            // The invitation travels with the file, so whoever gets it can get the app too.
+            // The line is R.string.share_file_invite and the link is R.string.website_url.
+            send.putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.share_file_invite,
+                    activity.getString(R.string.website_url)));
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Intent chooser = Intent.createChooser(send,
                     activity.getString(R.string.share_file_chooser));

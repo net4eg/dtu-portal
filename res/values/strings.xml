@@ -61,8 +61,8 @@
     <string name="link_opened_external">Opened in your browser</string>
     <string name="download_started">Downloading %1$s. It will appear in your Downloads.</string>
     <string name="download_started_silent">Downloading %1$s. Notifications are off for this app, so no progress will show; the file still goes to your Downloads.</string>
-    <string name="download_channel">Downloads</string>
-    <string name="download_channel_desc">Shows a download\'s progress and where the file was saved</string>
+    <string name="download_channel">Single file download</string>
+    <string name="download_channel_desc">Shows one download\'s progress and where the file was saved</string>
     <string name="download_progress">%1$s of %2$s · %3$d%%</string>
     <string name="download_progress_unknown">%1$s downloaded</string>
     <string name="download_saving_to">Saving to Downloads</string>
@@ -113,6 +113,7 @@
     <string name="update_status_disabled">Update checks are not configured in this build.</string>
     <string name="suggest_row">Suggestions</string>
     <string name="suggestions_title">Suggestions</string>
+    <string name="crash_line">The app closed unexpectedly last time — tap here to put the details in your message</string>
     <string name="suggest_intro">An idea, a fix, something missing? Write it here and it goes straight to the developer.</string>
     <string name="suggest_name_label">Your name (optional)</string>
     <string name="suggest_name_hint">Leave empty to stay anonymous</string>
@@ -358,6 +359,9 @@
 
     <!-- Appointments read from the schedule files -->
     <string name="files_fetching_once">Downloading the file once…</string>
+    <string name="files_state_have">The file is already on the phone</string>
+    <string name="files_state_downloading">Downloading now…</string>
+    <string name="files_state_done">Downloaded</string>
     <string name="sched_seed_exam">Exam</string>
     <string name="sched_seed_practical">Practical exam</string>
     <string name="sched_source_schedule">from the schedule</string>
@@ -496,6 +500,8 @@
     <string name="download_reason_redirects">The server redirected too many times and the download stopped (%1$d).</string>
     <string name="download_reason_storage">The phone has no storage it can write to (%1$d).</string>
     <string name="download_reason_unknown">The download stopped (%1$d).</string>
+    <string name="download_channel_batch">Files downloading in the background</string>
+    <string name="download_channel_batch_desc">One line that updates itself without a sound, and stays quiet when it is done</string>
     <string name="files_new_channel">New files</string>
     <string name="files_new_channel_desc">A notice when a new file lands in the Files folder</string>
     <string name="files_new_title">A new file</string>
@@ -514,4 +520,23 @@
     <string name="files_notif_off_body">Notifications are off for this app, so you will see the New badge only, with no notice.</string>
     <string name="files_notif_open">Open settings</string>
     <string name="files_notif_later">Later</string>
+    <string name="download_file">Download the file</string>
+    <string name="lock_when">Lock the app after</string>
+    <string name="lock_when_desc">Choose when the lock comes back. The current choice is the highlighted one.</string>
+    <string name="lock_mode_immediate">As soon as I leave the app</string>
+    <string name="lock_mode_screen_off">When the screen turns off</string>
+    <string name="lock_mode_1m">After a minute</string>
+    <string name="lock_mode_5m">After 5 minutes</string>
+    <string name="lock_mode_1h">After an hour</string>
+    <string name="update_signature_bad_title">This file is not signed with the app key</string>
+    <string name="update_signature_bad_body">The downloaded file is not signed with the Student Portal certificate, so it will not be installed, and it has been removed from the phone. Download the build from the app site.</string>
+    <string name="files_open_with">Open with</string>
+    <string name="files_open_failed_title">Could not open the file</string>
+    <string name="files_open_failed">The file downloaded to the phone, but no app here opens it. Open the page it came from and try again.</string>
+    <string name="files_open_page">Open the page</string>
+    <string name="share_file_invite">This file came from the Student Portal app. Get it here: %1$s</string>
+    <string name="files_all_present">All of these files are already on the phone.</string>
+    <string name="batch_waiting">%1$d of %2$d arrived — the rest is waiting for Wi-Fi</string>
+    <string name="downloaded_open">The file arrived — open it</string>
+    <string name="batch_still">Downloaded %1$d of %2$d, the rest is still downloading.</string>
 </resources>

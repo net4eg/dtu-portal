@@ -1,5 +1,5 @@
-versionCode=73
-tag=1.6.9
-apk=dtu-portal-1.6.9.apk
-SUMMARY_AR: قسم «الوصول السريع» بقى تلات مربعات في صف واحد بمسافات أقل بدل الكروت العريضة.
-SUMMARY_EN: The quick-access section is now three squares in one row with tighter spacing instead of the wide cards.
+versionCode=74
+tag=1.7.0
+apk=dtu-portal-1.7.0.apk
+SUMMARY_AR: تحميل الملفات من شاشة الملفات بقى شغال من جوه التطبيق، والتنزيل في الخلفية بقى ساكت من غير إزعاج، والملف بيتشارك باسمه ولينكه.
+SUMMARY_EN: Files can be downloaded from inside the app, the background batch is quiet, and a shared file carries its real name and link.

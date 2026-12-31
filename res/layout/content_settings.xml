@@ -374,6 +374,57 @@
                     android:layout_width="wrap_content" android:layout_height="wrap_content" />
             </LinearLayout>
 
+            <LinearLayout android:id="@+id/lock_mode_block"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:visibility="gone"
+                android:paddingBottom="12dp">
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginTop="4dp" android:layout_marginBottom="12dp"
+                    android:background="@color/stroke" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/lock_when" android:textColor="@color/text_primary"
+                    android:textSize="15sp" android:fontFamily="sans-serif-medium" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp" android:layout_marginBottom="10dp"
+                    android:text="@string/lock_when_desc" android:textColor="@color/text_secondary"
+                    android:textSize="12sp" android:lineSpacingExtra="2dp" />
+                    <TextView android:id="@+id/lock_mode_0"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+                        android:paddingTop="11dp" android:paddingBottom="11dp"
+                        android:gravity="start" android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/lock_mode_immediate" android:textColor="@color/text_primary" />
+                    <TextView android:id="@+id/lock_mode_1"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+                        android:paddingTop="11dp" android:paddingBottom="11dp"
+                        android:gravity="start" android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/lock_mode_screen_off" android:textColor="@color/text_primary" />
+                    <TextView android:id="@+id/lock_mode_2"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+                        android:paddingTop="11dp" android:paddingBottom="11dp"
+                        android:gravity="start" android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/lock_mode_1m" android:textColor="@color/text_primary" />
+                    <TextView android:id="@+id/lock_mode_3"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+                        android:paddingTop="11dp" android:paddingBottom="11dp"
+                        android:gravity="start" android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/lock_mode_5m" android:textColor="@color/text_primary" />
+                    <TextView android:id="@+id/lock_mode_4"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+                        android:paddingTop="11dp" android:paddingBottom="11dp"
+                        android:gravity="start" android:textSize="13sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/lock_mode_1h" android:textColor="@color/text_primary" />
+            </LinearLayout>
+
             <View android:layout_width="match_parent" android:layout_height="1dp"
                 android:background="@color/stroke" />
 

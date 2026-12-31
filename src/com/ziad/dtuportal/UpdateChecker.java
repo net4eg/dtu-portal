@@ -928,10 +928,13 @@ public final class UpdateChecker {
     /** Android's own screen where installs from this app are allowed. */
     private static void openInstallPermission(Activity activity, String apkUrl) {
         try {
+            AppLock.beginExternalTrip();
             activity.startActivity(new Intent(
                     android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + activity.getPackageName())));
         } catch (Throwable t) {
+            // The screen never opened, so the next real exit must still lock.
+            AppLock.cancelExternalTrip();
             offerDownloadPage(activity, apkUrl);
         }
     }
@@ -988,6 +991,38 @@ public final class UpdateChecker {
             noteInstallFailure(activity);
             Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_LONG).show();
             offerDownloadPage(activity, apkUrl);
+            return;
+        }
+        if (!readableApk(activity, apk)) {
+            // The bytes never arrived properly: say that, and point him at the site again.
+            deleteQuietly(apk);
+            clearWaiting(activity);
+            noteInstallFailure(activity);
+            Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_LONG).show();
+            offerDownloadPage(activity, apkUrl);
+            return;
+        }
+        if (!signedWithAppKey(activity, apk)) {
+            // Right signature or nothing: a file signed by another key never reaches the installer.
+            deleteQuietly(apk);
+            clearWaiting(activity);
+            noteInstallFailure(activity);
+            AppDialog.show(activity,
+                    activity.getString(R.string.update_signature_bad_title),
+                    activity.getString(R.string.update_signature_bad_body),
+                    activity.getString(R.string.update_open_page),
+                    new AppDialog.Action() {
+                        @Override
+                        public void run() {
+                            try {
+                                activity.startActivity(new Intent(Intent.ACTION_VIEW,
+                                        Uri.parse(activity.getString(R.string.website_url))));
+                            } catch (Throwable ignored) {
+                                toast(activity, R.string.update_failed);
+                            }
+                        }
+                    },
+                    activity.getString(R.string.update_later), null);
             return;
         }
         if (!installAllowed(activity)) {
@@ -1817,6 +1852,124 @@ public final class UpdateChecker {
      * True when the package is the one that was published. A phone that never saw a hash (an older
      * release, or an offline check) is not blocked: the installer still refuses a different key.
      */
+    /**
+     * The certificate this app is published under, kept as a last resort for phones that will
+     * not report their own signer.
+     */
+    private static final String APP_CERT_SHA256 =
+            "e25e94090edad004d8d379d142ff53483f8dc44b5663d5551657823eccf90fb0";
+
+    /**
+     * True when the downloaded file is an APK of this very app, signed with the same certificate
+     * the installed app carries. That is the rule Android itself enforces, so a build signed with
+     * another key (a test build with its own key, for instance) still updates itself correctly.
+     */
+    private static boolean signedWithAppKey(Context context, File apk) {
+        try {
+            android.content.pm.PackageManager pm = context.getPackageManager();
+            android.content.pm.PackageInfo archive = pm.getPackageArchiveInfo(apk.getAbsolutePath(),
+                    android.content.pm.PackageManager.GET_SIGNATURES
+                            | android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+            if (archive == null) {
+                return false;
+            }
+            // It has to be this app, not any APK that happens to be signed with the same key.
+            if (archive.packageName == null
+                    || !archive.packageName.equals(context.getPackageName())) {
+                return false;
+            }
+            java.util.List<String> archiveSigners = signersOf(archive);
+            if (archiveSigners.isEmpty()) {
+                return false;
+            }
+            android.content.pm.PackageInfo installed = pm.getPackageInfo(context.getPackageName(),
+                    android.content.pm.PackageManager.GET_SIGNATURES
+                            | android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+            java.util.List<String> installedSigners =
+                    installed == null ? new java.util.ArrayList<String>() : signersOf(installed);
+            if (!installedSigners.isEmpty()) {
+                // Every certificate that signed the download has to be one this app is signed
+                // with. That list holds the current certificate, and after a key rotation the
+                // ones before it, so a rotation does not block the update.
+                for (String signer : archiveSigners) {
+                    if (!hasSigner(installedSigners, signer)) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            // A phone that will not report its own signer: the published certificate is the rule.
+            for (String signer : archiveSigners) {
+                if (APP_CERT_SHA256.equalsIgnoreCase(signer)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable t) {
+            // Anything unreadable is treated as unsigned, which is the safe answer.
+            return false;
+        }
+    }
+
+    private static boolean hasSigner(java.util.List<String> signers, String wanted) {
+        for (String signer : signers) {
+            if (signer.equalsIgnoreCase(wanted)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when the file is a readable APK at all, before any question about its key. */
+    private static boolean readableApk(Context context, File apk) {
+        try {
+            return context.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(),
+                    android.content.pm.PackageManager.GET_SIGNATURES
+                            | android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES) != null;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Every certificate that signed this package, oldest first after a key rotation. */
+    private static java.util.List<String> signersOf(android.content.pm.PackageInfo info) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        try {
+            android.content.pm.Signature[] signers = null;
+            if (android.os.Build.VERSION.SDK_INT >= 28 && info.signingInfo != null) {
+                // Several signers is one shape, a rotated key is another: ask for the right list.
+                signers = info.signingInfo.hasMultipleSigners()
+                        ? info.signingInfo.getApkContentsSigners()
+                        : info.signingInfo.getSigningCertificateHistory();
+            }
+            if ((signers == null || signers.length == 0) && info.signatures != null) {
+                signers = info.signatures;
+            }
+            if (signers == null) {
+                return out;
+            }
+            for (android.content.pm.Signature signer : signers) {
+                if (signer == null) {
+                    continue;
+                }
+                java.security.MessageDigest digest =
+                        java.security.MessageDigest.getInstance("SHA-256");
+                byte[] hash = digest.digest(signer.toByteArray());
+                StringBuilder hex = new StringBuilder(hash.length * 2);
+                for (byte b : hash) {
+                    String part = Integer.toHexString(b & 0xff);
+                    if (part.length() == 1) {
+                        hex.append('0');
+                    }
+                    hex.append(part);
+                }
+                out.add(hex.toString());
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
     private static boolean matchesPublishedDigest(Context context, File file, String url) {
         String expected = expectedDigest(context, url);
         if (expected.length() == 0) {

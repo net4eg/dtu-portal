@@ -23,6 +23,10 @@ final class DownloadNotifier {
     static final String CHANNEL_ID = "dtu_downloads_v2";
     /** One notification carries a whole batch of files, so eight files are not eight notices. */
     static final int BATCH_ID = 7711;
+    /** The course batch's own line: the two batches can never cover each other's notice. */
+    static final int COURSE_BATCH_ID = 7715;
+    /** One notice for "the file arrived and can be opened", posted from the background. */
+    private static final int DOWNLOADED_ID = 7790;
     /** The last context a notice was drawn from, so a batch can clear its own notice. */
     private static Context lastContext;
     /** The channel 1.5.2 made as a silent one; Android never raises an existing channel. */
@@ -31,6 +35,36 @@ final class DownloadNotifier {
     private static volatile boolean channelReady;
 
     private DownloadNotifier() {
+    }
+
+    /** The batch's own channel: low, silent, and never a heads-up for each file. */
+    static final String CHANNEL_BATCH = "dtu_downloads_batch_v1";
+    private static volatile boolean batchChannelReady;
+
+    /**
+     * A second channel for the whole-folder download, so the two can be tuned apart: the single
+     * file keeps the loud one it always had, and «نزّل كل الملفات» gets a low, silent line that
+     * updates itself in place instead of sounding for every file.
+     */
+    static void ensureBatchChannel(Context context) {
+        context = localized(context);
+        if (context == null || Build.VERSION.SDK_INT < 26 || batchChannelReady) {
+            return;
+        }
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager == null) {
+            return;
+        }
+        NotificationChannel channel = new NotificationChannel(CHANNEL_BATCH,
+                context.getString(R.string.download_channel_batch),
+                NotificationManager.IMPORTANCE_LOW);
+        channel.setDescription(context.getString(R.string.download_channel_batch_desc));
+        channel.setShowBadge(false);
+        channel.enableVibration(false);
+        channel.setSound(null, null);
+        manager.createNotificationChannel(channel);
+        batchChannelReady = true;
     }
 
     static void ensureChannel(Context context) {
@@ -76,6 +110,29 @@ final class DownloadNotifier {
                 .setContentText(progressText(context, done, total))
                 .setSubText(where)
                 .setPriority(Notification.PRIORITY_HIGH)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setShowWhen(false);
+        if (total > 0L) {
+            int percent = (int) Math.min(100L, Math.max(0L, done * 100L / total));
+            builder.setProgress(100, percent, false);
+        } else {
+            builder.setProgress(0, 0, true);
+        }
+        return builder.build();
+    }
+
+    /** The batch's own progress line: the same words, on the quiet channel. */
+    static Notification progressBatch(Context context, String name, long done, long total,
+                                      String where) {
+        context = localized(context);
+        ensureBatchChannel(context);
+        Notification.Builder builder = batchBuilder(context);
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(name)
+                .setContentText(progressText(context, done, total))
+                .setSubText(where)
+                .setPriority(Notification.PRIORITY_LOW)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true)
                 .setShowWhen(false);
@@ -145,25 +202,64 @@ final class DownloadNotifier {
     }
 
     /** The whole batch in one notice: how far it got, and what to do about the ones that failed. */
-    static void showBatch(Context context, int done, int total, int failed, boolean running,
-                          boolean canRetry) {
+    /**
+     * The same notification, for a batch that has been waiting longer than any honest download
+     * needs: it says the rest is still on its way, and offers no retry because nothing failed.
+     */
+    static void showBatchStalled(Context context, int done, int total, int failed) {
         if (context == null) {
             return;
         }
         context = localized(context);
         lastContext = context.getApplicationContext() == null
                 ? context : context.getApplicationContext();
-        ensureChannel(context);
-        Notification.Builder builder = builder(context);
+        ensureBatchChannel(context);
+        Notification.Builder builder = batchBuilder(context);
         String title = context.getString(R.string.batch_title, done, total);
-        String body = running ? context.getString(R.string.batch_running)
-                : (failed > 0 ? context.getString(R.string.batch_failed, failed)
-                        : context.getString(R.string.batch_done));
+        String body = context.getString(R.string.batch_still, done, total);
         builder.setSmallIcon(R.drawable.ic_download)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
-                .setPriority(Notification.PRIORITY_HIGH)
+                .setPriority(Notification.PRIORITY_DEFAULT)
+                .setOnlyAlertOnce(true)
+                .setOngoing(false)
+                .setAutoCancel(true);
+        Intent files = new Intent(context, FilesActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        builder.setContentIntent(PendingIntent.getActivity(context, 7712, files,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        show(context, BATCH_ID, builder.build());
+    }
+
+    static void showBatch(Context context, int done, int total, int failed, boolean running,
+                          boolean canRetry) {
+        showBatch(context, done, total, failed, running, canRetry, "");
+    }
+
+    static void showBatch(Context context, int done, int total, int failed, boolean running,
+                          boolean canRetry, String reason) {
+        if (context == null) {
+            return;
+        }
+        context = localized(context);
+        lastContext = context.getApplicationContext() == null
+                ? context : context.getApplicationContext();
+        ensureBatchChannel(context);
+        Notification.Builder builder = batchBuilder(context);
+        String title = context.getString(R.string.batch_title, done, total);
+        String body = running ? context.getString(R.string.batch_running)
+                : (failed > 0 ? context.getString(R.string.batch_failed, failed)
+                        : context.getString(R.string.batch_done));
+        if (!running && failed > 0 && reason != null && reason.length() > 0) {
+            // Why it did not arrive, so a refusal is not mistaken for a bad connection.
+            body = body + "\n" + reason;
+        }
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setPriority(Notification.PRIORITY_LOW)
                 .setOnlyAlertOnce(true)
                 .setOngoing(running)
                 .setAutoCancel(!running);
@@ -181,6 +277,144 @@ final class DownloadNotifier {
                     context.getString(R.string.batch_retry), again).build());
         }
         show(context, BATCH_ID, builder.build());
+    }
+
+    /**
+     * The course batch as one quiet line on the background channel: the same notice the folder
+     * batch uses, so «نزّل ملفات المادة» behaves the same way — one line that moves, no sound.
+     */
+    static void showCourseBatch(Context context, int done, int total, int failed, boolean running,
+                                boolean paused) {
+        if (context == null) {
+            return;
+        }
+        context = localized(context);
+        lastContext = context.getApplicationContext() == null
+                ? context : context.getApplicationContext();
+        ensureBatchChannel(context);
+        Notification.Builder builder = batchBuilder(context);
+        String title = context.getString(R.string.batch_title, done, total);
+        String body;
+        if (running) {
+            body = context.getString(R.string.batch_running);
+        } else if (paused) {
+            body = context.getString(R.string.bulk_stopped, done, total);
+        } else if (failed > 0) {
+            body = context.getString(R.string.batch_failed, failed);
+        } else {
+            body = context.getString(R.string.batch_done);
+        }
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setPriority(Notification.PRIORITY_LOW)
+                .setOnlyAlertOnce(true)
+                .setOngoing(running)
+                .setAutoCancel(!running);
+        Intent files = new Intent(context, FilesActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        builder.setContentIntent(PendingIntent.getActivity(context, 7712, files,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        show(context, COURSE_BATCH_ID, builder.build());
+    }
+
+    /** One file of the course batch arriving: the batch's own line moves, nothing else appears. */
+    static void showCourseProgress(Context context, String name, long done, long total) {
+        if (context == null) {
+            return;
+        }
+        context = localized(context);
+        lastContext = context.getApplicationContext() == null
+                ? context : context.getApplicationContext();
+        ensureBatchChannel(context);
+        Notification.Builder builder = batchBuilder(context);
+        String title = name == null || name.length() == 0
+                ? context.getString(R.string.batch_running) : name;
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(title)
+                .setContentText(progressText(context, done, total))
+                .setPriority(Notification.PRIORITY_LOW)
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .setShowWhen(false);
+        if (total > 0L) {
+            int percent = (int) Math.min(100L, Math.max(0L, done * 100L / total));
+            builder.setProgress(100, percent, false);
+        } else {
+            builder.setProgress(0, 0, true);
+        }
+        show(context, COURSE_BATCH_ID, builder.build());
+    }
+
+    /**
+     * The batch that was held back because he asked for Wi-Fi only: nothing failed, so it says the
+     * rest is waiting rather than counting it against him.
+     */
+    static void showBatchWaiting(Context context, int done, int total, int waiting,
+                                 boolean canRetry) {
+        if (context == null) {
+            return;
+        }
+        context = localized(context);
+        lastContext = context.getApplicationContext() == null
+                ? context : context.getApplicationContext();
+        ensureBatchChannel(context);
+        Notification.Builder builder = batchBuilder(context);
+        String title = context.getString(R.string.batch_title, done, total);
+        String body = context.getString(R.string.batch_waiting, done, total);
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setPriority(Notification.PRIORITY_LOW)
+                .setOnlyAlertOnce(true)
+                .setOngoing(false)
+                .setAutoCancel(true);
+        Intent files = new Intent(context, FilesActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        builder.setContentIntent(PendingIntent.getActivity(context, 7712, files,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        if (canRetry) {
+            Intent retry = new Intent(context, BulkReceiver.class)
+                    .setAction(BulkReceiver.ACTION_RETRY);
+            PendingIntent again = PendingIntent.getBroadcast(context, 7713, retry,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            builder.addAction(new Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(context, R.drawable.ic_reload),
+                    context.getString(R.string.batch_retry), again).build());
+        }
+        show(context, BATCH_ID, builder.build());
+    }
+
+    /**
+     * A file that arrived while he was somewhere else: Android will not let the app open it from
+     * the background, so the notice says it is here and offers to open it.
+     */
+    static void showDownloaded(Context context, String name, Uri uri, String mime) {
+        if (context == null || uri == null) {
+            return;
+        }
+        context = localized(context);
+        ensureChannel(context);
+        Notification.Builder builder = builder(context);
+        String title = context.getString(R.string.downloaded_open);
+        String body = name == null || name.length() == 0
+                ? context.getString(R.string.download_where_downloads) : name;
+        builder.setSmallIcon(R.drawable.ic_download)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true);
+        PendingIntent open = openIntent(context, uri, mime);
+        if (open != null) {
+            builder.setContentIntent(open);
+        } else {
+            builder.setContentIntent(appIntent(context));
+        }
+        show(context, DOWNLOADED_ID, builder.build());
     }
 
     /** Takes the batch notice away when a new batch starts. */
@@ -271,6 +505,13 @@ final class DownloadNotifier {
     private static Notification.Builder builder(Context context) {
         return Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, CHANNEL_ID)
+                : new Notification.Builder(context);
+    }
+
+    /** The same, on the quiet batch channel. */
+    private static Notification.Builder batchBuilder(Context context) {
+        return Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(context, CHANNEL_BATCH)
                 : new Notification.Builder(context);
     }
 

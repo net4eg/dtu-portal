@@ -23,6 +23,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class DownloadService extends Service {
 
     static final String ACTION_START = "com.ziad.dtuportal.action.DOWNLOAD_START";
+    static final String ACTION_BATCH = "com.ziad.dtuportal.action.DOWNLOAD_BATCH";
+    private static final String EXTRA_URLS = "batch_urls";
+    private static final String EXTRA_NAMES = "batch_names";
+    private static final String EXTRA_MIMES = "batch_mimes";
+    private static final String EXTRA_KEYS = "batch_keys";
 
     private static final String EXTRA_URL = "url";
     private static final String EXTRA_USER_AGENT = "user_agent";
@@ -33,13 +38,53 @@ public class DownloadService extends Service {
     private static final String EXTRA_CARD = "hint_card";
     private static final String EXTRA_BLOCK = "hint_block";
     private static final String EXTRA_PAGE = "hint_page";
-    /** The subject folder a course batch asked for, under Downloads. */
     private static final String EXTRA_FOLDER = "batch_folder";
     /** True when that batch must not spend mobile data. */
     private static final String EXTRA_WIFI_ONLY = "batch_wifi_only";
 
     private static final AtomicInteger NEXT_ID = new AtomicInteger(7300);
 
+
+    /**
+     * Starts a whole folder as one job: the same streaming routine a single file uses, one file
+     * after another, with one notice for the lot. Each file reports its verdict to the batch under
+     * its own key, so the batch can count what arrived and what did not.
+     */
+    static boolean startBatch(Context context, java.util.List<FilesStore.Item> items,
+                              boolean wifiOnly) {
+        if (context == null || items == null || items.isEmpty()) {
+            return false;
+        }
+        String[] urls = new String[items.size()];
+        String[] names = new String[items.size()];
+        String[] mimes = new String[items.size()];
+        String[] keys = new String[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            FilesStore.Item item = items.get(i);
+            urls[i] = FilesStore.downloadUrl(item.id);
+            names[i] = item.name;
+            mimes[i] = item.mimeType;
+            keys[i] = item.id;
+        }
+        Intent intent = new Intent(context, DownloadService.class);
+        intent.setAction(ACTION_BATCH);
+        intent.putExtra(EXTRA_URLS, urls);
+        intent.putExtra(EXTRA_NAMES, names);
+        intent.putExtra(EXTRA_MIMES, mimes);
+        intent.putExtra(EXTRA_KEYS, keys);
+        intent.putExtra(EXTRA_FOLDER, WebDownload.BATCH_FOLDER);
+        intent.putExtra(EXTRA_WIFI_ONLY, wifiOnly);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                context.startForegroundService(intent);
+            } else {
+                context.startService(intent);
+            }
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
 
     /** Every download still running, in the order it started, so one can take over the foreground. */
     private final Map<Integer, Notification> running = new LinkedHashMap<Integer, Notification>();
@@ -100,6 +145,9 @@ public class DownloadService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_BATCH.equals(intent.getAction())) {
+            return runBatch(intent, startId);
+        }
         if (intent == null || !ACTION_START.equals(intent.getAction())) {
             sayAndStop(startId, R.string.download_could_not_start);
             return START_NOT_STICKY;
@@ -186,6 +234,176 @@ public class DownloadService extends Service {
             }
         }, "dtu-download-" + id).start();
         return START_NOT_STICKY;
+    }
+
+    /** One file after another, on the same streaming routine a single download uses. */
+    private int runBatch(Intent intent, int startId) {
+        final String[] urls = intent.getStringArrayExtra(EXTRA_URLS);
+        final String[] names = intent.getStringArrayExtra(EXTRA_NAMES);
+        final String[] mimes = intent.getStringArrayExtra(EXTRA_MIMES);
+        final String[] keys = intent.getStringArrayExtra(EXTRA_KEYS);
+        final String folder = intent.getStringExtra(EXTRA_FOLDER);
+        final boolean wifiOnly = intent.getBooleanExtra(EXTRA_WIFI_ONLY, false);
+        if (urls == null || urls.length == 0) {
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
+        if (wifiOnly && NetProbe.metered(this)) {
+            // He asked for Wi-Fi only: nothing was tried and nothing failed. The batch is told the
+            // files are waiting, so the summary says «مستنيين واي فاي» instead of «ما نزلوش».
+            for (int i = 0; i < urls.length; i++) {
+                tellBatchWaiting(keys != null && i < keys.length ? keys[i] : "");
+            }
+            sayAndStop(startId, R.string.download_wifi_only_waiting);
+            return START_NOT_STICKY;
+        }
+        final int id = NEXT_ID.incrementAndGet();
+        final int total = urls.length;
+        Notification first = DownloadNotifier.progressBatch(this, "", 0L, total,
+                getString(R.string.download_saving_to));
+        synchronized (running) {
+            running.put(id, first);
+            foregroundId = id;
+        }
+        try {
+            startForeground(id, first);
+        } catch (Throwable t) {
+            for (int i = 0; i < urls.length; i++) {
+                tellBatch(keys != null && i < keys.length ? keys[i] : "", false);
+            }
+            synchronized (running) {
+                running.remove(id);
+                foregroundId = -1;
+            }
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        final Context context = getApplicationContext();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                for (int i = 0; i < total; i++) {
+                    final String name = names != null && i < names.length && names[i] != null
+                            ? names[i] : "";
+                    Notification progress = DownloadNotifier.progressBatch(DownloadService.this, name,
+                            i, total, getString(R.string.download_saving_to));
+                    synchronized (running) {
+                        running.put(id, progress);
+                    }
+                    DownloadNotifier.show(DownloadService.this, id, progress);
+                    final boolean[] ok = {false};
+                    final String[] why = {""};
+                    try {
+                        DownloadSaver.run(context, urls[i], null, null,
+                                mimes != null && i < mimes.length ? mimes[i] : null, null,
+                                new DownloadSaver.NameHint(name, name, name),
+                                new DownloadSaver.Listener() {
+                                    @Override
+                                    public void onProgress(String n, long done, long size, String where) {
+                                    }
+
+                                    @Override
+                                    public void onDone(String n, Uri uri, String type, String where) {
+                                        ok[0] = true;
+                                    }
+
+                                    @Override
+                                    public void onFailed(String n) {
+                                        ok[0] = false;
+                                    }
+
+                                    @Override
+                                    public void onFailed(String n, String reason) {
+                                        ok[0] = false;
+                                        why[0] = reason == null ? "" : reason;
+                                    }
+                                }, folder);
+                    } catch (Throwable t) {
+                        ok[0] = false;
+                        why[0] = "exception";
+                    }
+                    String fileKey = keys != null && i < keys.length ? keys[i] : "";
+                    try {
+                        if (ok[0]) {
+                            tellBatch(fileKey, true);
+                        } else {
+                            tellBatchFailed(fileKey, why[0]);
+                        }
+                    } catch (Throwable ignored) {
+                        // A verdict that cannot be delivered must not take the whole app with it.
+                    }
+                }
+                } catch (Throwable t) {
+                    CrashLog.note("batch thread", t);
+                }
+                quietFinish(id);
+            }
+        }, "dtu-batch").start();
+        return START_NOT_STICKY;
+    }
+
+    /** The same, for a file that was not tried at all because the batch waits for Wi-Fi. */
+    private void tellBatchWaiting(String key) {
+        if (key == null || key.length() == 0) {
+            return;
+        }
+        try {
+            BulkDownloads.noteWaiting(key);
+        } catch (Throwable t) {
+            CrashLog.note("batch waiting", t);
+        }
+    }
+
+    /** The same, for a file that did not arrive, with the reason the server gave. */
+    private void tellBatchFailed(String key, String why) {
+        if (key == null || key.length() == 0) {
+            return;
+        }
+        try {
+            BulkDownloads.noteKey(key, false, why);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** The file's verdict, back to the batch that asked for it. */
+    private void tellBatch(String key, boolean success) {
+        if (key == null || key.length() == 0) {
+            return;
+        }
+        try {
+            BulkDownloads.noteKey(key, success);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** The same as finish(), without posting a notice of its own: the batch carries the word. */
+    private void quietFinish(int id) {
+        synchronized (running) {
+            running.remove(id);
+            if (running.isEmpty()) {
+                foregroundId = -1;
+                // The batch's own line is the last word: the progress entry must not stay behind
+                // it in the shade, so this one is removed rather than left detached.
+                if (Build.VERSION.SDK_INT >= 24) {
+                    stopForeground(Service.STOP_FOREGROUND_REMOVE);
+                } else {
+                    stopForeground(true);
+                }
+                DownloadNotifier.cancel(this, id);
+                stopSelf();
+                return;
+            }
+            if (foregroundId == id) {
+                Integer next = running.keySet().iterator().next();
+                foregroundId = next;
+                try {
+                    startForeground(next, running.get(next));
+                } catch (Throwable ignored) {
+                    foregroundId = -1;
+                }
+            }
+        }
     }
 
     /** Leaves the finished notification in the shade and lets go of the service when nothing runs. */

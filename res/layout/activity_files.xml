@@ -49,19 +49,6 @@
                 android:textSize="12sp" android:lineSpacingExtra="3dp"
                 android:visibility="gone" />
 
-            <LinearLayout android:id="@+id/files_loading"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="18dp" android:orientation="horizontal"
-                android:gravity="center_vertical" android:background="@drawable/bg_card"
-                android:tag="glass_card" android:padding="16dp">
-                <ProgressBar android:layout_width="18dp" android:layout_height="18dp"
-                    android:indeterminateTint="@color/accent" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:layout_marginStart="12dp"
-                    android:text="@string/files_loading" android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
             <LinearLayout android:id="@+id/files_error"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="18dp" android:orientation="vertical"

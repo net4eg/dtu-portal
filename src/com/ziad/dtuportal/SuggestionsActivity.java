@@ -69,6 +69,8 @@ public class SuggestionsActivity extends Activity {
     private static final int MODE_SUGGESTION = 0;
     private static final int MODE_PROBLEM = 1;
 
+    /** The line that hands over the last crash with one tap, shown only when there is one. */
+    private TextView crashLine;
     private EditText inputName;
     private EditText inputText;
     private Button sendButton;
@@ -122,6 +124,7 @@ public class SuggestionsActivity extends Activity {
         successTitle = (TextView) findViewById(R.id.success_title);
         successBody = (TextView) findViewById(R.id.success_body);
         againButton = (Button) findViewById(R.id.btn_again);
+        crashLine = (TextView) findViewById(R.id.crash_line);
         formContainer = findViewById(R.id.form_container);
         successContainer = findViewById(R.id.success_container);
 
@@ -192,6 +195,27 @@ public class SuggestionsActivity extends Activity {
                 inputText.requestFocus();
             }
         });
+
+        if (BuildConfig.TEST_BUILD && crashLine != null && CrashLog.hasLast(this)) {
+            // He cannot reach the app's private folder without a computer: one tap here puts the
+            // last crash into the message he is about to send.
+            crashLine.setVisibility(View.VISIBLE);
+            crashLine.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    selectMode(MODE_PROBLEM);
+                    String trace = CrashLog.lastText(SuggestionsActivity.this);
+                    if (trace.length() > 1200) {
+                        trace = trace.substring(0, 1200) + "…";
+                    }
+                    String current = inputText.getText().toString().trim();
+                    inputText.setText((current.length() == 0 ? "" : current + "\n\n") + trace);
+                    inputText.setSelection(inputText.getText().length());
+                    crashLine.setVisibility(View.GONE);
+                    inputText.requestFocus();
+                }
+            });
+        }
 
         paintMode();
     }

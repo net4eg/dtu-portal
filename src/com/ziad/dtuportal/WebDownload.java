@@ -36,6 +36,11 @@ final class WebDownload {
         void onSessionNeeded(boolean hadSession);
     }
 
+    /** Told the downloader's id the moment a download is queued, on the worker thread. */
+    interface Starter {
+        void queued(long id, String name, String type);
+    }
+
     private WebDownload() {
     }
 
@@ -48,8 +53,9 @@ final class WebDownload {
     static void start(final Context context, final String url, final String userAgent,
                       final String contentDisposition, final String mimeType, final String referer,
                       final DownloadSaver.NameHint hint, final Listener listener) {
+        // Every download the app makes lands in the same folder, not in the Downloads root.
         start(context, url, userAgent, contentDisposition, mimeType, referer, hint, listener,
-                null, false);
+                BATCH_FOLDER, false);
     }
 
     /** The same, for a file a course batch asked for: its folder, and its Wi-Fi rule. */
@@ -57,6 +63,18 @@ final class WebDownload {
                       final String contentDisposition, final String mimeType, final String referer,
                       final DownloadSaver.NameHint hint, final Listener listener,
                       final String folder, final boolean wifiOnly) {
+        start(context, url, userAgent, contentDisposition, mimeType, referer, hint, listener,
+                folder, wifiOnly, null);
+    }
+
+    /**
+     * The same, and told the id the downloader gave the file, so a caller can follow that one
+     * download to the end instead of guessing where the file went.
+     */
+    static void start(final Context context, final String url, final String userAgent,
+                      final String contentDisposition, final String mimeType, final String referer,
+                      final DownloadSaver.NameHint hint, final Listener listener,
+                      final String folder, final boolean wifiOnly, final Starter starter) {
         if (context == null || url == null
                 || !(url.startsWith("http://") || url.startsWith("https://"))) {
             fail(listener);
@@ -106,6 +124,13 @@ final class WebDownload {
                     }
                 };
                 CourseFiles.downloadStarted(id);
+                if (starter != null) {
+                    try {
+                        starter.queued(id, name, type);
+                    } catch (Throwable ignored) {
+                        // Following one download is a convenience; it must never lose the file.
+                    }
+                }
                 DownloadMonitor.watch(app, id, name, fallback);
                 // With notifications off, Android's progress entry and the app's own notice are
                 // both invisible, so say plainly that the file is going to Downloads unseen.
@@ -210,25 +235,9 @@ final class WebDownload {
      * getting a notification of its own. No takeover fallback here - a file waiting its turn
      * behind others, or waiting for Wi-Fi, is not a downloader that failed to start.
      */
-    static long enqueueBatch(Context context, String url, String mimeType, String name,
-                             boolean wifiOnly) {
-        try {
-            Context app = context.getApplicationContext() == null
-                    ? context : context.getApplicationContext();
-            long id = enqueue(app, url, null, null, name, mimeType, wifiOnly, null);
-            if (id >= 0L) {
-                DownloadMonitor.watchBatch(app, id, name);
-            }
-            return id;
-        } catch (Throwable t) {
-            return -1L;
-        }
-    }
+    /** Every file «نزّل كل الملفات» fetches lands together in this folder inside Downloads. */
+    static final String BATCH_FOLDER = "Student Portal Files";
 
-    /**
-     * A downloader that takes the request and then fails it within a second (a refused session, a
-     * dead link) would otherwise leave nothing on screen. One quick look decides that.
-     */
     private static boolean failedAtOnce(Context context, long id) {
         try {
             Thread.sleep(1200L);

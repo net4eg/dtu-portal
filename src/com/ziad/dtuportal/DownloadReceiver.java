@@ -24,18 +24,23 @@ public class DownloadReceiver extends BroadcastReceiver {
                 || !DownloadManager.ACTION_DOWNLOAD_COMPLETE.equals(intent.getAction())) {
             return;
         }
-        long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
-        if (id < 0L) {
-            return;
+        try {
+            long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+            if (id < 0L) {
+                return;
+            }
+            // The broadcast comes from the downloads provider, so the receiver has to be exported to
+            // hear it at all. That also means any app can send it: only an id this app queued counts.
+            if (!DownloadMonitor.owns(context, id)) {
+                return;
+            }
+            DownloadManager manager =
+                    (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+            announce(context, manager, id);
+        } catch (Throwable t) {
+            // A receiver that throws closes the app, and this one runs while a batch is downloading.
+            CrashLog.note("download broadcast", t);
         }
-        // The broadcast comes from the downloads provider, so the receiver has to be exported to
-        // hear it at all. That also means any app can send it: only an id this app queued counts.
-        if (!DownloadMonitor.owns(context, id)) {
-            return;
-        }
-        DownloadManager manager =
-                (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
-        announce(context, manager, id);
     }
 
     /** One look at a finished download, through the same reporter the app uses while it runs. */

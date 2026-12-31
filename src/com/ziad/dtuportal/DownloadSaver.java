@@ -130,6 +130,11 @@ final class DownloadSaver {
         void onDone(String name, Uri uri, String mime, String where);
 
         void onFailed(String name);
+
+        /** The same, with the reason the file did not arrive, when there is one to give. */
+        default void onFailed(String name, String why) {
+            onFailed(name);
+        }
     }
 
     /** A finished file: the name it kept, how to read it, its type, and where it was saved. */
@@ -175,16 +180,17 @@ final class DownloadSaver {
     static void run(Context context, String url, String userAgent, String contentDisposition,
                     String mimeType, String referer, NameHint hint, Listener listener, String folder) {
         final String[] state = new String[]{""};
+        final String[] why = new String[]{""};
         try {
             Result result = fetch(context, url, userAgent, contentDisposition, mimeType, referer,
-                    hint == null ? NameHint.EMPTY : hint, listener, state, folder);
+                    hint == null ? NameHint.EMPTY : hint, listener, state, folder, why);
             if (result == null) {
-                listener.onFailed(state[0]);
+                listener.onFailed(state[0], why[0]);
                 return;
             }
             listener.onDone(result.name, result.uri, result.mime, result.where);
         } catch (Throwable t) {
-            listener.onFailed(state[0]);
+            listener.onFailed(state[0], why[0].length() > 0 ? why[0] : "exception");
         }
     }
 
@@ -304,7 +310,8 @@ final class DownloadSaver {
     /** One request that resolves the real headers, then one stream that writes the file. */
     private static Result fetch(Context context, String url, String userAgent,
                                 String contentDisposition, String mimeType, String referer,
-                                NameHint hint, Listener listener, String[] state, String folder)
+                                NameHint hint, Listener listener, String[] state, String folder,
+                                String[] why)
             throws Exception {
         HttpURLConnection connection = null;
         try {
@@ -337,6 +344,7 @@ final class DownloadSaver {
 
             int status = connection.getResponseCode();
             if (status < 200 || status >= 300) {
+                why[0] = "HTTP " + status;
                 return null;
             }
             String responseType = connection.getContentType();
@@ -349,6 +357,7 @@ final class DownloadSaver {
             }
             // A login page instead of the file: say so rather than saving HTML as a lecture.
             if ("text/html".equals(responseType) || "application/xhtml+xml".equals(responseType)) {
+                why[0] = "HTML instead of a file";
                 return null;
             }
 
