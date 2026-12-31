@@ -92,6 +92,9 @@
     <string name="update_downloading">Downloading the update</string>
     <string name="update_downloading_title">Getting the update</string>
     <string name="update_failed_title">The update did not install itself</string>
+    <string name="update_failed_digest_body">The downloaded file does not match the published build, so it was removed and nothing was installed. Try again, or download it from the app page.</string>
+    <string name="update_failed_file_body">The downloaded file is incomplete. Try again, or download it from the app page.</string>
+    <string name="update_failed_installer_body">The update was ready, but the phone&#8217;s installer would not open. Try again, or download it from the app page.</string>
     <string name="update_failed_body">Something stopped the app from downloading the file or opening the installer. You can open the app page and install it by hand.</string>
     <string name="update_open_page">Open the app page</string>
     <string name="update_install_permission">Android needs one permission first: on the next screen allow installs from Student Portal, then come back. The update carries on by itself.</string>

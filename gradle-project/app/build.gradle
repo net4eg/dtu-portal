@@ -23,8 +23,8 @@ android {
         minSdk 23
         targetSdk 34
         // The release build keeps what version.txt says; the test copy steps one build ahead.
-        versionCode testBuild ? 98 : 74
-        versionName testBuild ? "1.7.0-test.98" : "1.7.0"
+        versionCode testBuild ? 99 : 75
+        versionName testBuild ? "1.7.1-test.99" : "1.7.1"
         manifestPlaceholders = [appLabel: testBuild ? "@string/app_name_test" : "@string/app_name"]
         // The test copy keeps its diagnostics; the release build logs nothing to logcat.
         buildConfigField "boolean", "TEST_BUILD", testBuild ? "true" : "false"

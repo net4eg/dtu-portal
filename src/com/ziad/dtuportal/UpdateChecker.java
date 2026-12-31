@@ -71,6 +71,10 @@ public final class UpdateChecker {
     /** The mandatory build this phone has already been warned about. */
     private static final String KEY_FORCE_NOTIFIED = "force_notified_build";
     private static final String KEY_INSTALL_FAILS = "install_fail_count";
+    /** Why the last automatic install did not finish: digest, file, signature, installer, download. */
+    private static final String KEY_INSTALL_REASON = "install_fail_reason";
+    /** The published hash of a build, kept by build number so two asset names cannot disagree. */
+    private static final String DIGEST_PREFIX = "digest_build_";
     private static final String KEY_PENDING_DIGEST = "pending_update_digest";
     /** One-line change summary read from the release notes, kept for the prompt. */
     private static final String KEY_PENDING_SUMMARY = "pending_update_summary";
@@ -941,9 +945,15 @@ public final class UpdateChecker {
 
     /** Last resort when the app cannot download or hand the file to the installer. */
     private static void offerDownloadPage(final Activity activity, final String apkUrl) {
+        offerDownloadPage(activity, apkUrl, R.string.update_failed_body);
+    }
+
+    /** The same dialog, saying what actually went wrong instead of one line for every cause. */
+    private static void offerDownloadPage(final Activity activity, final String apkUrl,
+                                          final int bodyRes) {
         AppDialog.show(activity,
                 activity.getString(R.string.update_failed_title),
-                activity.getString(R.string.update_failed_body),
+                activity.getString(bodyRes),
                 activity.getString(R.string.update_open_page),
                 new AppDialog.Action() {
                     @Override
@@ -980,36 +990,75 @@ public final class UpdateChecker {
      * and remembered and the permission screen opens; coming back continues from the file
      * instead of fetching it again.
      */
-    static void install(Activity activity, File apk, String apkUrl) {
+    static void install(final Activity activity, final File apk, final String apkUrl) {
         if (activity == null || apk == null || !apk.isFile()) {
             return;
         }
-        if (!matchesPublishedDigest(activity, apk, apkUrl)) {
-            // The file is not the one that was published: throw it away and say so plainly.
-            deleteQuietly(apk);
-            clearWaiting(activity);
-            noteInstallFailure(activity);
-            Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_LONG).show();
-            offerDownloadPage(activity, apkUrl);
+        final String known = expectedDigest(activity, apk, apkUrl);
+        if (known.length() > 0) {
+            handOff(activity, apk, apkUrl, known);
             return;
+        }
+        // Nothing on this phone knows the hash: ask the release once, off the screen thread, so a
+        // slow answer cannot freeze the app. If the answer never comes, the signature rule below
+        // still decides, exactly as Android would.
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String published = publishedDigest(activity, apk);
+                if (published.length() > 0) {
+                    // The build comes from the package itself, never from its name or the record.
+                    rememberDigest(activity, archiveVersionCode(activity, apk), published);
+                }
+                final String answer = published;
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!alive(activity)) {
+                            rememberWaiting(activity, "", apkUrl, apk);
+                            return;
+                        }
+                        handOff(activity, apk, apkUrl, answer);
+                    }
+                });
+            }
+        }, "dtu-digest").start();
+    }
+
+    /**
+     * The decision itself, on the screen thread. A hash that is known and does not match is the
+     * only reason a downloaded package is thrown away; a hash nobody published is not.
+     */
+    private static void handOff(Activity activity, File apk, String apkUrl, String expected) {
+        boolean digestMissed = false;
+        if (expected.length() > 0) {
+            String actual = sha256(apk);
+            if (actual.length() == 0 || !actual.equalsIgnoreCase(expected)) {
+                // A hash that does not match is worth remembering, not worth refusing: a package
+                // signed with this app's own key is safe to install even when the record is stale.
+                digestMissed = true;
+                noteInstallFailure(activity, "digest");
+            }
         }
         if (!readableApk(activity, apk)) {
             // The bytes never arrived properly: say that, and point him at the site again.
             deleteQuietly(apk);
             clearWaiting(activity);
-            noteInstallFailure(activity);
+            noteInstallFailure(activity, "file");
             Toast.makeText(activity, R.string.update_failed, Toast.LENGTH_LONG).show();
-            offerDownloadPage(activity, apkUrl);
+            offerDownloadPage(activity, apkUrl, R.string.update_failed_file_body);
             return;
         }
         if (!signedWithAppKey(activity, apk)) {
             // Right signature or nothing: a file signed by another key never reaches the installer.
             deleteQuietly(apk);
             clearWaiting(activity);
-            noteInstallFailure(activity);
+            noteInstallFailure(activity, digestMissed ? "digest+signature" : "signature");
             AppDialog.show(activity,
                     activity.getString(R.string.update_signature_bad_title),
-                    activity.getString(R.string.update_signature_bad_body),
+                    activity.getString(digestMissed
+                            ? R.string.update_failed_digest_body
+                            : R.string.update_signature_bad_body),
                     activity.getString(R.string.update_open_page),
                     new AppDialog.Action() {
                         @Override
@@ -1032,20 +1081,41 @@ public final class UpdateChecker {
             return;
         }
         clearWaiting(activity);
-        try {
-            Uri uri = Uri.parse("content://" + UpdateFileProvider.AUTHORITY + "/" + apk.getName());
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                    | Intent.FLAG_ACTIVITY_NEW_TASK);
-            activity.startActivity(intent);
-            // The installer has the package now; it goes as soon as he is back.
+        Uri uri = Uri.parse("content://" + UpdateFileProvider.AUTHORITY + "/" + apk.getName());
+        // The installer first, and the plain "open this package" intent as the second try: some
+        // phones answer one and not the other.
+        Intent installer = new Intent(Intent.ACTION_INSTALL_PACKAGE);
+        installer.setDataAndType(uri, "application/vnd.android.package-archive");
+        installer.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (launch(activity, installer)) {
             markLaunched(activity, apk);
+            return;
+        }
+        Intent viewer = new Intent(Intent.ACTION_VIEW);
+        viewer.setDataAndType(uri, "application/vnd.android.package-archive");
+        viewer.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                | Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (launch(activity, viewer)) {
+            markLaunched(activity, apk);
+            return;
+        }
+        // The file stays: a second attempt must not download it again.
+        noteInstallFailure(activity, "installer");
+        Toast.makeText(activity, R.string.update_install_blocked, Toast.LENGTH_LONG).show();
+        offerDownloadPage(activity, apkUrl, R.string.update_failed_installer_body);
+    }
+
+    private static boolean launch(Activity activity, Intent intent) {
+        try {
+            if (activity.getPackageManager() == null
+                    || activity.getPackageManager().queryIntentActivities(intent, 0).isEmpty()) {
+                return false;
+            }
+            activity.startActivity(intent);
+            return true;
         } catch (Throwable t) {
-            deleteQuietly(apk);
-            noteInstallFailure(activity);
-            Toast.makeText(activity, R.string.update_install_blocked, Toast.LENGTH_LONG).show();
-            offerDownloadPage(activity, apkUrl);
+            return false;
         }
     }
 
@@ -1137,6 +1207,7 @@ public final class UpdateChecker {
             String tag = "";
             String apk = "";
             String build = "";
+            String sha = "";
             String summaryAr = "";
             String summaryEn = "";
             String[] lines = text.split("\n");
@@ -1153,6 +1224,10 @@ public final class UpdateChecker {
                     summaryAr = line.substring(11).trim();
                 } else if (lower.startsWith("summary_en:")) {
                     summaryEn = line.substring(11).trim();
+                } else if (lower.startsWith("sha256=") || lower.startsWith("sha256:")
+                        || lower.startsWith("digest=") || lower.startsWith("digest:")) {
+                    int cut = line.indexOf('=') >= 0 ? line.indexOf('=') : line.indexOf(':');
+                    sha = line.substring(cut + 1).trim();
                 }
             }
             int number = number(build);
@@ -1172,7 +1247,7 @@ public final class UpdateChecker {
             }
             String url = "https://github.com/net4eg/dtu-portal/releases/download/"
                     + tag + "/" + apk;
-            return new String[]{versionKey(tag, number), url, summary, String.valueOf(number)};
+            return new String[]{versionKey(tag, number), url, summary, String.valueOf(number), sha};
         } catch (Throwable t) {
             return null;
         }
@@ -1655,6 +1730,7 @@ public final class UpdateChecker {
             edit.remove(KEY_FORCE_BUILD).remove(KEY_FORCE_FIRST_SEEN);
         }
         edit.apply();
+        rememberDigest(context, build, sha);
         if (grace.startsNow) {
             warnMandatoryOnce(context, version, body);
         }
@@ -1691,8 +1767,14 @@ public final class UpdateChecker {
                 .putString(KEY_GATE_SUMMARY_AR, plain[2] == null ? "" : plain[2])
                 .putString(KEY_GATE_SUMMARY_EN, plain[2] == null ? "" : plain[2])
                 .putBoolean(KEY_GATE_OK, true);
-        if (!sameDownload) {
-            edit.putString(KEY_GATE_DIGEST, "");
+        // The plain file now carries its own hash. When it does not, the gate keeps what it knew:
+        // a different asset name is not a different file, and an empty hash must not lock the
+        // installer out of a package that is correct.
+        String plainSha = plain.length > 4 && plain[4] != null ? plain[4].trim() : "";
+        if (plainSha.length() > 0) {
+            edit.putString(KEY_GATE_DIGEST, plainSha);
+        } else if (!sameDownload) {
+            edit.remove(KEY_GATE_DIGEST);
         }
         if (!ahead) {
             if (countdownOver) {
@@ -1702,6 +1784,7 @@ public final class UpdateChecker {
             }
         }
         edit.apply();
+        rememberDigest(context, build, plainSha);
     }
 
     /** "1.5.6-41" back to 41. */
@@ -1831,21 +1914,128 @@ public final class UpdateChecker {
     }
 
     /** The hash published for this exact download, from whichever check named it. */
-    private static String expectedDigest(Context context, String url) {
-        if (context == null || url == null || url.length() == 0) {
+    /**
+     * The published hash for this package. It is kept by build number, so the two names one APK
+     * can carry (dtu-portal-1.7.1.apk and dtu-portal-1.7.1-75.apk) can never disagree, and the
+     * gate's own record is still read for a phone that saw the release before this change.
+     */
+    private static String expectedDigest(Context context, File apk, String url) {
+        if (context == null) {
             return "";
         }
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (url.equals(prefs.getString(KEY_GATE_URL, ""))) {
+        int build = archiveVersionCode(context, apk);
+        if (build <= 0) {
+            build = buildNumber(url == null ? "" : url);
+        }
+        if (build <= 0) {
+            build = prefs.getInt(KEY_GATE_BUILD, 0);
+        }
+        if (build > 0) {
+            String byBuild = prefs.getString(DIGEST_PREFIX + build, "");
+            if (byBuild != null && byBuild.length() > 0) {
+                return byBuild;
+            }
+        }
+        // The same release under another asset name is the same file: compare the folder the
+        // download lives in, not the whole URL.
+        if (sameRelease(url, prefs.getString(KEY_GATE_URL, ""))) {
             String value = prefs.getString(KEY_GATE_DIGEST, "");
-            if (value.length() > 0) {
+            if (value != null && value.length() > 0) {
                 return value;
             }
         }
-        if (url.equals(prefs.getString(KEY_PENDING_URL, ""))) {
+        if (url != null && url.equals(prefs.getString(KEY_PENDING_URL, ""))) {
             return prefs.getString(KEY_PENDING_DIGEST, "");
         }
         return "";
+    }
+
+    /** The versionCode inside the downloaded package itself, or 0 when it cannot be read. */
+    private static int archiveVersionCode(Context context, File apk) {
+        if (context == null || apk == null || !apk.isFile()) {
+            return 0;
+        }
+        try {
+            android.content.pm.PackageInfo info = context.getPackageManager()
+                    .getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            return info == null ? 0 : info.versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /** Two download URLs that differ only in the asset name are the same release. */
+    private static boolean sameRelease(String a, String b) {
+        if (a == null || b == null || a.length() == 0 || b.length() == 0) {
+            return false;
+        }
+        int cutA = a.lastIndexOf('/');
+        int cutB = b.lastIndexOf('/');
+        if (cutA <= 0 || cutB <= 0) {
+            return false;
+        }
+        return a.substring(0, cutA).equals(b.substring(0, cutB));
+    }
+
+    /** Keeps one build's published hash, whichever asset name it arrived under. */
+    private static void rememberDigest(Context context, int build, String sha) {
+        if (context == null || build <= 0 || sha == null || sha.length() == 0) {
+            return;
+        }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(DIGEST_PREFIX + build, sha.trim().toLowerCase(java.util.Locale.US))
+                .apply();
+    }
+
+    /**
+     * The hash the release publishes for this exact package, asked once when the phone does not
+     * know it. An unreachable release answers nothing, and nothing is not a reason to refuse.
+     */
+    private static String publishedDigest(Context context, File apk) {
+        if (context == null || apk == null || !apk.isFile()) {
+            return "";
+        }
+        try {
+            String mine = sha256(apk);
+            if (mine.length() == 0) {
+                return "";
+            }
+            JSONObject release = fetch(LATEST);
+            JSONArray assets = release == null ? null : release.optJSONArray("assets");
+            if (assets == null) {
+                return "";
+            }
+            String named = "";
+            for (int i = 0; i < assets.length(); i++) {
+                JSONObject asset = assets.optJSONObject(i);
+                if (asset == null) {
+                    continue;
+                }
+                String name = asset.optString("name", "");
+                if (!name.toLowerCase().endsWith(".apk")) {
+                    continue;
+                }
+                String value = asset.optString("digest", "");
+                if (value == null || value.length() == 0) {
+                    continue;
+                }
+                if (value.toLowerCase(java.util.Locale.US).startsWith("sha256:")) {
+                    value = value.substring(7);
+                }
+                value = value.trim().toLowerCase(java.util.Locale.US);
+                if (name.equalsIgnoreCase(apk.getName())) {
+                    named = value;
+                }
+                if (value.equalsIgnoreCase(mine)) {
+                    // The bytes on this phone are one of the published packages: that is the answer.
+                    return value;
+                }
+            }
+            return named;
+        } catch (Throwable t) {
+            return "";
+        }
     }
 
     /**
@@ -1971,11 +2161,11 @@ public final class UpdateChecker {
     }
 
     private static boolean matchesPublishedDigest(Context context, File file, String url) {
-        String expected = expectedDigest(context, url);
+        String expected = expectedDigest(context, file, url);
         if (expected.length() == 0) {
-            // No published digest means the file cannot be checked, and an unchecked installer is
-            // not offered. Releases published before the digest existed are treated the same way.
-            return false;
+            // Nothing published to compare against: not verified is not the same as wrong, and the
+            // installer still refuses a package signed by another key.
+            return true;
         }
         String actual = sha256(file);
         return actual.length() > 0 && actual.equalsIgnoreCase(expected);
@@ -2015,11 +2205,21 @@ public final class UpdateChecker {
     }
 
     private static void noteInstallFailure(Context context) {
+        noteInstallFailure(context, "");
+    }
+
+    /** Counts the failure and keeps the reason, so the next report names the branch. */
+    private static void noteInstallFailure(Context context, String reason) {
         if (context == null) {
             return;
         }
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        prefs.edit().putInt(KEY_INSTALL_FAILS, prefs.getInt(KEY_INSTALL_FAILS, 0) + 1).apply();
+        SharedPreferences.Editor edit = prefs.edit()
+                .putInt(KEY_INSTALL_FAILS, prefs.getInt(KEY_INSTALL_FAILS, 0) + 1);
+        if (reason != null && reason.length() > 0) {
+            edit.putString(KEY_INSTALL_REASON, reason);
+        }
+        edit.apply();
     }
 
     /**

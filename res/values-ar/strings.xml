@@ -89,6 +89,9 @@
     <string name="update_downloading">جارٍ تنزيل التحديث</string>
     <string name="update_downloading_title">جارٍ تجهيز التحديث</string>
     <string name="update_failed_title">التحديث لم يُثبَّت تلقائيًا</string>
+    <string name="update_failed_digest_body">الملف اللي نزل مش مطابق للنسخة المنشورة، فالتطبيق مسحه وما ثبّتش حاجة. جرّب تاني أو نزّله من صفحة التطبيق.</string>
+    <string name="update_failed_file_body">الملف اللي نزل مش كامل. جرّب تاني أو نزّله من صفحة التطبيق.</string>
+    <string name="update_failed_installer_body">التطبيق جهّز التحديث، بس مثبّت التطبيقات على الموبايل ما فتحش. جرّب تاني أو نزّله من صفحة التطبيق.</string>
     <string name="update_failed_body">حدث شيء منع التطبيق من تنزيل الملف أو فتح المثبّت. يمكنك فتح صفحة التطبيق وتثبيته يدويًا.</string>
     <string name="update_open_page">افتح صفحة التطبيق</string>
     <string name="update_install_permission">أندرويد محتاج إذن واحد الأول: في الشاشة الجاية اسمح بالتثبيت من بوابة الطالب وارجع للتطبيق. التحديث هيكمّل لوحده.</string>

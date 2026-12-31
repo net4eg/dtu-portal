@@ -1,5 +1,6 @@
-versionCode=74
-tag=1.7.0
-apk=dtu-portal-1.7.0.apk
-SUMMARY_AR: تحميل الملفات من شاشة الملفات بقى شغال من جوه التطبيق، والتنزيل في الخلفية بقى ساكت من غير إزعاج، والملف بيتشارك باسمه ولينكه.
-SUMMARY_EN: Files can be downloaded from inside the app, the background batch is quiet, and a shared file carries its real name and link.
+versionCode=75
+tag=1.7.1
+apk=dtu-portal-1.7.1.apk
+sha256=d841ab9c66c6cfbe69eaeb8d61f5145c54881f68dad049d2c1d83c33359a8ab3
+SUMMARY_AR: إصلاح في التحديث: التطبيق بقى يثبّت النسخة الجديدة بنفسه بدل ما يرفضها.
+SUMMARY_EN: The update installs itself again instead of being refused.
