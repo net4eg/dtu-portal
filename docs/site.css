@@ -127,7 +127,6 @@ img{max-width:100%;height:auto;display:block}
 .hero-copy{padding-bottom:clamp(28px,6vw,64px);position:relative}
 
 .kicker{display:flex;align-items:center;gap:10px;margin:0 0 26px}
-.kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
 h1{
   margin:0 0 24px;font-weight:700;letter-spacing:-.02em;
   font-size:clamp(2.45rem,7.6vw,5.2rem);line-height:1.08;
@@ -150,7 +149,7 @@ h1 .accent{color:var(--accent);text-shadow:var(--accent-shadow)}
 .pill svg{width:19px;height:19px;flex:0 0 auto}
 .cta .alt{color:var(--ink);font-size:15px;border-bottom:1px solid var(--line);padding-bottom:2px}
 .cta .alt:hover{text-decoration:none;border-color:var(--accent)}
-.meta{display:flex;flex-wrap:wrap;align-items:center;margin:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;margin:0;font-family:"IBM Plex Sans Arabic","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none}
 .meta .g{color:var(--dim);white-space:nowrap}
 .meta .g.ar{font-family:"IBM Plex Sans Arabic","Noto Kufi Arabic",Tahoma,sans-serif;font-size:12.5px;letter-spacing:0;text-transform:none}
 .meta .g + .g{border-inline-start:1px solid var(--line);margin-inline-start:14px;padding-inline-start:14px}
